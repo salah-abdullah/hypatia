@@ -1,0 +1,7 @@
+{
+  "name": "hypatia",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
