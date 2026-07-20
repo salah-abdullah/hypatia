@@ -241,6 +241,11 @@ const isFlipped = ref(false);
 
 // Swipe State
 const isDragging = ref(false);
+const isScrolling = ref(false);
+const dragAxisLocked = ref(false);
+const canScrollUp = ref(false);
+const canScrollDown = ref(false);
+
 const dragStartX = ref(0);
 const dragStartY = ref(0);
 const dragCurrentX = ref(0);
@@ -266,21 +271,78 @@ const srsEasyOpacity = computed(() => Math.min(Math.max(dragDistanceX.value / SW
 const srsHardOpacity = computed(() => Math.min(Math.max(-dragDistanceX.value / SWIPE_THRESHOLD, 0), 1));
 const srsOkOpacity = computed(() => Math.min(Math.max(-dragDistanceY.value / SWIPE_THRESHOLD, 0), 1));
 
-const startDrag = (clientX: number, clientY: number) => {
+const startDrag = (clientX: number, clientY: number, e?: Event) => {
   isDragging.value = true;
+  isScrolling.value = false;
+  dragAxisLocked.value = false;
+  canScrollUp.value = false;
+  canScrollDown.value = false;
+  
   dragStartX.value = clientX;
   dragStartY.value = clientY;
   dragCurrentX.value = clientX;
   dragCurrentY.value = clientY;
+
+  // Smart boundary detection for scroll vs swipe
+  if (e && e.target) {
+    let el = e.target as HTMLElement;
+    while (el && el !== document.body && !el.classList.contains('swipe-wrapper')) {
+      if (el.scrollHeight > el.clientHeight) {
+        const style = window.getComputedStyle(el);
+        if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+           if (el.scrollTop > 0) canScrollUp.value = true;
+           if (el.scrollTop + el.clientHeight < el.scrollHeight - 1) canScrollDown.value = true;
+           break;
+        }
+      }
+      el = el.parentElement as HTMLElement;
+    }
+  }
 };
 
-const moveDrag = (clientX: number, clientY: number) => {
-  if (!isDragging.value) return;
+const moveDrag = (clientX: number, clientY: number, e?: Event) => {
+  if (!isDragging.value || isScrolling.value) return;
+  
+  const dx = clientX - dragStartX.value;
+  const dy = clientY - dragStartY.value;
+
+  // Determine gesture intent in the first 10 pixels of movement
+  if (!dragAxisLocked.value) {
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      if (Math.abs(dy) > Math.abs(dx)) {
+        // Vertical movement
+        if ((dy > 0 && canScrollUp.value) || (dy < 0 && canScrollDown.value)) {
+          // Content is scrollable in this direction -> allow native scrolling, cancel swipe
+          isScrolling.value = true;
+          isDragging.value = false;
+          dragCurrentX.value = dragStartX.value;
+          dragCurrentY.value = dragStartY.value;
+          return;
+        } else {
+          // Content is NOT scrollable in this direction -> lock into vertical swipe!
+          dragAxisLocked.value = true;
+        }
+      } else {
+        // Dominant horizontal movement -> lock into swipe gesture
+        dragAxisLocked.value = true;
+      }
+    }
+  }
+
+  // Prevent vertical scrolling if locked into a horizontal swipe
+  if (dragAxisLocked.value && e && typeof e.preventDefault === 'function' && e.cancelable) {
+    e.preventDefault();
+  }
+
   dragCurrentX.value = clientX;
   dragCurrentY.value = clientY;
 };
 
 const endDrag = () => {
+  if (isScrolling.value) {
+    isScrolling.value = false;
+    return;
+  }
   if (!isDragging.value) return;
   isDragging.value = false;
   
@@ -328,12 +390,12 @@ const simulateSwipeAndGrade = (direction: 'left' | 'right' | 'up', quality: numb
   setTimeout(() => resetSwipePosition(), 500);
 };
 
-const handleTouchStart = (e: TouchEvent) => startDrag(e.touches[0].clientX, e.touches[0].clientY);
-const handleTouchMove = (e: TouchEvent) => moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+const handleTouchStart = (e: TouchEvent) => startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+const handleTouchMove = (e: TouchEvent) => moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
 const handleTouchEnd = () => endDrag();
 
-const handleMouseDown = (e: MouseEvent) => startDrag(e.clientX, e.clientY);
-const handleMouseMove = (e: MouseEvent) => moveDrag(e.clientX, e.clientY);
+const handleMouseDown = (e: MouseEvent) => startDrag(e.clientX, e.clientY, e);
+const handleMouseMove = (e: MouseEvent) => moveDrag(e.clientX, e.clientY, e);
 const handleMouseUp = () => endDrag();
 const handleMouseLeave = () => { if (isDragging.value) endDrag(); };
 
