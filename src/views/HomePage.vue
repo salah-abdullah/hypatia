@@ -1,56 +1,467 @@
 <template>
   <ion-page>
-    <ion-header :translucent="true">
-      <ion-toolbar>
-        <ion-title>Blank</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <ion-content :fullscreen="true" color="light">
+      <div class="home-container" :class="{ dark: isDarkMode }">
+        
+        <!-- Header -->
+        <div class="header">
+          <h1 class="page-title">Topics</h1>
+          <button class="settings-btn" @click="goToSettings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
 
-    <ion-content :fullscreen="true">
-      <ion-header collapse="condense">
-        <ion-toolbar>
-          <ion-title size="large">Blank</ion-title>
-        </ion-toolbar>
-      </ion-header>
+        <!-- Gamification Dashboard -->
+        <div class="stats-dashboard" v-if="isDbReady">
+          <div class="streak-card">
+            <div class="streak-icon">🔥</div>
+            <div class="streak-info">
+              <span class="streak-count">{{ currentStreak }}</span>
+              <span class="streak-label">Day Streak</span>
+            </div>
+          </div>
+          
+          <div class="progress-card">
+            <div class="progress-header">
+              <span class="progress-title">Dictionary Mastery</span>
+              <span class="progress-count">{{ totalMastered }} / {{ totalWordsInApp }}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+            </div>
+          </div>
+        </div>
 
-      <div id="container">
-        <strong>Ready to create an app?</strong>
-        <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+        <!-- Loading State -->
+        <div v-if="!isDbReady" class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading Topics...</p>
+        </div>
+
+        <!-- Topics List -->
+        <div class="topics-grid" v-else>
+          <div 
+            v-for="topic in topics" 
+            :key="topic.id" 
+            class="topic-card"
+            @click="openTopic(topic.id)"
+          >
+            <div class="topic-icon">{{ topic.icon || '📚' }}</div>
+            <div class="topic-info">
+              <div class="topic-header-row">
+                <h2 class="topic-title">{{ topic.title }}</h2>
+                <span class="topic-type-badge">{{ getTopicTypeBadge(topic) }}</span>
+              </div>
+              <div class="topic-progress">
+                Learned: {{ countLearned(topic) }} / {{ topic.cards.length }}
+              </div>
+            </div>
+            <div class="topic-actions">
+              <button class="edit-btn" @click.stop="goToEditTopic(topic.id)" title="Edit Topic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <div class="topic-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="fab-btn" @click="goToAddCard" title="Add Custom Card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+
       </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { onMounted, computed } from 'vue';
+import { IonContent, IonPage } from '@ionic/vue';
+import { useRouter } from 'vue-router';
+import { isDarkMode } from '@/store/settings';
+import { topics, isDbReady, loadDatabase, deleteTopic } from '@/store/database';
+import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
+
+const router = useRouter();
+
+const progressPercentage = computed(() => {
+  if (totalWordsInApp.value === 0) return 0;
+  return Math.round((totalMastered.value / totalWordsInApp.value) * 100);
+});
+
+onMounted(() => {
+  if (!isDbReady.value) {
+    loadDatabase();
+  }
+});
+
+const goToSettings = () => {
+  router.push('/settings');
+};
+
+const goToAddCard = () => {
+  router.push('/add-card');
+};
+
+const openTopic = (id: string) => {
+  router.push(`/topic/${id}`);
+};
+
+const goToEditTopic = (id: string) => {
+  router.push(`/edit-topic/${id}`);
+};
+
+const countLearned = (topic: any) => {
+  return topic.cards.filter((card: any) => (card.learnedCount || 0) > 0).length;
+};
+
+const getTopicTypeBadge = (topic: any) => {
+  if (!topic.cards || topic.cards.length === 0) return 'Empty';
+  const hasLanguage = topic.cards.some((c: any) => c.type !== 'standard');
+  const hasStandard = topic.cards.some((c: any) => c.type === 'standard');
+  
+  if (hasLanguage && hasStandard) return 'Mixed';
+  if (hasStandard) return 'Standard Q&A';
+  return 'Language';
+};
 </script>
 
 <style scoped>
-#container {
-  text-align: center;
-  
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Variables */
+.home-container {
+  --bg-color: #f8fafc;
+  --surface-color: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --hover-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --btn-bg: #ffffff;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+.home-container.dark {
+  --bg-color: #0f172a;
+  --surface-color: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  --hover-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  --btn-bg: #1e293b;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-#container p {
-  font-size: 16px;
-  line-height: 22px;
-  
-  color: #8c8c8c;
-  
+.home-container {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 20px 100px 20px; /* added bottom padding for FAB */
+  background-color: var(--bg-color);
+  font-family: 'Inter', sans-serif;
+  min-height: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease;
+}
+
+/* Stats Dashboard */
+.stats-dashboard {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.streak-card {
+  background: var(--surface-color);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--card-shadow);
+  flex-shrink: 0;
+}
+
+.streak-icon {
+  font-size: 2rem;
+}
+
+.streak-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.streak-count {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.streak-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.progress-card {
+  background: var(--surface-color);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: var(--card-shadow);
+  flex-grow: 1;
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.progress-count {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+  border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0;
 }
 
-#container a {
-  text-decoration: none;
+.settings-btn {
+  background: var(--btn-bg);
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.settings-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.settings-btn:hover {
+  transform: rotate(30deg) scale(1.05);
+  color: #3b82f6;
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  flex: 1;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f1f5f9;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Topics Grid */
+.topics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topic-card {
+  display: flex;
+  align-items: center;
+  background: var(--surface-color);
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.topic-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hover-shadow);
+}
+
+.topic-icon {
+  font-size: 2.5rem;
+  margin-right: 20px;
+}
+
+.topic-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topic-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topic-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.topic-type-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+
+.home-container.dark .topic-type-badge {
+  border-color: #334155;
+}
+
+.topic-progress {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #10b981; /* Success green */
+}
+
+.topic-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.edit-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  opacity: 0.6;
+}
+
+.edit-btn:hover {
+  background: var(--border-color);
+  color: var(--primary-color);
+  opacity: 1;
+}
+
+.edit-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.topic-arrow {
+  color: var(--text-secondary);
+}
+
+.topic-arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* FAB */
+.fab-btn {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+  cursor: pointer;
+  z-index: 100;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+}
+
+.fab-btn svg {
+  width: 32px;
+  height: 32px;
+}
+
+.fab-btn:hover {
+  transform: scale(1.1) rotate(90deg);
+  box-shadow: 0 15px 35px rgba(59, 130, 246, 0.5);
+}
+
+.fab-btn:active {
+  transform: scale(0.95);
 }
 </style>

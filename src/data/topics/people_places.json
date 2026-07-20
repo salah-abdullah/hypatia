@@ -1,0 +1,37 @@
+{
+  "id": "topic_people_places",
+  "title": "People & Places",
+  "icon": "🏫",
+  "cards": [
+    {
+      "id": "people_1",
+      "words": {
+        "ar": "مدرسة",
+        "en": "School",
+        "es": "Escuela",
+        "fr": "École"
+      },
+      "examples": {
+        "ar": "يذهب الأطفال إلى المدرسة للتعلم.",
+        "en": "Children go to school to learn.",
+        "es": "Los niños van a la escuela para aprender.",
+        "fr": "Les enfants vont à l'école pour apprendre."
+      }
+    },
+    {
+      "id": "people_2",
+      "words": {
+        "ar": "صديق",
+        "en": "Friend",
+        "es": "Amigo",
+        "fr": "Ami"
+      },
+      "examples": {
+        "ar": "هو صديقي المفضل.",
+        "en": "He is my best friend.",
+        "es": "Él es mi mejor amigo.",
+        "fr": "Il est mon meilleur ami."
+      }
+    }
+  ]
+}

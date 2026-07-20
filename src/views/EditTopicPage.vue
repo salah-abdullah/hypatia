@@ -1,0 +1,292 @@
+<template>
+  <ion-page>
+    <ion-content :fullscreen="true" color="light">
+      <div class="page-container" :class="{ dark: isDarkMode }">
+        
+        <!-- Header -->
+        <div class="header">
+          <button class="back-btn" @click="goBack">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h1 class="page-title">Edit Topic</h1>
+          <div style="width: 48px"></div>
+        </div>
+
+        <div v-if="!currentTopic" class="empty-state">
+          Topic not found
+        </div>
+        
+        <div v-else class="content-body">
+          <div class="topic-header-card">
+            <div class="topic-icon">{{ currentTopic.icon || '📚' }}</div>
+            <h2 class="topic-title-large">{{ currentTopic.title }}</h2>
+            <button class="danger-btn full-width" @click="handleDeleteTopic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              Delete Entire Topic
+            </button>
+          </div>
+
+          <div class="cards-section">
+            <h3 class="section-title">Cards ({{ currentTopic.cards.length }})</h3>
+            
+            <div class="cards-list" v-if="currentTopic.cards.length > 0">
+              <div class="card-row" v-for="card in currentTopic.cards" :key="card.id">
+                <div class="card-text">
+                  {{ getCardText(card) }}
+                </div>
+                <button class="delete-icon-btn" @click="handleDeleteCard(card.id)" title="Delete Card">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="empty-state small" v-else>
+              No cards found in this topic.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { IonContent, IonPage } from '@ionic/vue';
+import { useRoute, useRouter } from 'vue-router';
+import { isDarkMode, frontLanguage } from '@/store/settings';
+import { topics, deleteTopic, deleteCard } from '@/store/database';
+
+const route = useRoute();
+const router = useRouter();
+
+const topicId = computed(() => route.params.id as string);
+
+const currentTopic = computed(() => {
+  return topics.value.find(t => t.id === topicId.value);
+});
+
+const goBack = () => {
+  router.back();
+};
+
+const getCardText = (card: any) => {
+  if (card.type === 'standard') {
+    return card.front;
+  } else {
+    // Fallback if words object missing
+    if (!card.words) return 'Unknown Card';
+    return card.words[frontLanguage.value] || Object.values(card.words)[0] || 'Unknown Card';
+  }
+};
+
+const handleDeleteTopic = async () => {
+  if (confirm('Are you sure you want to permanently delete this entire topic and all of its cards?')) {
+    await deleteTopic(topicId.value);
+    router.replace('/home');
+  }
+};
+
+const handleDeleteCard = async (cardId: string) => {
+  if (confirm('Delete this card?')) {
+    await deleteCard(topicId.value, cardId);
+  }
+};
+</script>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.page-container {
+  --bg-color: #f8fafc;
+  --surface-color: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --border-color: #e2e8f0;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.page-container.dark {
+  --bg-color: #0f172a;
+  --surface-color: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-color: #334155;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 20px;
+  background-color: var(--bg-color);
+  font-family: 'Inter', sans-serif;
+  min-height: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.back-btn {
+  background: var(--surface-color);
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.back-btn svg { width: 24px; height: 24px; }
+.back-btn:hover { color: var(--text-primary); transform: translateX(-4px); }
+
+.content-body {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.topic-header-card {
+  background: var(--surface-color);
+  padding: 32px 24px;
+  border-radius: 20px;
+  box-shadow: var(--btn-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.topic-icon {
+  font-size: 4rem;
+}
+
+.topic-title-large {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.danger-btn.full-width {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.danger-btn:hover {
+  background: #ef4444;
+  color: white;
+}
+
+.danger-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+}
+
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-row {
+  background: var(--surface-color);
+  padding: 16px 20px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--btn-shadow);
+}
+
+.card-text {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.delete-icon-btn {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  opacity: 0.6;
+  margin-left: 12px;
+}
+
+.delete-icon-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  opacity: 1;
+}
+
+.delete-icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  padding: 40px;
+}
+.empty-state.small {
+  font-size: 1rem;
+  padding: 20px;
+}
+</style>

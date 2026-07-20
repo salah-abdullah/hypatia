@@ -1,0 +1,37 @@
+{
+  "id": "topic_space",
+  "title": "Space",
+  "icon": "🚀",
+  "cards": [
+    {
+      "id": "space_1",
+      "words": {
+        "ar": "قمر",
+        "en": "Moon",
+        "es": "Luna",
+        "fr": "Lune"
+      },
+      "examples": {
+        "ar": "القمر جميل الليلة.",
+        "en": "The moon is beautiful tonight.",
+        "es": "La luna está hermosa esta noche.",
+        "fr": "La lune est belle ce soir."
+      }
+    },
+    {
+      "id": "space_2",
+      "words": {
+        "ar": "نجم",
+        "en": "Star",
+        "es": "Estrella",
+        "fr": "Étoile"
+      },
+      "examples": {
+        "ar": "انظر إلى تلك النجمة الساطعة.",
+        "en": "Look at that bright star.",
+        "es": "Mira esa estrella brillante.",
+        "fr": "Regarde cette étoile brillante."
+      }
+    }
+  ]
+}

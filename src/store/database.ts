@@ -1,0 +1,269 @@
+import localforage from 'localforage';
+import { ref } from 'vue';
+import { Preferences } from '@capacitor/preferences';
+
+// Use Vite glob import to fetch all json files in src/data/topics/
+const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
+
+// Convert the imported modules into an array of topic objects
+const defaultData: any[] = Object.values(topicFiles).map((mod: any) => mod.default || mod);
+
+// Initialize localforage
+localforage.config({
+  name: 'FlashcardApp',
+  storeName: 'topics'
+});
+
+export const topics = ref<any[]>([]);
+export const isDbReady = ref(false);
+
+export const loadDatabase = async () => {
+  try {
+    isDbReady.value = false;
+    
+    const dbLength = await localforage.length();
+    const dataToSeed = JSON.parse(JSON.stringify(defaultData));
+    
+    if (dbLength === 0) {
+      console.log('Seeding database from topics folder...');
+      const promises = dataToSeed.map((topic: any) => localforage.setItem(String(topic.id), topic));
+      await Promise.all(promises);
+    } else {
+      console.log('Syncing database with topics folder...');
+      for (const sourceTopic of dataToSeed) {
+        const existingTopic: any = await localforage.getItem(String(sourceTopic.id));
+        
+        if (!existingTopic) {
+          // Brand new topic file found
+          await localforage.setItem(String(sourceTopic.id), sourceTopic);
+        } else {
+          // Topic exists, let's append any missing cards
+          let modified = false;
+          for (const sourceCard of sourceTopic.cards) {
+            const cardExists = existingTopic.cards.some((c: any) => c.id === sourceCard.id);
+            if (!cardExists) {
+              existingTopic.cards.push(sourceCard);
+              modified = true;
+            }
+          }
+          if (modified) {
+            await localforage.setItem(String(existingTopic.id), existingTopic);
+          }
+        }
+      }
+    }
+    
+    // Load all items into reactive state
+    const loadedTopics: any[] = [];
+    await localforage.iterate((value) => {
+      loadedTopics.push(value);
+    });
+    
+    // Sort by ID to maintain order
+    loadedTopics.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    topics.value = loadedTopics;
+    
+    isDbReady.value = true;
+    
+    // Update the native widget whenever the database loads
+    await updateNativeWidget();
+  } catch (error) {
+    console.error('Error loading database:', error);
+  }
+};
+
+export const updateCard = async (topicId: string, updatedCard: any) => {
+  try {
+    const topicIndex = topics.value.findIndex(t => t.id === topicId);
+    if (topicIndex === -1) return;
+
+    // Clone topic to mutate
+    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex]));
+    const cardIndex = topic.cards.findIndex((c: any) => c.id === updatedCard.id);
+    
+    if (cardIndex !== -1) {
+      topic.cards[cardIndex] = JSON.parse(JSON.stringify(updatedCard));
+      // Save back to IndexedDB
+      await localforage.setItem(String(topic.id), topic);
+      // Update local reactive state
+      topics.value[topicIndex] = topic;
+    }
+  } catch (error) {
+    console.error('Error updating card:', error);
+  }
+};
+
+export const deleteTopic = async (topicId: string) => {
+  try {
+    await localforage.removeItem(String(topicId));
+    topics.value = topics.value.filter(t => t.id !== topicId);
+  } catch (error) {
+    console.error('Error deleting topic:', error);
+  }
+};
+
+export const deleteCard = async (topicId: string, cardId: string) => {
+  try {
+    const topicIndex = topics.value.findIndex(t => t.id === topicId);
+    if (topicIndex === -1) return;
+
+    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex]));
+    topic.cards = topic.cards.filter((c: any) => c.id !== cardId);
+    
+    await localforage.setItem(String(topic.id), topic);
+    topics.value[topicIndex] = topic;
+  } catch (error) {
+    console.error('Error deleting card:', error);
+  }
+};
+
+export const addCustomCard = async (newCard: any) => {
+  try {
+    let customTopic = topics.value.find(t => t.id === 'custom_deck');
+    
+    if (!customTopic) {
+      customTopic = {
+        id: 'custom_deck',
+        title: 'My Custom Deck',
+        icon: '✍️',
+        description: 'Your manually added custom flashcards.',
+        cards: []
+      };
+      topics.value.push(customTopic);
+    }
+    
+    if (!newCard.id) {
+      newCard.id = 'custom_' + Date.now();
+    }
+    
+    customTopic.cards.push(newCard);
+    
+    await localforage.setItem('custom_deck', customTopic);
+    
+    const topicIndex = topics.value.findIndex(t => t.id === 'custom_deck');
+    topics.value[topicIndex] = JSON.parse(JSON.stringify(customTopic));
+  } catch (error) {
+    console.error('Error adding custom card:', error);
+  }
+};
+
+export const exportDatabase = async () => {
+  try {
+    const data: any[] = [];
+    await localforage.iterate((value) => {
+      data.push(value);
+    });
+    
+    const dataStr = JSON.stringify(data, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = 'flashcard-database-backup.json';
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    linkElement.remove();
+  } catch (error) {
+    console.error('Error exporting database:', error);
+    throw error;
+  }
+};
+
+export interface SRSData {
+  interval: number; // days
+  repetition: number;
+  easeFactor: number;
+  dueDate: number; // timestamp in ms
+}
+
+export const gradeCardSRS = async (topicId: string, card: any, quality: number) => {
+  // Quality: 1 = Forgot, 3 = Hard, 5 = Easy
+  
+  if (!card.srs) {
+    card.srs = {
+      interval: 0,
+      repetition: 0,
+      easeFactor: 2.5,
+      dueDate: Date.now()
+    };
+  }
+
+  const srs = card.srs as SRSData;
+
+  // SM-2 Math
+  if (quality < 3) {
+    srs.repetition = 0;
+    srs.interval = 1;
+  } else {
+    if (srs.repetition === 0) {
+      srs.interval = 1;
+    } else if (srs.repetition === 1) {
+      srs.interval = 6;
+    } else {
+      srs.interval = Math.round(srs.interval * srs.easeFactor);
+    }
+    srs.repetition += 1;
+  }
+
+  srs.easeFactor = srs.easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  if (srs.easeFactor < 1.3) {
+    srs.easeFactor = 1.3;
+  }
+
+  // Calculate next due date
+  srs.dueDate = Date.now() + (srs.interval * 24 * 60 * 60 * 1000);
+
+  await updateCard(topicId, card);
+};
+
+export const importDatabase = async (file: File) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target?.result as string);
+        if (Array.isArray(data)) {
+          await localforage.clear();
+          const promises = data.map(topic => localforage.setItem(String(topic.id), topic));
+          await Promise.all(promises);
+          await loadDatabase(); // reload state
+          resolve(true);
+        } else {
+          reject(new Error('Invalid format: Expected an array of topics'));
+        }
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.readAsText(file);
+  });
+};
+
+export const resetDatabase = async () => {
+  await localforage.clear();
+  await loadDatabase(); // will trigger re-seeding from topics.json
+};
+
+export const getCardsByTopic = (topicId: string) => {
+  const topic = topics.value.find(t => t.id === topicId);
+  return topic ? topic.cards : [];
+};
+
+export const updateNativeWidget = async () => {
+  if (topics.value.length === 0) return;
+  
+  // Pick a random topic and random card
+  const allCards = topics.value.flatMap(t => t.cards);
+  if (allCards.length === 0) return;
+  
+  const randomCard = allCards[Math.floor(Math.random() * allCards.length)];
+  
+  try {
+    // Write standard SharedPreferences that the Android AppWidgetProvider can easily read
+    await Preferences.set({ key: 'widget_word', value: randomCard.front });
+    await Preferences.set({ key: 'widget_definition', value: randomCard.back });
+  } catch (e) {
+    console.warn("Failed to update widget preferences:", e);
+  }
+};
