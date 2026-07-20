@@ -35,6 +35,44 @@
           </div>
         </div>
 
+        <!-- Quick Practice Widget -->
+        <div class="qr-card" v-if="isDbReady">
+          <div class="qr-header-row">
+            <div class="qr-badge">⚡ Quick Practice</div>
+            <div class="qr-actions">
+              <ion-item class="qr-select-item" lines="none">
+                <ion-select
+                  v-model="quickReviewTopics"
+                  :multiple="true"
+                  placeholder="Select Topics"
+                  cancel-text="Cancel"
+                  ok-text="Save"
+                  class="custom-qr-select"
+                >
+                  <ion-select-option v-for="topic in topics" :key="topic.id" :value="topic.id">
+                    {{ topic.icon }} {{ topic.title }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+              
+              <button class="qr-refresh-btn" @click="pickRandomCard" title="Next Card">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2v6h-6"></path>
+                  <path d="M3 12a9 9 0 1 0 2.1-5.7L2 9"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <div v-if="!quickReviewCard" class="qr-empty-state">
+            <p>No cards available.</p>
+          </div>
+          <div v-else class="qr-content" @click="openTopic(quickReviewTopicId)">
+            <h2 class="qr-word">{{ getCardFront(quickReviewCard) }}</h2>
+            <p class="qr-def">{{ getCardBack(quickReviewCard) }}</p>
+          </div>
+        </div>
+
         <!-- Loading State -->
         <div v-if="!isDbReady" class="loading-state">
           <div class="spinner"></div>
@@ -82,10 +120,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from 'vue';
-import { IonContent, IonPage } from '@ionic/vue';
+import { onMounted, computed, ref, watch } from 'vue';
+import { IonContent, IonPage, IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { isDarkMode } from '@/store/settings';
+import { isDarkMode, quickReviewTopics, frontLanguage, backLanguages } from '@/store/settings';
 import { topics, isDbReady, loadDatabase, deleteTopic } from '@/store/database';
 import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 
@@ -99,8 +137,78 @@ const progressPercentage = computed(() => {
 onMounted(() => {
   if (!isDbReady.value) {
     loadDatabase();
+  } else {
+    pickRandomCard();
   }
 });
+
+watch(isDbReady, (ready) => {
+  if (ready) pickRandomCard();
+});
+
+const quickReviewCard = ref<any>(null);
+const quickReviewTopicId = ref<string>('');
+
+const pickRandomCard = () => {
+  if (!topics.value.length) {
+    quickReviewCard.value = null;
+    return;
+  }
+  
+  const eligibleCards: { card: any; topicId: string }[] = [];
+  const targetTopics = quickReviewTopics.value.length > 0 
+    ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
+    : topics.value;
+  
+  for (const topic of targetTopics as any[]) {
+    if (topic && topic.cards && topic.cards.length > 0) {
+      for (const card of topic.cards) {
+        eligibleCards.push({ card, topicId: topic.id });
+      }
+    }
+  }
+  
+  if (eligibleCards.length === 0) {
+    quickReviewCard.value = null;
+    return;
+  }
+  
+  const randomIndex = Math.floor(Math.random() * eligibleCards.length);
+  quickReviewCard.value = eligibleCards[randomIndex].card;
+  quickReviewTopicId.value = eligibleCards[randomIndex].topicId;
+  
+  // Sync the Android Native Widget immediately with the exact same card
+  import('@/store/database').then(({ updateNativeWidget }) => {
+    updateNativeWidget(quickReviewCard.value);
+  });
+};
+
+watch(quickReviewTopics, () => {
+  pickRandomCard();
+});
+
+const getCardFront = (card: any) => {
+  if (!card) return '';
+  if (card.front) return card.front; // Standard
+  if (card.words && card.words[frontLanguage.value]) return card.words[frontLanguage.value]; // Language
+  // Fallback if missing specific language
+  if (card.words) return Object.values(card.words)[0]; 
+  return '';
+};
+
+const getCardBack = (card: any) => {
+  if (!card) return '';
+  if (card.back) return Array.isArray(card.back) ? card.back[0] : card.back; // Standard
+  if (card.words && backLanguages.value.length > 0 && card.words[backLanguages.value[0]]) {
+    return card.words[backLanguages.value[0]]; // Language
+  }
+  // Fallback if missing specific back language
+  if (card.words) {
+     const vals = Object.values(card.words);
+     return vals.length > 1 ? vals[1] : vals[0];
+  }
+  return '';
+};
 
 const goToSettings = () => {
   router.push('/settings');
@@ -255,6 +363,120 @@ const getTopicTypeBadge = (topic: any) => {
   background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
   border-radius: 4px;
   transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Quick Practice Widget */
+.qr-card {
+  background: linear-gradient(135deg, var(--surface-color) 0%, rgba(59, 130, 246, 0.05) 100%);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 32px;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.qr-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.qr-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #3b82f6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(59, 130, 246, 0.1);
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.qr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qr-select-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin: 0;
+  width: auto;
+  max-width: 120px;
+}
+
+.custom-qr-select {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-color);
+  padding: 6px 12px;
+  border-radius: 12px;
+  max-width: 120px;
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+.home-container.dark .custom-qr-select {
+  border-color: #334155;
+}
+
+.qr-refresh-btn {
+  background: var(--bg-color);
+  border: 1px solid var(--border-color, #e2e8f0);
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.home-container.dark .qr-refresh-btn {
+  border-color: #334155;
+}
+
+.qr-refresh-btn:hover {
+  background: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+.qr-refresh-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.qr-empty-state {
+  padding: 20px 0;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.qr-content {
+  text-align: center;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.qr-word {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+}
+
+.qr-def {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 500;
 }
 
 .header {

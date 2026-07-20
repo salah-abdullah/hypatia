@@ -66,7 +66,7 @@ export const downloadedModels = ref<string[]>([]);
 export const globalCardFilter = ref('all'); // 'all', 'learning', 'mastered'
 export const globalCardSort = ref('default'); // 'default', 'difficulty', 'due'
 export const studyMode = ref<'standard' | 'srs'>('standard');
-
+export const quickReviewTopics = ref<string[]>([]);
 // Load persisted settings
 const loadPersistedSettings = () => {
   const savedFrontLang = localStorage.getItem('frontLanguage');
@@ -116,6 +116,13 @@ const loadPersistedSettings = () => {
   if (savedStudyMode === 'standard' || savedStudyMode === 'srs') {
     studyMode.value = savedStudyMode;
   }
+
+  const savedQRT = localStorage.getItem('quickReviewTopics');
+  if (savedQRT) {
+    try {
+      quickReviewTopics.value = JSON.parse(savedQRT);
+    } catch(e) {}
+  }
 };
 loadPersistedSettings();
 
@@ -126,6 +133,10 @@ watch(frontLanguage, (newVal) => {
 
 watch(backLanguages, (newVal) => {
   localStorage.setItem('backLanguages', JSON.stringify(newVal));
+}, { deep: true });
+
+watch(quickReviewTopics, (newVal) => {
+  localStorage.setItem('quickReviewTopics', JSON.stringify(newVal));
 }, { deep: true });
 
 export const setStudyMode = (mode: 'standard' | 'srs') => {

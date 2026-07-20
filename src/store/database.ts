@@ -1,6 +1,7 @@
 import localforage from 'localforage';
 import { ref } from 'vue';
 import { Preferences } from '@capacitor/preferences';
+import { quickReviewTopics, frontLanguage, backLanguages } from '@/store/settings';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
 const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
@@ -250,19 +251,44 @@ export const getCardsByTopic = (topicId: string) => {
   return topic ? topic.cards : [];
 };
 
-export const updateNativeWidget = async () => {
+export const updateNativeWidget = async (specificCard?: any) => {
   if (topics.value.length === 0) return;
   
-  // Pick a random topic and random card
-  const allCards = topics.value.flatMap(t => t.cards);
-  if (allCards.length === 0) return;
+  let randomCard = specificCard;
   
-  const randomCard = allCards[Math.floor(Math.random() * allCards.length)];
+  if (!randomCard) {
+    const targetTopics = quickReviewTopics.value.length > 0 
+      ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
+      : topics.value;
+      
+    const allCards = (targetTopics as any[]).flatMap(t => t?.cards || []);
+    if (allCards.length === 0) return;
+    
+    randomCard = allCards[Math.floor(Math.random() * allCards.length)];
+  }
+  
+  const getFront = (card: any) => {
+    if (card.front) return card.front;
+    if (card.words && card.words[frontLanguage.value]) return card.words[frontLanguage.value];
+    if (card.words) return Object.values(card.words)[0];
+    return '';
+  };
+
+  const getBack = (card: any) => {
+    if (card.back) return Array.isArray(card.back) ? card.back[0] : card.back;
+    if (card.words && backLanguages.value.length > 0 && card.words[backLanguages.value[0]]) {
+      return card.words[backLanguages.value[0]];
+    }
+    if (card.words) {
+      const vals = Object.values(card.words);
+      return vals.length > 1 ? vals[1] : vals[0];
+    }
+    return '';
+  };
   
   try {
-    // Write standard SharedPreferences that the Android AppWidgetProvider can easily read
-    await Preferences.set({ key: 'widget_word', value: randomCard.front });
-    await Preferences.set({ key: 'widget_definition', value: randomCard.back });
+    await Preferences.set({ key: 'widget_word', value: String(getFront(randomCard)) });
+    await Preferences.set({ key: 'widget_definition', value: String(getBack(randomCard)) });
   } catch (e) {
     console.warn("Failed to update widget preferences:", e);
   }
