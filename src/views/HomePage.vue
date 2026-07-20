@@ -123,7 +123,7 @@ const progressPercentage = computed(() => {
 const topicStats = computed(() => {
   return topics.value.map(topic => {
     const total = topic.cards ? topic.cards.length : 0;
-    const learned = topic.cards ? topic.cards.filter(c => (c.learnedCount || 0) > 0).length : 0;
+    const learned = topic.cards ? topic.cards.filter((c: any) => (c.learnedCount || 0) > 0).length : 0;
     const percentage = total === 0 ? 0 : Math.round((learned / total) * 100);
     return {
       id: topic.id,
