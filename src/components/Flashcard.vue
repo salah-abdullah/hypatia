@@ -229,6 +229,9 @@ import { availableLanguages, frontLanguage, backLanguages, isDarkMode, aiMode, g
 import { isDbReady, loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } from '@/store/database';
 import { updateStreak } from '@/store/stats';
 import { generateExampleSentence } from '@/services/ai';
+import { registerPlugin } from '@capacitor/core';
+
+const TranslateIntent = registerPlugin<any>('TranslateIntent');
 
 const route = useRoute();
 const router = useRouter();
@@ -550,11 +553,18 @@ const tokenizeSentence = (sentence: string) => {
   });
 };
 
-const translateWord = (word: string, sourceLang: string) => {
+const translateWord = async (word: string, sourceLang: string) => {
   if (!word.trim()) return;
   const targetLang = frontLanguage.value;
-  const url = `https://translate.google.com/?sl=${sourceLang}&tl=${targetLang}&text=${encodeURIComponent(word)}&op=translate`;
-  window.open(url, '_blank');
+  
+  try {
+    // Attempt to open the native Android floating translation window
+    await TranslateIntent.processText({ text: word });
+  } catch (e) {
+    // Fallback to web browser if plugin fails or if running on web
+    const url = `https://translate.google.com/m?sl=${sourceLang}&tl=${targetLang}&q=${encodeURIComponent(word)}`;
+    window.open(url, '_blank');
+  }
 };
 
 const flipCard = () => {
