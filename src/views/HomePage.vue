@@ -38,6 +38,29 @@
           </div>
         </div>
 
+        <!-- Learning Pipeline Chart -->
+        <div class="pipeline-card" v-if="isDbReady && learningPipelineStats.totalCards > 0">
+          <h3 class="chart-title">Learning Pipeline</h3>
+          <div class="pipeline-bar">
+            <div class="pipeline-segment mastered" :style="{ width: learningPipelineStats.masteredPct + '%' }"></div>
+            <div class="pipeline-segment learning" :style="{ width: learningPipelineStats.learningPct + '%' }"></div>
+            <div class="pipeline-segment new" :style="{ width: learningPipelineStats.newPct + '%' }"></div>
+          </div>
+          <div class="pipeline-legend">
+            <div class="legend-item"><span class="dot mastered"></span> Mastered ({{ learningPipelineStats.masteredCards }})</div>
+            <div class="legend-item"><span class="dot learning"></span> Learning ({{ learningPipelineStats.learningCards }})</div>
+            <div class="legend-item"><span class="dot new"></span> New ({{ learningPipelineStats.newCards }})</div>
+          </div>
+        </div>
+
+        <!-- Smart AI Insights -->
+        <div class="insights-container" v-if="isDbReady">
+          <div class="insight-card" v-for="(insight, index) in smartInsights" :key="index">
+            <div class="insight-icon">{{ insight.icon }}</div>
+            <div class="insight-text">{{ insight.text }}</div>
+          </div>
+        </div>
+
         <!-- Topic Mastery Bar Chart -->
         <div class="topic-mastery-card" v-if="isDbReady && topicStats.length > 0">
           <h3 class="chart-title">Topic Mastery</h3>
@@ -134,6 +157,68 @@ const topicStats = computed(() => {
       percentage
     };
   }).sort((a, b) => b.percentage - a.percentage);
+});
+
+const learningPipelineStats = computed(() => {
+  let newCards = 0;
+  let learningCards = 0;
+  let masteredCards = 0;
+  let totalCards = 0;
+
+  topics.value.forEach(topic => {
+    if (topic.cards) {
+      topic.cards.forEach((card: any) => {
+        totalCards++;
+        const count = card.learnedCount || 0;
+        if (count === 0) newCards++;
+        else if (count < 3) learningCards++;
+        else masteredCards++;
+      });
+    }
+  });
+
+  if (totalCards === 0) return { newPct: 0, learningPct: 0, masteredPct: 0, newCards, learningCards, masteredCards, totalCards };
+
+  return {
+    newPct: (newCards / totalCards) * 100,
+    learningPct: (learningCards / totalCards) * 100,
+    masteredPct: (masteredCards / totalCards) * 100,
+    newCards,
+    learningCards,
+    masteredCards,
+    totalCards
+  };
+});
+
+const smartInsights = computed(() => {
+  const insights = [];
+  
+  if (topicStats.value.length === 0) {
+    insights.push({ icon: '👋', text: "Welcome! Add some topics in your Library to get started." });
+    return insights;
+  }
+
+  const almostMastered = topicStats.value.find(t => t.percentage > 70 && t.percentage < 100);
+  if (almostMastered) {
+    const remaining = almostMastered.total - almostMastered.learned;
+    insights.push({ icon: '🚀', text: `You're ${almostMastered.percentage}% done with '${almostMastered.title}'. Just ${remaining} more card${remaining > 1 ? 's' : ''} to reach full mastery!` });
+  }
+
+  const newTopic = topicStats.value.find(t => t.percentage === 0 && t.total > 0);
+  if (newTopic) {
+    insights.push({ icon: '💡', text: `You haven't started '${newTopic.title}' yet. Dive in to expand your vocabulary!` });
+  }
+
+  const masteredTopics = topicStats.value.filter(t => t.percentage === 100 && t.total > 0);
+  if (masteredTopics.length > 0) {
+    insights.push({ icon: '🎉', text: `Awesome! You have completely mastered ${masteredTopics.length} topic${masteredTopics.length > 1 ? 's' : ''}!` });
+  }
+  
+  if (insights.length === 0) {
+    insights.push({ icon: '🔥', text: "Keep up the great work! Consistency is key to learning." });
+  }
+
+  return insights.slice(0, 2);
 });
 
 onMounted(() => {
@@ -610,23 +695,140 @@ const openTopic = (id: string) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  padding: 60px 0;
   color: var(--text-secondary);
-  font-weight: 600;
-  flex: 1;
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #f1f5f9;
-  border-top-color: #3b82f6;
+  border: 4px solid #e2e8f0;
+  border-top-color: #4f46e5;
   border-radius: 50%;
   animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+.home-container.dark .spinner {
+  border-color: #334155;
+  border-top-color: #818cf8;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* Learning Pipeline */
+.pipeline-card {
+  background: var(--surface-color);
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pipeline-bar {
+  display: flex;
+  height: 24px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: #f1f5f9;
+}
+
+.home-container.dark .pipeline-bar {
+  background: #334155;
+}
+
+.pipeline-segment {
+  height: 100%;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pipeline-segment.mastered {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.pipeline-segment.learning {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.pipeline-segment.new {
+  background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+}
+
+.home-container.dark .pipeline-segment.new {
+  background: linear-gradient(135deg, #475569, #334155);
+}
+
+.pipeline-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot.mastered { background: #10b981; }
+.dot.learning { background: #3b82f6; }
+.dot.new { background: #cbd5e1; }
+.home-container.dark .dot.new { background: #475569; }
+
+
+/* Smart Insights */
+.insights-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.insight-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface-color);
+  padding: 16px 20px;
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  border-left: 4px solid #8b5cf6;
+  animation: slideUp 0.5s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.insight-icon {
+  font-size: 1.5rem;
+  background: rgba(139, 92, 246, 0.1);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.insight-text {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 /* Topics Grid */
