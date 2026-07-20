@@ -254,18 +254,12 @@ export const getCardsByTopic = (topicId: string) => {
 export const updateNativeWidget = async (specificCard?: any) => {
   if (topics.value.length === 0) return;
   
-  let randomCard = specificCard;
-  
-  if (!randomCard) {
-    const targetTopics = quickReviewTopics.value.length > 0 
-      ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
-      : topics.value;
-      
-    const allCards = (targetTopics as any[]).flatMap(t => t?.cards || []);
-    if (allCards.length === 0) return;
+  const targetTopics = quickReviewTopics.value.length > 0 
+    ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
+    : topics.value;
     
-    randomCard = allCards[Math.floor(Math.random() * allCards.length)];
-  }
+  const allCards = (targetTopics as any[]).flatMap(t => t?.cards || []);
+  if (allCards.length === 0) return;
   
   const getFront = (card: any) => {
     if (card.front) return card.front;
@@ -285,10 +279,20 @@ export const updateNativeWidget = async (specificCard?: any) => {
     }
     return '';
   };
+
+  const poolSize = Math.min(allCards.length, 50);
+  const shuffled = [...allCards].sort(() => 0.5 - Math.random());
+  const widgetPool = shuffled.slice(0, poolSize).map(card => ({
+    f: String(getFront(card)),
+    b: String(getBack(card))
+  }));
+  
+  const currentCard = specificCard ? specificCard : shuffled[0];
   
   try {
-    await Preferences.set({ key: 'widget_word', value: String(getFront(randomCard)) });
-    await Preferences.set({ key: 'widget_definition', value: String(getBack(randomCard)) });
+    await Preferences.set({ key: 'widget_word', value: String(getFront(currentCard)) });
+    await Preferences.set({ key: 'widget_definition', value: String(getBack(currentCard)) });
+    await Preferences.set({ key: 'widget_pool', value: JSON.stringify(widgetPool) });
   } catch (e) {
     console.warn("Failed to update widget preferences:", e);
   }

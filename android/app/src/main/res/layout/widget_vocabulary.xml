@@ -5,26 +5,59 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#FFFFFF"
-    android:gravity="center">
+    android:background="#FFFFFF">
 
-    <TextView
-        android:id="@+id/widget_word_text"
-        android:layout_width="wrap_content"
+    <!-- Top Action Bar -->
+    <RelativeLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Hypatia"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:textColor="#1E293B"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="16dp">
 
-    <TextView
-        android:id="@+id/widget_definition_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Open the app to start learning!"
-        android:textSize="16sp"
-        android:textColor="#64748B"
-        android:gravity="center" />
+        <ImageButton
+            android:id="@+id/widget_btn_settings"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentStart="true"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_preferences"
+            android:tint="#64748B"
+            android:contentDescription="Settings" />
 
+        <ImageButton
+            android:id="@+id/widget_btn_refresh"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentEnd="true"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_popup_sync"
+            android:tint="#64748B"
+            android:contentDescription="Refresh" />
+    </RelativeLayout>
+
+    <!-- Content Area -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/widget_word_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hypatia"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#1E293B"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/widget_definition_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open the app to start learning!"
+            android:textSize="16sp"
+            android:textColor="#64748B"
+            android:gravity="center" />
+    </LinearLayout>
 </LinearLayout>
