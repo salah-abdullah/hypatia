@@ -3,25 +3,46 @@ import { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue'
 import SettingsPage from '../views/SettingsPage.vue'
 
+import TabsPage from '../views/TabsPage.vue'
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    redirect: '/home'
+    redirect: '/tabs/dashboard'
   },
   {
     path: '/home',
-    name: 'Home',
-    component: HomePage
+    redirect: '/tabs/dashboard'
+  },
+  {
+    path: '/tabs/',
+    component: TabsPage,
+    children: [
+      {
+        path: '',
+        redirect: '/tabs/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('../views/HomePage.vue')
+      },
+      {
+        path: 'library',
+        name: 'Library',
+        component: () => import('../views/LibraryPage.vue')
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('../views/SettingsPage.vue')
+      }
+    ]
   },
   {
     path: '/topic/:id',
     name: 'Topic',
     component: () => import('../views/TopicPage.vue')
-  },
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: SettingsPage
   },
   {
     path: '/add-card',

@@ -5,14 +5,9 @@
         
         <!-- Header -->
         <div class="header">
-          <h1 class="page-title">Topics</h1>
-          <button class="settings-btn" @click="goToSettings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </button>
+          <h1 class="page-title">Dashboard</h1>
         </div>
+
 
         <!-- Hero Stats Row -->
         <div class="hero-stats-row" v-if="isDbReady">
@@ -103,44 +98,8 @@
         <!-- Loading State -->
         <div v-if="!isDbReady" class="loading-state">
           <div class="spinner"></div>
-          <p>Loading Topics...</p>
+          <p>Loading Dashboard...</p>
         </div>
-
-        <!-- Topics List -->
-        <div class="topics-grid" v-else>
-          <div 
-            v-for="topic in topics" 
-            :key="topic.id" 
-            class="topic-card"
-            @click="openTopic(topic.id)"
-          >
-            <div class="topic-icon">{{ topic.icon || '📚' }}</div>
-            <div class="topic-info">
-              <div class="topic-header-row">
-                <h2 class="topic-title">{{ topic.title }}</h2>
-                <span class="topic-type-badge">{{ getTopicTypeBadge(topic) }}</span>
-              </div>
-              <div class="topic-progress">
-                Learned: {{ countLearned(topic) }} / {{ topic.cards.length }}
-              </div>
-            </div>
-            <div class="topic-actions">
-              <button class="edit-btn" @click.stop="goToEditTopic(topic.id)" title="Edit Topic">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              </button>
-              <div class="topic-arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button class="fab-btn" @click="goToAddCard" title="Add Custom Card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-        </button>
-
       </div>
     </ion-content>
   </ion-page>
@@ -148,10 +107,10 @@
 
 <script setup lang="ts">
 import { onMounted, computed, ref, watch } from 'vue';
-import { IonContent, IonPage, IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonContent, IonPage, IonHeader, IonToolbar, IonTitle, IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { isDarkMode, quickReviewTopics, frontLanguage, backLanguages } from '@/store/settings';
-import { topics, isDbReady, loadDatabase, deleteTopic } from '@/store/database';
+import { topics, isDbReady, loadDatabase } from '@/store/database';
 import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 
 const router = useRouter();
@@ -257,30 +216,8 @@ const goToSettings = () => {
   router.push('/settings');
 };
 
-const goToAddCard = () => {
-  router.push('/add-card');
-};
-
 const openTopic = (id: string) => {
   router.push(`/topic/${id}`);
-};
-
-const goToEditTopic = (id: string) => {
-  router.push(`/edit-topic/${id}`);
-};
-
-const countLearned = (topic: any) => {
-  return topic.cards.filter((card: any) => (card.learnedCount || 0) > 0).length;
-};
-
-const getTopicTypeBadge = (topic: any) => {
-  if (!topic.cards || topic.cards.length === 0) return 'Empty';
-  const hasLanguage = topic.cards.some((c: any) => c.type !== 'standard');
-  const hasStandard = topic.cards.some((c: any) => c.type === 'standard');
-  
-  if (hasLanguage && hasStandard) return 'Mixed';
-  if (hasStandard) return 'Standard Q&A';
-  return 'Language';
 };
 </script>
 

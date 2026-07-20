@@ -1,0 +1,42 @@
+<template>
+  <ion-page>
+    <ion-tabs>
+      <ion-router-outlet></ion-router-outlet>
+      <ion-tab-bar slot="bottom">
+        <ion-tab-button tab="dashboard" href="/tabs/dashboard">
+          <ion-icon aria-hidden="true" :icon="homeOutline" />
+          <ion-label>Dashboard</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button tab="library" href="/tabs/library">
+          <ion-icon aria-hidden="true" :icon="libraryOutline" />
+          <ion-label>Library</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button tab="settings" href="/tabs/settings">
+          <ion-icon aria-hidden="true" :icon="settingsOutline" />
+          <ion-label>Settings</ion-label>
+        </ion-tab-button>
+      </ion-tab-bar>
+    </ion-tabs>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouterOutlet } from '@ionic/vue';
+import { homeOutline, libraryOutline, settingsOutline } from 'ionicons/icons';
+</script>
+
+<style scoped>
+ion-tab-bar {
+  --background: var(--surface-color, #ffffff);
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+ion-tab-button {
+  --color: var(--text-secondary, #64748b);
+  --color-selected: #4f46e5;
+  background: var(--surface-color, #ffffff);
+}
+</style>
