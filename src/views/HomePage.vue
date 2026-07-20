@@ -5,7 +5,10 @@
         
         <!-- Header -->
         <div class="header">
-          <h1 class="page-title">Dashboard</h1>
+          <div class="app-brand">
+            <img src="/pwa-icon.svg" class="brand-img" alt="Hypatia Logo" />
+            <h1 class="page-title">Hypatia</h1>
+          </div>
         </div>
 
         <!-- Quick Practice Widget -->
@@ -440,11 +443,26 @@ const openTopic = (id: string) => {
   margin-bottom: 40px;
 }
 
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px; /* Optional, in case the SVG doesn't have perfectly rounded corners visually */
+}
+
 .page-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 800;
   margin: 0;
+  background: linear-gradient(135deg, #1e293b, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
 }
 
 .settings-btn {
