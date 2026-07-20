@@ -14,8 +14,26 @@
           </button>
         </div>
 
-        <!-- Gamification Dashboard -->
-        <div class="stats-dashboard" v-if="isDbReady">
+        <!-- Hero Stats Row -->
+        <div class="hero-stats-row" v-if="isDbReady">
+          <!-- SVG Mastery Ring (Donut Chart) -->
+          <div class="mastery-card">
+            <div class="mastery-ring-container">
+              <svg viewBox="0 0 100 100" class="donut-svg">
+                <circle class="donut-bg" cx="50" cy="50" r="40"></circle>
+                <circle class="donut-fill" cx="50" cy="50" r="40" :stroke-dasharray="251.2" :stroke-dashoffset="251.2 - (251.2 * progressPercentage / 100)"></circle>
+              </svg>
+              <div class="donut-content">
+                <span class="donut-percentage">{{ progressPercentage }}%</span>
+                <span class="donut-label">Mastery</span>
+              </div>
+            </div>
+            <div class="mastery-details">
+              <span class="mastery-subtitle">Global Progress</span>
+              <span class="mastery-count">{{ totalMastered }} / {{ totalWordsInApp }} words</span>
+            </div>
+          </div>
+
           <div class="streak-card">
             <div class="streak-icon">🔥</div>
             <div class="streak-info">
@@ -23,14 +41,23 @@
               <span class="streak-label">Day Streak</span>
             </div>
           </div>
-          
-          <div class="progress-card">
-            <div class="progress-header">
-              <span class="progress-title">Dictionary Mastery</span>
-              <span class="progress-count">{{ totalMastered }} / {{ totalWordsInApp }}</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+        </div>
+
+        <!-- Topic Mastery Bar Chart -->
+        <div class="topic-mastery-card" v-if="isDbReady && topicStats.length > 0">
+          <h3 class="chart-title">Topic Mastery</h3>
+          <div class="bar-chart-container">
+            <div class="bar-row" v-for="stat in topicStats" :key="stat.id">
+              <div class="bar-icon">{{ stat.icon || '📚' }}</div>
+              <div class="bar-wrapper">
+                <div class="bar-header">
+                  <span class="bar-title">{{ stat.title }}</span>
+                  <span class="bar-value">{{ stat.percentage }}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" :style="{ width: stat.percentage + '%' }"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -132,6 +159,22 @@ const router = useRouter();
 const progressPercentage = computed(() => {
   if (totalWordsInApp.value === 0) return 0;
   return Math.round((totalMastered.value / totalWordsInApp.value) * 100);
+});
+
+const topicStats = computed(() => {
+  return topics.value.map(topic => {
+    const total = topic.cards ? topic.cards.length : 0;
+    const learned = topic.cards ? topic.cards.filter(c => (c.learnedCount || 0) > 0).length : 0;
+    const percentage = total === 0 ? 0 : Math.round((learned / total) * 100);
+    return {
+      id: topic.id,
+      title: topic.title,
+      icon: topic.icon,
+      total,
+      learned,
+      percentage
+    };
+  }).sort((a, b) => b.percentage - a.percentage);
 });
 
 onMounted(() => {
@@ -278,11 +321,88 @@ const getTopicTypeBadge = (topic: any) => {
   transition: background-color 0.3s ease;
 }
 
-/* Stats Dashboard */
-.stats-dashboard {
+/* Dashboard Charts */
+.hero-stats-row {
   display: flex;
   gap: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+}
+
+.mastery-card {
+  background: var(--surface-color);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--card-shadow);
+  flex-grow: 1;
+}
+
+.mastery-ring-container {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.donut-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.donut-bg {
+  fill: none;
+  stroke: var(--bg-color);
+  stroke-width: 8;
+}
+
+.donut-fill {
+  fill: none;
+  stroke: #3b82f6;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.donut-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-percentage {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.donut-label {
+  display: none; /* Hide label in mini ring to save space */
+}
+
+.mastery-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.mastery-subtitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mastery-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .streak-card {
@@ -320,37 +440,66 @@ const getTopicTypeBadge = (topic: any) => {
   letter-spacing: 0.5px;
 }
 
-.progress-card {
+/* Horizontal Bar Chart */
+.topic-mastery-card {
   background: var(--surface-color);
   border-radius: 20px;
-  padding: 16px;
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: var(--card-shadow);
+}
+
+.chart-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 20px 0;
+}
+
+.bar-chart-container {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  box-shadow: var(--card-shadow);
-  flex-grow: 1;
+  gap: 16px;
 }
 
-.progress-header {
+.bar-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 16px;
 }
 
-.progress-title {
+.bar-icon {
+  font-size: 1.5rem;
+  width: 32px;
+  text-align: center;
+}
+
+.bar-wrapper {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bar-title {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.progress-count {
-  font-size: 0.9rem;
-  font-weight: 700;
   color: var(--text-primary);
 }
 
-.progress-track {
+.bar-value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.bar-track {
   width: 100%;
   height: 8px;
   background: var(--bg-color);
@@ -358,11 +507,11 @@ const getTopicTypeBadge = (topic: any) => {
   overflow: hidden;
 }
 
-.progress-fill {
+.bar-fill {
   height: 100%;
   background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
   border-radius: 4px;
-  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Quick Practice Widget */
