@@ -192,7 +192,7 @@ import { ref, computed } from 'vue';
 import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { 
-  themeMode, setThemeMode, 
+  themeMode, setThemeMode, isDarkMode,
   frontLanguage, backLanguages, availableLanguages,
   globalCardFilter, setGlobalCardFilter,
   aiMode, setAiMode, geminiApiKey, setGeminiApiKey,

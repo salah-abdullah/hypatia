@@ -34,7 +34,7 @@
       <div class="filter-controls">
         <button class="icon-select-wrapper" title="Filter Cards" @click="showFilterMenu = true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <div class="filter-badge" v-if="filterMode !== 'all'"></div>
+          <div class="filter-badge" v-if="globalCardFilter !== 'all'"></div>
         </button>
       </div>
 
@@ -389,7 +389,7 @@ const srsStats = computed(() => {
   let easy = 0;
   let unstudied = 0;
   
-  cards.forEach(c => {
+  cards.forEach((c: any) => {
     if (!c.srs) unstudied++;
     else if (c.srs.repetition === 0) forgot++;
     else if (c.srs.repetition === 1) hard++;
