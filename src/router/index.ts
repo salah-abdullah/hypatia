@@ -53,6 +53,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/edit-topic/:id',
     name: 'EditTopic',
     component: () => import('../views/EditTopicPage.vue')
+  },
+  {
+    path: '/edit-card/:topicId/:cardId',
+    name: 'EditCard',
+    component: () => import('../views/EditCardPage.vue')
   }
 ]
 

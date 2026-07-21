@@ -63,7 +63,7 @@
                   </div>
                 </div>
                 <div class="card-actions">
-                  <button class="edit-icon-btn" @click="editCardTags(card)" title="Edit Tags">
+                  <button class="edit-icon-btn" @click="editCard(card.id)" title="Edit Card">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                   </button>
                   <button class="delete-icon-btn" @click="handleDeleteCard(card.id)" title="Delete Card">
@@ -147,16 +147,8 @@ const removeTopicTag = async (tagToRemove: string) => {
   await updateTopic(updatedTopic);
 };
 
-const editCardTags = async (card: any) => {
-  const currentTags = card.tags ? card.tags.join(', ') : '';
-  const newTagsStr = window.prompt('Enter tags separated by commas:', currentTags);
-  
-  if (newTagsStr !== null) {
-    const newTags = newTagsStr.split(',').map(t => t.trim()).filter(t => t);
-    const updatedCard = JSON.parse(JSON.stringify(card));
-    updatedCard.tags = newTags;
-    await updateCard(topicId.value, updatedCard);
-  }
+const editCard = (cardId: string) => {
+  router.push(`/edit-card/${topicId.value}/${cardId}`);
 };
 
 const goBack = () => {
