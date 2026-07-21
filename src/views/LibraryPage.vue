@@ -3,7 +3,9 @@
     <ion-content>
       <div class="content-wrapper">
         <div class="header-content">
-          <h1>Library</h1>          
+          <div class="header-top">
+            <h1>Library</h1>          
+          </div>
           <div class="search-bar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             <input type="text" v-model="searchQuery" placeholder="Search topics..." class="search-input" />
@@ -51,25 +53,102 @@
           </div>
         </div>
 
-        <button class="fab-btn" @click="goToAddCard" title="Add Custom Card">
+        <button class="fab-btn" @click="openNewTopicModal" title="Create New Topic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </button>
+
       </div>
     </ion-content>
+
+    <!-- Native Ionic Modal for full screen form -->
+    <ion-modal :is-open="showNewTopicModal" @didDismiss="showNewTopicModal = false" class="new-topic-modal">
+      <ion-header class="ion-no-border" style="background: var(--bg-color);">
+        <ion-toolbar style="--background: var(--bg-color); --color: var(--text-primary);">
+          <ion-title style="font-weight: 700;">New Topic</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding" style="--background: var(--bg-color);">
+        <div class="modal-form">
+          <div class="input-group">
+            <label>Topic Title</label>
+            <input type="text" v-model="newTopicTitle" placeholder="e.g., Spanish Verbs" autofocus />
+          </div>
+          <div class="input-group">
+            <label>Icon (Emoji)</label>
+            <input type="text" v-model="newTopicIcon" placeholder="e.g., 🇪🇸" maxlength="4" />
+          </div>
+          <div class="input-group">
+            <label>Tags</label>
+            <div class="tags-list" v-if="newTopicTags.length > 0">
+              <span class="tag-chip" v-for="tag in newTopicTags" :key="tag">
+                {{ tag }}
+                <button class="remove-tag-btn" @click="removeNewTopicTag(tag)">×</button>
+              </span>
+            </div>
+            <div class="add-tag-wrapper">
+              <input type="text" v-model="currentTagInput" placeholder="Add a tag... (e.g. grammar)" @keyup.enter="addNewTopicTag" />
+              <button class="add-tag-btn" @click="addNewTopicTag">Add</button>
+            </div>
+          </div>
+          
+          <div class="modal-bottom-actions">
+            <button class="cancel-btn flex-1" @click="showNewTopicModal = false">
+              Cancel
+            </button>
+            <button class="save-btn flex-1" @click="createNewTopic" :disabled="!newTopicTitle.trim()">
+              Create Topic
+            </button>
+          </div>
+        </div>
+      </ion-content>
+    </ion-modal>
+
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonModal, IonButtons } from '@ionic/vue';
 import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { topics, isDbReady, loadDatabase } from '@/store/database';
+import { topics, isDbReady, loadDatabase, addTopic } from '@/store/database';
 
 const router = useRouter();
 
 const searchQuery = ref('');
+const showNewTopicModal = ref(false);
+const newTopicTitle = ref('');
+const newTopicIcon = ref('');
+const newTopicTags = ref<string[]>([]);
+const currentTagInput = ref('');
+
+const openNewTopicModal = () => {
+  newTopicTitle.value = '';
+  newTopicIcon.value = '';
+  newTopicTags.value = [];
+  currentTagInput.value = '';
+  showNewTopicModal.value = true;
+};
+
+const addNewTopicTag = () => {
+  const tag = currentTagInput.value.trim();
+  if (tag && !newTopicTags.value.includes(tag)) {
+    newTopicTags.value.push(tag);
+  }
+  currentTagInput.value = '';
+};
+
+const removeNewTopicTag = (tagToRemove: string) => {
+  newTopicTags.value = newTopicTags.value.filter(t => t !== tagToRemove);
+};
+
+const createNewTopic = async () => {
+  if (!newTopicTitle.value.trim()) return;
+  const icon = newTopicIcon.value.trim() || '📚';
+  await addTopic(newTopicTitle.value.trim(), icon, newTopicTags.value);
+  showNewTopicModal.value = false;
+};
 
 const filteredTopics = computed(() => {
   if (!searchQuery.value.trim()) return topics.value;
@@ -103,10 +182,6 @@ const openTopic = (id: string) => {
   router.push(`/topic/${id}`);
 };
 
-const goToAddCard = () => {
-  router.push('/add-card');
-};
-
 const goToEditTopic = (id: string) => {
   router.push(`/edit-topic/${id}`);
 };
@@ -131,11 +206,18 @@ ion-content {
   margin-bottom: 32px;
 }
 
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
 h1 {
   font-size: 2.5rem;
   font-weight: 800;
   color: var(--text-primary);
-  margin: 0 0 8px 0;
+  margin: 0;
   letter-spacing: -1px;
 }
 
@@ -372,5 +454,148 @@ h1 {
   .topic-arrow {
     color: #475569;
   }
+}
+
+/* Modal form styling */
+.modal-form {
+  padding: 16px 0;
+}
+
+.input-group {
+  margin-bottom: 24px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tag-chip {
+  background: var(--bg-color);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.remove-tag-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.remove-tag-btn:hover {
+  color: #ef4444;
+}
+
+.add-tag-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.add-tag-btn {
+  background: var(--surface-color);
+  color: var(--primary-color, #4f46e5);
+  border: 1px solid var(--border-color);
+  padding: 0 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-tag-btn:hover {
+  background: var(--bg-color);
+}
+
+.modal-bottom-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.save-btn {
+  background: #22c55e;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+}
+
+.save-btn:disabled {
+  background: var(--border-color);
+  color: var(--text-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+}
+
+.cancel-btn:active {
+  transform: scale(0.95);
+  background: #dc2626;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.full-width {
+  width: 100%;
 }
 </style>

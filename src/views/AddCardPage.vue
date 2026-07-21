@@ -10,7 +10,7 @@
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
           </button>
-          <h1 class="page-title">Add Custom Card</h1>
+          <h1 class="page-title">Add Card</h1>
           <div style="width: 48px"></div> <!-- Spacer -->
         </div>
 
@@ -82,11 +82,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { availableLanguages, frontLanguage, backLanguages, isDarkMode } from '@/store/settings';
-import { addCustomCard } from '@/store/database';
+import { addCardToTopic } from '@/store/database';
 
 const router = useRouter();
+const route = useRoute();
+
+const targetTopicId = computed(() => (route.params.topicId as string) || 'custom_deck');
 
 const cardType = ref<'language' | 'standard'>('language');
 const mainWord = ref('');
@@ -148,7 +151,7 @@ const saveCard = async () => {
     cardData.tags = cardTagsInput.value.split(',').map(t => t.trim()).filter(t => t);
   }
 
-  await addCustomCard(cardData);
+  await addCardToTopic(targetTopicId.value, cardData);
   
   // Reset form
   mainWord.value = '';
@@ -158,8 +161,8 @@ const saveCard = async () => {
   standardBack.value = '';
   cardTagsInput.value = '';
   
-  // Optionally go back to home
-  router.push('/home');
+  // Go back to the topic or home
+  router.back();
 };
 </script>
 

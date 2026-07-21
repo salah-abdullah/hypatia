@@ -44,7 +44,13 @@
 
           <div class="cards-section">
             <div class="cards-header">
-              <h3 class="section-title">Cards ({{ currentTopic.cards.length }})</h3>
+              <div class="cards-header-top">
+                <h3 class="section-title">Cards ({{ currentTopic.cards.length }})</h3>
+                <button class="add-card-btn" @click="goToAddCard">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Card
+                </button>
+              </div>
               
               <div class="search-bar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -149,6 +155,10 @@ const removeTopicTag = async (tagToRemove: string) => {
 
 const editCard = (cardId: string) => {
   router.push(`/edit-card/${topicId.value}/${cardId}`);
+};
+
+const goToAddCard = () => {
+  router.push(`/add-card/${topicId.value}`);
 };
 
 const goBack = () => {
@@ -318,6 +328,37 @@ const handleDeleteCard = async (cardId: string) => {
   flex-direction: column;
   gap: 16px;
   margin-bottom: 20px;
+}
+
+.cards-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.add-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-color, #4f46e5);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-card-btn:active {
+  transform: scale(0.95);
+}
+
+.add-card-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .search-bar {

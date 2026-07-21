@@ -130,33 +130,57 @@ export const deleteCard = async (topicId: string, cardId: string) => {
   }
 };
 
-export const addCustomCard = async (newCard: any) => {
+export const addCardToTopic = async (topicId: string, newCard: any) => {
   try {
-    let customTopic = topics.value.find(t => t.id === 'custom_deck');
+    let topic = topics.value.find(t => String(t.id) === topicId);
     
-    if (!customTopic) {
-      customTopic = {
+    if (!topic && topicId === 'custom_deck') {
+      topic = {
         id: 'custom_deck',
         title: 'My Custom Deck',
         icon: '✍️',
         description: 'Your manually added custom flashcards.',
         cards: []
       };
-      topics.value.push(customTopic);
+      topics.value.push(topic);
+    } else if (!topic) {
+      return;
     }
     
     if (!newCard.id) {
       newCard.id = 'custom_' + Date.now();
     }
     
-    customTopic.cards.push(newCard);
+    topic.cards.push(newCard);
     
-    await localforage.setItem('custom_deck', customTopic);
+    await localforage.setItem(String(topic.id), topic);
     
-    const topicIndex = topics.value.findIndex(t => t.id === 'custom_deck');
-    topics.value[topicIndex] = JSON.parse(JSON.stringify(customTopic));
+    const topicIndex = topics.value.findIndex(t => String(t.id) === String(topic.id));
+    if (topicIndex !== -1) {
+      topics.value[topicIndex] = JSON.parse(JSON.stringify(topic));
+    }
   } catch (error) {
-    console.error('Error adding custom card:', error);
+    console.error('Error adding card to topic:', error);
+  }
+};
+
+export const addTopic = async (title: string, icon: string, tags: string[] = []) => {
+  try {
+    const newTopic = {
+      id: 'topic_' + Date.now(),
+      title,
+      icon,
+      description: '',
+      tags: tags,
+      cards: []
+    };
+    
+    await localforage.setItem(newTopic.id, newTopic);
+    topics.value.push(newTopic);
+    return newTopic;
+  } catch (error) {
+    console.error('Error adding topic:', error);
+    throw error;
   }
 };
 

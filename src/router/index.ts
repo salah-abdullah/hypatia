@@ -45,7 +45,7 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/TopicPage.vue')
   },
   {
-    path: '/add-card',
+    path: '/add-card/:topicId?',
     name: 'AddCard',
     component: () => import('../views/AddCardPage.vue')
   },
