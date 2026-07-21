@@ -67,6 +67,7 @@ export const globalCardFilter = ref('all'); // 'all', 'learning', 'mastered'
 export const globalCardSort = ref('default'); // 'default', 'difficulty', 'due'
 export const studyMode = ref<'standard' | 'srs'>('standard');
 export const quickReviewTopics = ref<string[]>([]);
+export const dashboardLayout = ref<string[]>(['quick-practice', 'hero-stats', 'insights', 'topic-mastery', 'pipeline']);
 // Load persisted settings
 const loadPersistedSettings = () => {
   const savedFrontLang = localStorage.getItem('frontLanguage');
@@ -123,6 +124,16 @@ const loadPersistedSettings = () => {
       quickReviewTopics.value = JSON.parse(savedQRT);
     } catch(e) {}
   }
+
+  const savedLayout = localStorage.getItem('dashboardLayout');
+  if (savedLayout) {
+    try {
+      const parsed = JSON.parse(savedLayout);
+      if (Array.isArray(parsed) && parsed.length === 5) {
+        dashboardLayout.value = parsed;
+      }
+    } catch(e) {}
+  }
 };
 loadPersistedSettings();
 
@@ -137,6 +148,10 @@ watch(backLanguages, (newVal) => {
 
 watch(quickReviewTopics, (newVal) => {
   localStorage.setItem('quickReviewTopics', JSON.stringify(newVal));
+}, { deep: true });
+
+watch(dashboardLayout, (newVal) => {
+  localStorage.setItem('dashboardLayout', JSON.stringify(newVal));
 }, { deep: true });
 
 export const setStudyMode = (mode: 'standard' | 'srs') => {

@@ -9,81 +9,107 @@
             <img src="/pwa-icon.svg" class="brand-img" alt="Hypatia Logo" />
             <h1 class="page-title">Hypatia</h1>
           </div>
+          <button class="edit-layout-btn" @click="isEditMode = !isEditMode">
+            <svg v-if="!isEditMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span v-else class="done-text">Done</span>
+          </button>
         </div>
 
-        <!-- Quick Practice Widget -->
-        <QuickPracticeWidget />
+        <ion-reorder-group :disabled="!isEditMode" @ionItemReorder="handleReorder($event)">
+          <template v-for="widget in dashboardLayout" :key="widget">
+            <ion-item class="dashboard-reorder-item" lines="none" v-if="isDbReady">
+              
+              <!-- Direct Child Drag Handle (Required by Ionic) -->
+              <ion-reorder v-if="isEditMode" class="widget-drag-handle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </ion-reorder>
 
-        <!-- Hero Stats Row -->
-        <div class="hero-stats-row" v-if="isDbReady">
-          <!-- SVG Mastery Ring (Donut Chart) -->
-          <div class="mastery-card">
-            <div class="mastery-ring-container">
-              <svg viewBox="0 0 100 100" class="donut-svg">
-                <circle class="donut-bg" cx="50" cy="50" r="40"></circle>
-                <circle class="donut-fill" cx="50" cy="50" r="40" :stroke-dasharray="251.2" :stroke-dashoffset="251.2 - (251.2 * progressPercentage / 100)"></circle>
-              </svg>
-              <div class="donut-content">
-                <span class="donut-percentage">{{ progressPercentage }}%</span>
-                <span class="donut-label">Mastery</span>
+              <!-- Quick Practice Widget -->
+              <div class="widget-wrapper" v-if="widget === 'quick-practice'">
+                <QuickPracticeWidget />
               </div>
-            </div>
-            <div class="mastery-details">
-              <span class="mastery-subtitle">Global Progress</span>
-              <span class="mastery-count">{{ totalMastered }} / {{ totalWordsInApp }} words</span>
-            </div>
-          </div>
 
-          <div class="streak-card">
-            <div class="streak-icon">🔥</div>
-            <div class="streak-info">
-              <span class="streak-count">{{ currentStreak }}</span>
-              <span class="streak-label">Day Streak</span>
-            </div>
-          </div>
-        </div>
+              <!-- Hero Stats Row -->
+              <div class="widget-wrapper" v-if="widget === 'hero-stats'">
+                <div class="hero-stats-row">
+                  <div class="mastery-card">
+                    <div class="mastery-ring-container">
+                      <svg viewBox="0 0 100 100" class="donut-svg">
+                        <circle class="donut-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="donut-fill" cx="50" cy="50" r="40" :stroke-dasharray="251.2" :stroke-dashoffset="251.2 - (251.2 * progressPercentage / 100)"></circle>
+                      </svg>
+                      <div class="donut-content">
+                        <span class="donut-percentage">{{ progressPercentage }}%</span>
+                        <span class="donut-label">Mastery</span>
+                      </div>
+                    </div>
+                    <div class="mastery-details">
+                      <span class="mastery-subtitle">Global Progress</span>
+                      <span class="mastery-count">{{ totalMastered }} / {{ totalWordsInApp }} words</span>
+                    </div>
+                  </div>
 
-        <!-- Learning Pipeline Chart -->
-        <div class="pipeline-card" v-if="isDbReady && learningPipelineStats.totalCards > 0">
-          <h3 class="chart-title">Learning Pipeline</h3>
-          <div class="pipeline-bar">
-            <div class="pipeline-segment mastered" :style="{ width: learningPipelineStats.masteredPct + '%' }"></div>
-            <div class="pipeline-segment learning" :style="{ width: learningPipelineStats.learningPct + '%' }"></div>
-            <div class="pipeline-segment new" :style="{ width: learningPipelineStats.newPct + '%' }"></div>
-          </div>
-          <div class="pipeline-legend">
-            <div class="legend-item"><span class="dot mastered"></span> Mastered ({{ learningPipelineStats.masteredCards }})</div>
-            <div class="legend-item"><span class="dot learning"></span> Learning ({{ learningPipelineStats.learningCards }})</div>
-            <div class="legend-item"><span class="dot new"></span> New ({{ learningPipelineStats.newCards }})</div>
-          </div>
-        </div>
-
-        <!-- Smart AI Insights -->
-        <div class="insights-container" v-if="isDbReady">
-          <div class="insight-card" v-for="(insight, index) in smartInsights" :key="index">
-            <div class="insight-icon">{{ insight.icon }}</div>
-            <div class="insight-text">{{ insight.text }}</div>
-          </div>
-        </div>
-
-        <!-- Topic Mastery Bar Chart -->
-        <div class="topic-mastery-card" v-if="isDbReady && topicStats.length > 0">
-          <h3 class="chart-title">Topic Mastery</h3>
-          <div class="bar-chart-container">
-            <div class="bar-row" v-for="stat in topicStats" :key="stat.id">
-              <div class="bar-icon">{{ stat.icon || '📚' }}</div>
-              <div class="bar-wrapper">
-                <div class="bar-header">
-                  <span class="bar-title">{{ stat.title }}</span>
-                  <span class="bar-value">{{ stat.percentage }}%</span>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" :style="{ width: stat.percentage + '%' }"></div>
+                  <div class="streak-card">
+                    <div class="streak-icon">🔥</div>
+                    <div class="streak-info">
+                      <span class="streak-count">{{ currentStreak }}</span>
+                      <span class="streak-label">Day Streak</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+
+              <!-- Learning Pipeline Chart -->
+              <div class="widget-wrapper" v-if="widget === 'pipeline' && learningPipelineStats.totalCards > 0">
+                <div class="pipeline-card">
+                  <h3 class="chart-title">Learning Pipeline</h3>
+                  <div class="pipeline-bar">
+                    <div class="pipeline-segment mastered" :style="{ width: learningPipelineStats.masteredPct + '%' }"></div>
+                    <div class="pipeline-segment learning" :style="{ width: learningPipelineStats.learningPct + '%' }"></div>
+                    <div class="pipeline-segment new" :style="{ width: learningPipelineStats.newPct + '%' }"></div>
+                  </div>
+                  <div class="pipeline-legend">
+                    <div class="legend-item"><span class="dot mastered"></span> Mastered ({{ learningPipelineStats.masteredCards }})</div>
+                    <div class="legend-item"><span class="dot learning"></span> Learning ({{ learningPipelineStats.learningCards }})</div>
+                    <div class="legend-item"><span class="dot new"></span> New ({{ learningPipelineStats.newCards }})</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Smart AI Insights -->
+              <div class="widget-wrapper" v-if="widget === 'insights'">
+                <div class="insights-container">
+                  <div class="insight-card" v-for="(insight, index) in smartInsights" :key="index">
+                    <div class="insight-icon">{{ insight.icon }}</div>
+                    <div class="insight-text">{{ insight.text }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Topic Mastery Bar Chart -->
+              <div class="widget-wrapper" v-if="widget === 'topic-mastery' && topicStats.length > 0">
+                <div class="topic-mastery-card">
+                  <h3 class="chart-title">Topic Mastery</h3>
+                  <div class="bar-chart-container">
+                    <div class="bar-row" v-for="stat in topicStats" :key="stat.id">
+                      <div class="bar-icon">{{ stat.icon || '📚' }}</div>
+                      <div class="bar-wrapper">
+                        <div class="bar-header">
+                          <span class="bar-title">{{ stat.title }}</span>
+                          <span class="bar-value">{{ stat.percentage }}%</span>
+                        </div>
+                        <div class="bar-track">
+                          <div class="bar-fill" :style="{ width: stat.percentage + '%' }"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </ion-item>
+          </template>
+        </ion-reorder-group>
 
         <!-- Loading State -->
         <div v-if="!isDbReady" class="loading-state">
@@ -97,14 +123,22 @@
 
 <script setup lang="ts">
 import { onMounted, computed, ref, watch } from 'vue';
-import { IonContent, IonPage } from '@ionic/vue';
+import { IonContent, IonPage, IonReorderGroup, IonItem, IonReorder } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { isDarkMode } from '@/store/settings';
+import { isDarkMode, dashboardLayout } from '@/store/settings';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
 import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 
 const router = useRouter();
+
+const isEditMode = ref(false);
+
+const handleReorder = (event: CustomEvent) => {
+  const itemMove = dashboardLayout.value.splice(event.detail.from, 1)[0];
+  dashboardLayout.value.splice(event.detail.to, 0, itemMove);
+  event.detail.complete();
+};
 
 const progressPercentage = computed(() => {
   if (totalWordsInApp.value === 0) return 0;
@@ -463,6 +497,83 @@ const openTopic = (id: string) => {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.5px;
+}
+
+.edit-layout-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.edit-layout-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-primary);
+}
+
+.home-container.dark .edit-layout-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.edit-layout-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.done-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3b82f6;
+}
+
+/* Drag and Drop Overrides */
+.dashboard-reorder-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.widget-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.widget-drag-handle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  background: var(--surface-color);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+  border: 1px solid var(--border-color);
+}
+.home-container.dark .widget-drag-handle {
+  border-color: #334155;
+}
+
+.widget-drag-handle:active {
+  cursor: grabbing;
+}
+
+.widget-drag-handle svg {
+  width: 18px;
+  height: 18px;
 }
 
 .settings-btn {
