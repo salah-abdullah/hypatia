@@ -29,10 +29,17 @@
           </div>
 
           <div class="cards-section">
-            <h3 class="section-title">Cards ({{ currentTopic.cards.length }})</h3>
+            <div class="cards-header">
+              <h3 class="section-title">Cards ({{ currentTopic.cards.length }})</h3>
+              
+              <div class="search-bar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" v-model="searchQuery" placeholder="Search cards..." class="search-input" />
+              </div>
+            </div>
             
-            <div class="cards-list" v-if="currentTopic.cards.length > 0">
-              <div class="card-row" v-for="card in currentTopic.cards" :key="card.id">
+            <div class="cards-list" v-if="filteredCards.length > 0">
+              <div class="card-row" v-for="card in filteredCards" :key="card.id">
                 <div class="card-text">
                   {{ getCardText(card) }}
                 </div>
@@ -40,6 +47,10 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                 </button>
               </div>
+            </div>
+            
+            <div class="empty-state small" v-else-if="currentTopic.cards.length > 0">
+              No cards found matching "{{ searchQuery }}"
             </div>
             
             <div class="empty-state small" v-else>
@@ -54,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 import { isDarkMode, frontLanguage } from '@/store/settings';
@@ -66,7 +77,19 @@ const router = useRouter();
 const topicId = computed(() => route.params.id as string);
 
 const currentTopic = computed(() => {
-  return topics.value.find(t => t.id === topicId.value);
+  return topics.value.find(t => t.id === topicId.value) || null;
+});
+
+const searchQuery = ref('');
+
+const filteredCards = computed(() => {
+  if (!currentTopic.value) return [];
+  if (!searchQuery.value.trim()) return currentTopic.value.cards;
+  const q = searchQuery.value.toLowerCase().trim();
+  return currentTopic.value.cards.filter((card: any) => {
+    const text = getCardText(card).toLowerCase();
+    return text.includes(q);
+  });
 });
 
 const goBack = () => {
@@ -225,10 +248,49 @@ const handleDeleteCard = async (cardId: string) => {
 }
 
 .section-title {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 16px 0;
+  margin: 0;
+}
+
+.cards-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface-color, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.search-bar:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+  margin-right: 10px;
+}
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  outline: none;
+  font-family: inherit;
+}
+.search-input::placeholder {
+  color: #94a3b8;
 }
 
 .cards-list {

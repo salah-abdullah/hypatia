@@ -1,16 +1,13 @@
 <template>
-  <ion-page>
-    <ion-header class="ion-no-border">
-      <ion-toolbar>
-        <ion-title>Library</ion-title>
-      </ion-toolbar>
-    </ion-header>
-    
+  <ion-page>  
     <ion-content>
       <div class="content-wrapper">
         <div class="header-content">
-          <h1>Library</h1>
-          <p class="subtitle">Browse and manage your learning topics.</p>
+          <h1>Library</h1>          
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" v-model="searchQuery" placeholder="Search topics..." class="search-input" />
+          </div>
         </div>
 
         <!-- Loading State -->
@@ -21,8 +18,11 @@
 
         <!-- Topics List -->
         <div class="topics-grid" v-else>
+          <div v-if="filteredTopics.length === 0" class="no-results">
+            <p>No topics found matching "{{ searchQuery }}"</p>
+          </div>
           <div 
-            v-for="topic in topics" 
+            v-for="topic in filteredTopics" 
             :key="topic.id" 
             class="topic-card"
             @click="openTopic(topic.id)"
@@ -60,11 +60,19 @@
 
 <script setup lang="ts">
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/vue';
-import { onMounted } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
 
 const router = useRouter();
+
+const searchQuery = ref('');
+
+const filteredTopics = computed(() => {
+  if (!searchQuery.value.trim()) return topics.value;
+  const q = searchQuery.value.toLowerCase().trim();
+  return topics.value.filter(t => t.title.toLowerCase().includes(q));
+});
 
 onMounted(() => {
   if (!isDbReady.value) {
@@ -125,10 +133,56 @@ h1 {
 }
 
 .subtitle {
-  font-size: 1.1rem;
   color: var(--text-secondary);
-  margin: 0;
-  line-height: 1.5;
+  font-size: 1rem;
+  margin: 0 0 20px 0;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface-color, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.search-bar:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+  margin-right: 12px;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--text-primary);
+  outline: none;
+  font-family: inherit;
+}
+.search-input::placeholder {
+  color: #94a3b8;
+}
+
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  background: var(--surface-color);
+  border-radius: 20px;
+  border: 1px dashed var(--border-color);
 }
 
 .loading-state {
