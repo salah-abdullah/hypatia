@@ -22,6 +22,20 @@
           <div class="topic-header-card">
             <div class="topic-icon">{{ currentTopic.icon || '📚' }}</div>
             <h2 class="topic-title-large">{{ currentTopic.title }}</h2>
+            
+            <div class="topic-tags-section">
+              <div class="tags-list">
+                <span class="tag-chip" v-for="tag in topicTags" :key="tag">
+                  {{ tag }}
+                  <button class="remove-tag-btn" @click="removeTopicTag(tag)">×</button>
+                </span>
+              </div>
+              <div class="add-tag-wrapper">
+                <input type="text" v-model="newTopicTag" placeholder="Add a tag..." @keyup.enter="addTopicTag" class="tag-input" />
+                <button class="add-tag-btn" @click="addTopicTag">Add</button>
+              </div>
+            </div>
+
             <button class="danger-btn full-width" @click="handleDeleteTopic">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               Delete Entire Topic
@@ -40,12 +54,22 @@
             
             <div class="cards-list" v-if="filteredCards.length > 0">
               <div class="card-row" v-for="card in filteredCards" :key="card.id">
-                <div class="card-text">
-                  {{ getCardText(card) }}
+                <div class="card-content">
+                  <div class="card-text">
+                    {{ getCardText(card) }}
+                  </div>
+                  <div class="card-tags" v-if="card.tags && card.tags.length > 0">
+                    <span class="card-tag-badge" v-for="tag in card.tags" :key="tag">{{ tag }}</span>
+                  </div>
                 </div>
-                <button class="delete-icon-btn" @click="handleDeleteCard(card.id)" title="Delete Card">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                </button>
+                <div class="card-actions">
+                  <button class="edit-icon-btn" @click="editCardTags(card)" title="Edit Tags">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                  <button class="delete-icon-btn" @click="handleDeleteCard(card.id)" title="Delete Card">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
               </div>
             </div>
             
@@ -69,7 +93,7 @@ import { computed, ref } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 import { isDarkMode, frontLanguage } from '@/store/settings';
-import { topics, deleteTopic, deleteCard } from '@/store/database';
+import { topics, deleteTopic, deleteCard, updateTopic, updateCard } from '@/store/database';
 
 const route = useRoute();
 const router = useRouter();
@@ -87,10 +111,53 @@ const filteredCards = computed(() => {
   if (!searchQuery.value.trim()) return currentTopic.value.cards;
   const q = searchQuery.value.toLowerCase().trim();
   return currentTopic.value.cards.filter((card: any) => {
-    const text = getCardText(card).toLowerCase();
-    return text.includes(q);
+    const textMatch = getCardText(card).toLowerCase().includes(q);
+    const tagsMatch = card.tags && card.tags.some((tag: string) => tag.toLowerCase().includes(q));
+    return textMatch || tagsMatch;
   });
 });
+
+const newTopicTag = ref('');
+
+const topicTags = computed(() => {
+  return currentTopic.value?.tags || [];
+});
+
+const addTopicTag = async () => {
+  const tag = newTopicTag.value.trim();
+  if (!tag || !currentTopic.value) return;
+  if (topicTags.value.includes(tag)) {
+    newTopicTag.value = '';
+    return;
+  }
+  
+  const updatedTopic = JSON.parse(JSON.stringify(currentTopic.value));
+  if (!updatedTopic.tags) updatedTopic.tags = [];
+  updatedTopic.tags.push(tag);
+  
+  await updateTopic(updatedTopic);
+  newTopicTag.value = '';
+};
+
+const removeTopicTag = async (tagToRemove: string) => {
+  if (!currentTopic.value) return;
+  const updatedTopic = JSON.parse(JSON.stringify(currentTopic.value));
+  if (!updatedTopic.tags) return;
+  updatedTopic.tags = updatedTopic.tags.filter((t: string) => t !== tagToRemove);
+  await updateTopic(updatedTopic);
+};
+
+const editCardTags = async (card: any) => {
+  const currentTags = card.tags ? card.tags.join(', ') : '';
+  const newTagsStr = window.prompt('Enter tags separated by commas:', currentTags);
+  
+  if (newTagsStr !== null) {
+    const newTags = newTagsStr.split(',').map(t => t.trim()).filter(t => t);
+    const updatedCard = JSON.parse(JSON.stringify(card));
+    updatedCard.tags = newTags;
+    await updateCard(topicId.value, updatedCard);
+  }
+};
 
 const goBack = () => {
   router.back();
@@ -336,9 +403,139 @@ const handleDeleteCard = async (cardId: string) => {
   opacity: 1;
 }
 
-.delete-icon-btn svg {
+.delete-icon-btn svg, .edit-icon-btn svg {
   width: 20px;
   height: 20px;
+}
+
+.topic-tags-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  background: var(--bg-color);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-tag-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remove-tag-btn:hover {
+  color: #ef4444;
+}
+
+.add-tag-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-input {
+  flex: 1;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.tag-input:focus {
+  border-color: #3b82f6;
+}
+
+.add-tag-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-tag-btn:hover {
+  background: #2563eb;
+}
+
+.card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-tag-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-icon-btn {
+  background: transparent;
+  border: none;
+  color: #3b82f6;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.edit-icon-btn:hover {
+  background: rgba(59, 130, 246, 0.1);
+  opacity: 1;
 }
 
 .empty-state {

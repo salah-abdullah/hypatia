@@ -33,6 +33,9 @@
                 <h2 class="topic-title">{{ topic.title }}</h2>
                 <span class="topic-type-badge">{{ getTopicTypeBadge(topic) }}</span>
               </div>
+              <div class="topic-tags" v-if="topic.tags && topic.tags.length > 0">
+                <span class="tag-badge" v-for="tag in topic.tags" :key="tag">{{ tag }}</span>
+              </div>
               <div class="topic-progress">
                 Learned: {{ countLearned(topic) }} / {{ topic.cards.length }}
               </div>
@@ -71,7 +74,11 @@ const searchQuery = ref('');
 const filteredTopics = computed(() => {
   if (!searchQuery.value.trim()) return topics.value;
   const q = searchQuery.value.toLowerCase().trim();
-  return topics.value.filter(t => t.title.toLowerCase().includes(q));
+  return topics.value.filter(t => {
+    const titleMatch = t.title.toLowerCase().includes(q);
+    const tagsMatch = t.tags && t.tags.some((tag: string) => tag.toLowerCase().includes(q));
+    return titleMatch || tagsMatch;
+  });
 });
 
 onMounted(() => {
@@ -270,6 +277,23 @@ h1 {
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.topic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tag-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
 }
 
 .topic-progress {

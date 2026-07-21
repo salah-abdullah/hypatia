@@ -103,6 +103,18 @@ export const deleteTopic = async (topicId: string) => {
   }
 };
 
+export const updateTopic = async (updatedTopic: any) => {
+  try {
+    const index = topics.value.findIndex(t => t.id === updatedTopic.id);
+    if (index === -1) return;
+    
+    await localforage.setItem(String(updatedTopic.id), JSON.parse(JSON.stringify(updatedTopic)));
+    topics.value[index] = updatedTopic;
+  } catch (error) {
+    console.error('Error updating topic:', error);
+  }
+};
+
 export const deleteCard = async (topicId: string, cardId: string) => {
   try {
     const topicIndex = topics.value.findIndex(t => t.id === topicId);

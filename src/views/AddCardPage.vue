@@ -62,6 +62,13 @@
             </div>
           </template>
 
+          <div class="section-card">
+            <h2 class="section-title">Tags (Optional)</h2>
+            <div class="input-group">
+              <input type="text" v-model="cardTagsInput" placeholder="e.g. verb, difficult, grammar (comma separated)" />
+            </div>
+          </div>
+
           <button class="save-btn" @click="saveCard" :disabled="!isFormValid">
             Save Card
           </button>
@@ -87,6 +94,7 @@ const translations = ref<Record<string, string>>({});
 const examples = ref<Record<string, string>>({});
 const standardFront = ref('');
 const standardBack = ref('');
+const cardTagsInput = ref('');
 
 const getLanguageName = (code: string) => {
   const lang = availableLanguages.find(l => l.code === code);
@@ -136,6 +144,10 @@ const saveCard = async () => {
     cardData.back = standardBack.value.trim();
   }
 
+  if (cardTagsInput.value.trim()) {
+    cardData.tags = cardTagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+  }
+
   await addCustomCard(cardData);
   
   // Reset form
@@ -144,6 +156,7 @@ const saveCard = async () => {
   examples.value = {};
   standardFront.value = '';
   standardBack.value = '';
+  cardTagsInput.value = '';
   
   // Optionally go back to home
   router.push('/home');
