@@ -7,7 +7,7 @@
       <p>Loading Database...</p>
     </div>
 
-    <template v-else-if="topicCards.length > 0">
+    <template v-else>
       <div class="flashcard-header">
         <!-- Top Bar -->
         <div class="top-bar">
@@ -18,7 +18,11 @@
           <div class="filter-controls">
             <button class="icon-select-wrapper" title="Filter Cards" @click="showFilterMenu = true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-              <div class="filter-badge" v-if="globalCardFilter !== 'all'"></div>
+              <div class="filter-badge" v-if="activeStatusFilter.length > 0 || activeDifficultyFilter.length > 0 || activeTagFilter.length > 0"></div>
+            </button>
+            <button class="icon-select-wrapper" title="Sort Cards" @click="showSortMenu = true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12m-9 6h6"/></svg>
+              <div class="filter-badge" v-if="globalCardSort !== 'default'"></div>
             </button>
           </div>
         </div>
@@ -34,10 +38,6 @@
             {{ currentCardStatus.icon }} {{ currentCardStatus.label }}
           </div>
 
-          <!-- SRS Due Date Badge -->
-          <div class="srs-badge" v-if="currentCard?.srs">
-            📅 Due: {{ formatDueDate(currentCard?.srs?.dueDate) }}
-          </div>
         </div>
       </div>
 
@@ -52,32 +52,86 @@
           </div>
           
           <div class="filter-dropdown" v-if="showFilterMenu">
-            <h4 class="dropdown-section-title">Filter By</h4>
-            <button class="filter-option" :class="{ active: globalCardFilter === 'all' }" @click="setFilterMode('all')">
-              All Cards
-            </button>
-            <button class="filter-option" :class="{ active: globalCardFilter === 'learning' }" @click="setFilterMode('learning')">
-              Learning
-            </button>
-            <button class="filter-option" :class="{ active: globalCardFilter === 'mastered' }" @click="setFilterMode('mastered')">
-              Mastered
-            </button>
+            <h4 class="dropdown-section-title">Study Status</h4>
+            <div class="filter-options">
+              <button class="filter-option-btn" :class="{ active: activeStatusFilter.length === 0 }" @click="toggleStatusFilter('all')">
+                All Cards
+              </button>
+              <button class="filter-option-btn" :class="{ active: activeStatusFilter.includes('not_learned') }" @click="toggleStatusFilter('not_learned')">
+                Not Learned
+              </button>
+              <button class="filter-option-btn" :class="{ active: activeStatusFilter.includes('learned') }" @click="toggleStatusFilter('learned')">
+                Learned
+              </button>
+            </div>
 
-            <h4 class="dropdown-section-title" style="margin-top: 16px;">Sort By</h4>
-            <button class="filter-option" :class="{ active: globalCardSort === 'default' }" @click="setSortMode('default')">
-              Default Order
-            </button>
-            <button class="filter-option" :class="{ active: globalCardSort === 'difficulty' }" @click="setSortMode('difficulty')">
-              Hardest First
-            </button>
-            <button class="filter-option" :class="{ active: globalCardSort === 'due' }" @click="setSortMode('due')">
-              Due Date First
+            <h4 class="dropdown-section-title" style="margin-top: 24px;">Difficulty</h4>
+            <div class="filter-options">
+              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.length === 0 }" @click="toggleDifficultyFilter('all')">
+                All Difficulties
+              </button>
+              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('hard') }" @click="toggleDifficultyFilter('hard')">
+                🔴 Hard
+              </button>
+              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('ok') }" @click="toggleDifficultyFilter('ok')">
+                🟡 OK
+              </button>
+              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('easy') }" @click="toggleDifficultyFilter('easy')">
+                🟢 Easy (Mastered)
+              </button>
+            </div>
+
+            <template v-if="availableTags.length > 0">
+              <h4 class="dropdown-section-title" style="margin-top: 24px;">Tags</h4>
+              <div class="tags-filter-container">
+                <button class="tag-chip" :class="{ 'active-tag': activeTagFilter.length === 0 }" @click="activeTagFilter = []">
+                  All Tags
+                </button>
+                <button v-for="tag in availableTags" :key="tag" class="tag-chip" :class="{ 'active-tag': activeTagFilter.includes(tag) }" @click="toggleTagFilter(tag)">
+                  #{{ tag }}
+                </button>
+              </div>
+            </template>
+
+        </div>
+      </div>
+      </div>
+
+      <!-- Sort Menu Overlay -->
+      <div class="filter-overlay" v-if="showSortMenu" @click="showSortMenu = false">
+        <div class="filter-menu-card" @click.stop>
+          <div class="filter-menu-header">
+            <h3>Sort Cards</h3>
+            <button class="close-btn" @click="showSortMenu = false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
+          
+          <div class="filter-dropdown" v-if="showSortMenu">
+            <h4 class="dropdown-section-title">Sort By</h4>
+            <div class="filter-options">
+              <button class="filter-option-btn" :class="{ active: globalCardSort === 'default' }" @click="setSortMode('default')">
+                Default Order
+              </button>
+              <button class="filter-option-btn" :class="{ active: globalCardSort === 'difficulty' }" @click="setSortMode('difficulty')">
+                Hardest First
+              </button>
+              <button class="filter-option-btn" :class="{ active: globalCardSort === 'easiest' }" @click="setSortMode('easiest')">
+                Easiest First
+              </button>
+              <button class="filter-option-btn" :class="{ active: globalCardSort === 'learn_status' }" @click="setSortMode('learn_status')">
+                Least Viewed First
+              </button>
+              <button class="filter-option-btn" :class="{ active: globalCardSort === 'most_views' }" @click="setSortMode('most_views')">
+                Most Viewed First
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- Progress Bar -->
+      <template v-if="topicCards.length > 0">
+      <!-- Progress Bar -->
     <div class="srs-progress-container">
       <div class="srs-progress-bar">
         <div class="srs-progress-segment forgot" :style="{ width: srsStats.forgotPct + '%' }" :title="`Forgot: ${srsStats.forgot}`"></div>
@@ -112,10 +166,12 @@
         <!-- Front -->
         <div class="flashcard-face front-face">
           <div class="word-container" v-if="currentCard.type !== 'standard'">
-            <h2 class="main-word">{{ currentCard.words[frontLanguage] }}</h2>
-            <button class="tts-btn" @click.stop="playAudio(currentCard.words[frontLanguage], frontLanguage)" title="Listen">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
+            <div class="word-row" :dir="frontLanguage === 'ar' ? 'rtl' : 'ltr'">
+              <h2 class="main-word">{{ currentCard.words[frontLanguage] }}</h2>
+              <button class="tts-btn" @click.stop="playAudio(currentCard.words[frontLanguage], frontLanguage)" title="Listen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
           </div>
           <div class="standard-container" v-else>
             <h2 class="standard-front">{{ currentCard.front }}</h2>
@@ -219,11 +275,12 @@
         <p>No cards matched your current filter.</p>
         
         <div class="empty-actions">
-          <button class="settings-btn" @click="goHome" style="margin-top: 16px; padding: 12px 24px; background: var(--primary-color); color: white; width: auto; border-radius: 12px;">
+          <button class="return-home-btn" @click="goHome">
             Return Home
           </button>
         </div>
       </div>
+    </template>
     </template>
 
   </div>
@@ -409,6 +466,7 @@ const handleMouseLeave = () => { if (isDragging.value) endDrag(); };
 const topicId = computed(() => route.params.id as string);
 
 const showFilterMenu = ref(false);
+const showSortMenu = ref(false);
 
 const isGeneratingAi = ref<Record<string, boolean>>({});
 
@@ -441,12 +499,11 @@ const generateAiExample = async (lang: string) => {
 
 const setFilterMode = (mode: string) => {
   setGlobalCardFilter(mode);
-  showFilterMenu.value = false;
 };
 
 const setSortMode = (mode: string) => {
   setGlobalCardSort(mode);
-  showFilterMenu.value = false;
+  showSortMenu.value = false;
 };
 
 const rawTopicCards = computed(() => {
@@ -491,13 +548,95 @@ const currentCardStatus = computed(() => {
   return { label: 'Easy', class: 'easy', icon: '🟢' };
 });
 
+const safeParseLocal = (key: string, fallback: string[]) => {
+  const saved = localStorage.getItem(key);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (e) {}
+  }
+  return fallback;
+};
+
+const activeTagFilter = ref<string[]>(safeParseLocal('activeTagFilter', []));
+const activeStatusFilter = ref<string[]>(
+  safeParseLocal('activeStatusFilter', ['not_learned', 'learned'].includes(globalCardFilter.value) ? [globalCardFilter.value] : [])
+);
+const activeDifficultyFilter = ref<string[]>(
+  safeParseLocal('activeDifficultyFilter', ['hard', 'ok', 'easy', 'mastered'].includes(globalCardFilter.value) ? (globalCardFilter.value === 'mastered' ? ['easy'] : [globalCardFilter.value]) : [])
+);
+
+watch(activeTagFilter, (newVal) => localStorage.setItem('activeTagFilter', JSON.stringify(newVal)), { deep: true });
+watch(activeStatusFilter, (newVal) => localStorage.setItem('activeStatusFilter', JSON.stringify(newVal)), { deep: true });
+watch(activeDifficultyFilter, (newVal) => localStorage.setItem('activeDifficultyFilter', JSON.stringify(newVal)), { deep: true });
+
+const toggleStatusFilter = (status: string) => {
+  if (status === 'all') {
+    activeStatusFilter.value = [];
+    return;
+  }
+  if (activeStatusFilter.value.includes(status)) {
+    activeStatusFilter.value = activeStatusFilter.value.filter(s => s !== status);
+  } else {
+    activeStatusFilter.value.push(status);
+  }
+};
+
+const toggleDifficultyFilter = (difficulty: string) => {
+  if (difficulty === 'all') {
+    activeDifficultyFilter.value = [];
+    return;
+  }
+  if (activeDifficultyFilter.value.includes(difficulty)) {
+    activeDifficultyFilter.value = activeDifficultyFilter.value.filter(d => d !== difficulty);
+  } else {
+    activeDifficultyFilter.value.push(difficulty);
+  }
+};
+
+const toggleTagFilter = (tag: string) => {
+  if (activeTagFilter.value.includes(tag)) {
+    activeTagFilter.value = activeTagFilter.value.filter(t => t !== tag);
+  } else {
+    activeTagFilter.value.push(tag);
+  }
+};
+
+const availableTags = computed(() => {
+  const tags = new Set<string>();
+  rawTopicCards.value.forEach((c: any) => {
+    if (c.tags && Array.isArray(c.tags)) {
+      c.tags.forEach((t: string) => tags.add(t));
+    }
+  });
+  return Array.from(tags).sort();
+});
+
 const topicCards = computed(() => {
   let cards = [...rawTopicCards.value];
   
-  if (globalCardFilter.value === 'learning') {
-    cards = cards.filter((c: any) => !c.srs || c.srs.repetition < 2);
-  } else if (globalCardFilter.value === 'mastered') {
-    cards = cards.filter((c: any) => c.srs && c.srs.repetition >= 2);
+  if (activeStatusFilter.value.length > 0) {
+    cards = cards.filter((c: any) => {
+      let match = false;
+      if (activeStatusFilter.value.includes('not_learned') && (!c.learnedCount || c.learnedCount === 0)) match = true;
+      if (activeStatusFilter.value.includes('learned') && c.learnedCount && c.learnedCount > 0) match = true;
+      return match;
+    });
+  }
+
+  if (activeDifficultyFilter.value.length > 0) {
+    cards = cards.filter((c: any) => {
+      let match = false;
+      if (activeDifficultyFilter.value.includes('hard') && c.srs && c.srs.repetition === 0) match = true;
+      if (activeDifficultyFilter.value.includes('ok') && c.srs && c.srs.repetition === 1) match = true;
+      if (activeDifficultyFilter.value.includes('easy') && c.srs && c.srs.repetition >= 2) match = true;
+      return match;
+    });
+  }
+  
+  if (activeTagFilter.value.length > 0) {
+    cards = cards.filter((c: any) => c.tags && c.tags.some((t: string) => activeTagFilter.value.includes(t)));
   }
   
   if (globalCardSort.value === 'difficulty') {
@@ -506,18 +645,32 @@ const topicCards = computed(() => {
       const bRep = b.srs ? b.srs.repetition : -1;
       return aRep - bRep; // Lowest repetition first (hardest)
     });
-  } else if (globalCardSort.value === 'due') {
+  } else if (globalCardSort.value === 'easiest') {
     cards.sort((a: any, b: any) => {
-      const aDue = a.srs ? a.srs.dueDate : Infinity;
-      const bDue = b.srs ? b.srs.dueDate : Infinity;
-      return aDue - bDue; // Lowest due date first (closest)
+      const aRep = a.srs ? a.srs.repetition : -1;
+      const bRep = b.srs ? b.srs.repetition : -1;
+      return bRep - aRep; // Highest repetition first (easiest)
+    });
+  } else if (globalCardSort.value === 'learn_status') {
+    cards.sort((a: any, b: any) => {
+      const aLearned = a.learnedCount || 0;
+      const bLearned = b.learnedCount || 0;
+      return aLearned - bLearned; // Lowest learned count first
+    });
+  } else if (globalCardSort.value === 'most_views') {
+    cards.sort((a: any, b: any) => {
+      const aLearned = a.learnedCount || 0;
+      const bLearned = b.learnedCount || 0;
+      return bLearned - aLearned; // Highest learned count first
     });
   }
 
   return cards;
 });
 
-watch(globalCardFilter, () => {
+watch(globalCardFilter, (newVal) => {
+  activeStatusFilter.value = ['not_learned', 'learned'].includes(newVal) ? [newVal] : [];
+  activeDifficultyFilter.value = ['hard', 'ok', 'easy', 'mastered'].includes(newVal) ? (newVal === 'mastered' ? ['easy'] : [newVal]) : [];
   currentIndex.value = 0;
   isFlipped.value = false;
 });
@@ -586,14 +739,6 @@ const resetLearned = async () => {
   }
 };
 
-const formatDueDate = (timestamp?: number) => {
-  if (!timestamp) return 'New';
-  const now = Date.now();
-  const diffDays = Math.ceil((timestamp - now) / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return 'Today';
-  if (diffDays === 1) return 'Tomorrow';
-  return `In ${diffDays} days`;
-};
 
 const goHome = () => {
   router.push('/home');
@@ -743,11 +888,15 @@ const gradeSRS = async (quality: number) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
+  justify-content: flex-start;
+  padding: 100px 20px 40px 20px;
   background-color: var(--bg-color);
   font-family: 'Inter', sans-serif;
   height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  width: 100%;
   flex: 1;
   box-sizing: border-box;
   position: relative;
@@ -766,12 +915,7 @@ const gradeSRS = async (quality: number) => {
 }
 
 .card-badges {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  display: flex;
-  gap: 8px;
-  z-index: 10;
+  /* Removed absolute positioning, now handled by flashcard-header */
 }
 
 /* SRS UI */
@@ -917,12 +1061,20 @@ const gradeSRS = async (quality: number) => {
 
 /* Flashcard Header */
 .flashcard-header {
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  right: 20px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  width: 100%;
   gap: 16px;
   z-index: 50;
+  pointer-events: none; /* Let clicks pass through empty space */
+}
+
+.flashcard-header > * {
+  pointer-events: auto; /* Re-enable clicks on buttons/badges */
 }
 
 /* Card Badges Container */
@@ -988,6 +1140,12 @@ const gradeSRS = async (quality: number) => {
   flex-shrink: 0;
 }
 
+.filter-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .icon-select-wrapper {
   position: relative;
   background: var(--btn-bg);
@@ -1011,7 +1169,7 @@ const gradeSRS = async (quality: number) => {
 .srs-progress-container {
   width: 80%;
   max-width: 600px;
-  margin-top: 24px;
+  margin-top: auto;
   margin-bottom: 24px;
   display: flex;
   flex-direction: column;
@@ -1150,10 +1308,10 @@ const gradeSRS = async (quality: number) => {
   letter-spacing: 1px;
 }
 
-.filter-option {
+.filter-dropdown {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .filter-options {
@@ -1190,6 +1348,38 @@ const gradeSRS = async (quality: number) => {
   color: var(--btn-color);
 }
 
+.tags-filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.tag-chip {
+  padding: 8px 16px;
+  background: var(--bg-color);
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tag-chip:hover {
+  border-color: var(--btn-color);
+  color: var(--btn-color);
+  transform: translateY(-2px);
+}
+
+.tag-chip.active-tag {
+  background: var(--btn-color);
+  color: white;
+  border-color: var(--btn-color);
+  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+}
+
 .settings-btn {
   background: var(--btn-bg);
   border: none;
@@ -1214,6 +1404,25 @@ const gradeSRS = async (quality: number) => {
   transform: rotate(30deg) scale(1.05);
   color: var(--btn-color);
   box-shadow: var(--btn-hover-shadow);
+}
+
+.return-home-btn {
+  margin-top: 16px;
+  background: var(--primary-color, #818cf8);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+}
+
+.return-home-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(129, 140, 248, 0.4);
 }
 
 /* Card Scene */
@@ -1646,6 +1855,7 @@ const gradeSRS = async (quality: number) => {
   gap: 32px;
   width: 100%;
   margin-top: 24px;
+  margin-bottom: auto;
 }
 
 .dots-progress {

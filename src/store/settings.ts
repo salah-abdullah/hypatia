@@ -63,8 +63,8 @@ export const aiMode = ref<'cloud' | 'local' | 'chrome'>('cloud');
 export const geminiApiKey = ref('');
 export const localModelId = ref('gemma-2b-it-q4f32_1-MLC');
 export const downloadedModels = ref<string[]>([]);
-export const globalCardFilter = ref('all'); // 'all', 'learning', 'mastered'
-export const globalCardSort = ref('default'); // 'default', 'difficulty', 'due'
+export const globalCardFilter = ref('all'); // 'all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'
+export const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn_status', 'most_views', 'easiest'
 export const studyMode = ref<'standard' | 'srs'>('standard');
 export const quickReviewTopics = ref<string[]>([]);
 export const dashboardLayout = ref<string[]>(['quick-practice', 'hero-stats', 'insights', 'topic-mastery', 'pipeline']);
@@ -104,12 +104,12 @@ const loadPersistedSettings = () => {
 
 
   const savedFilter = localStorage.getItem('globalCardFilter');
-  if (savedFilter && ['all', 'learning', 'mastered'].includes(savedFilter)) {
+  if (savedFilter && ['all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'].includes(savedFilter)) {
     globalCardFilter.value = savedFilter;
   }
   
   const savedSort = localStorage.getItem('globalCardSort');
-  if (savedSort && ['default', 'difficulty', 'due'].includes(savedSort)) {
+  if (savedSort && ['default', 'difficulty', 'learn_status', 'most_views', 'easiest'].includes(savedSort)) {
     globalCardSort.value = savedSort;
   }
 

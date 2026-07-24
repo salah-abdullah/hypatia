@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-content :fullscreen="true" color="light">
+    <ion-content :fullscreen="true" :scrollY="false" color="light">
       <div id="container">
         <Flashcard />
       </div>
