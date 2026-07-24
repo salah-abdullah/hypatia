@@ -70,24 +70,6 @@
           </div>
         </div>
 
-        <!-- Display Settings -->
-        <div class="settings-section">
-          <h2 class="section-title">Display & Filter</h2>
-          <div class="input-row">
-            <div class="select-wrapper" style="margin-bottom: 8px;">
-              <span class="custom-select-label">Default Card Filter</span>
-              <ion-item class="custom-ion-item" lines="none">
-                <ion-select v-model="localGlobalCardFilter" @ionChange="handleGlobalCardFilterChange" interface="alert" :interface-options="{ header: 'Default Card Filter' }" class="md3-select">
-                  <ion-select-option value="all">All Cards</ion-select-option>
-                  <ion-select-option value="learning">Learning (Needs Study)</ion-select-option>
-                  <ion-select-option value="mastered">Mastered (Known well)</ion-select-option>
-                </ion-select>
-              </ion-item>
-            </div>
-            <p class="helper-text">This filter controls which cards are shown to you when you enter any deck.</p>
-          </div>
-        </div>
-
 
 
         <!-- AI Configuration -->
@@ -156,24 +138,65 @@
           </div>
         </div>
 
+        <!-- External AI Generator -->
+        <div class="settings-section">
+          <h2 class="section-title">External AI Prompt Generator</h2>
+          <p class="helper-text" style="margin-bottom: 16px; margin-top: 0;">
+            Customize your deck generation below. Then copy the prompt and paste it into ChatGPT, Claude, or any AI. Save the result as a .json file and import it below.
+          </p>
+
+          <div class="input-row" style="margin-bottom: 12px;">
+            <div class="input-group">
+              <label>Topic to Generate</label>
+              <input type="text" v-model="promptTopic" placeholder="e.g. Common Travel Phrases" />
+            </div>
+          </div>
+          
+          <div class="input-row" style="margin-bottom: 12px;">
+            <div class="input-group">
+              <label>Description / Extra Instructions (Optional)</label>
+              <textarea v-model="promptDescription" placeholder="e.g. Focus on formal language, include slang, etc." rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="input-row" style="margin-bottom: 16px;">
+            <div class="input-group">
+              <label>Number of Cards</label>
+              <input type="number" v-model="promptCount" min="1" max="500" placeholder="100" />
+            </div>
+          </div>
+
+          <div class="card-type-toggle" style="margin-bottom: 16px;">
+            <button class="toggle-btn" :class="{ active: promptType === 'language' }" @click="promptType = 'language'">Language Deck</button>
+            <button class="toggle-btn" :class="{ active: promptType === 'general' }" @click="promptType = 'general'">General Deck</button>
+          </div>
+          <div class="prompt-box">
+            <textarea readonly class="prompt-textarea" :value="aiPromptText"></textarea>
+            <button class="action-btn primary-btn" @click="copyPrompt" style="margin-top: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              {{ copyButtonText }}
+            </button>
+          </div>
+        </div>
+
         <!-- Data Management -->
         <div class="settings-section">
           <h2 class="section-title">Data Management</h2>
           <div class="action-row">
             <button class="action-btn" @click="handleExport">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export Progress
+              Export JSON Data
             </button>
             <div class="file-import-wrapper">
               <button class="action-btn" @click="triggerFileInput">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Import Progress
+                Import JSON Data
               </button>
               <input type="file" ref="fileInput" @change="handleImport" accept=".json" style="display: none;" />
             </div>
             <button class="action-btn danger-btn" @click="handleReset">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              Reset Progress
+              Reset All Data
             </button>
           </div>
         </div>
@@ -245,6 +268,105 @@ const handleImport = async (event: Event) => {
   }
 };
 
+const promptType = ref('language');
+const promptTopic = ref('');
+const promptDescription = ref('');
+const promptCount = ref(100);
+
+const getLanguageName = (code: string) => {
+  const lang = availableLanguages.find(l => l.code === code);
+  return lang ? lang.name : code.toUpperCase();
+};
+
+const languagePromptText = computed(() => {
+  const front = frontLanguage.value;
+  const backs = backLanguages.value;
+  const allLangs = [front, ...backs];
+  
+  const wordsObj: Record<string, string> = {};
+  const examplesObj: Record<string, string> = {};
+  
+  allLangs.forEach(lang => {
+    const langName = getLanguageName(lang);
+    wordsObj[lang] = `${langName} word`;
+    examplesObj[lang] = `${langName} example sentence`;
+  });
+  
+  const exampleJson = [
+    {
+      "id": "topic_unique_id",
+      "title": "Topic Title",
+      "icon": "👋",
+      "cards": [
+        {
+          "id": "card_1",
+          "type": "language",
+          "words": wordsObj,
+          "examples": examplesObj
+        }
+      ]
+    }
+  ];
+
+  const langsString = allLangs.map(l => getLanguageName(l)).join(', ');
+  const topicText = promptTopic.value.trim() ? `the topic "${promptTopic.value.trim()}"` : `a topic of my choice`;
+  const descText = promptDescription.value.trim() ? `\n\nAdditional Instructions:\n${promptDescription.value.trim()}` : '';
+  const count = promptCount.value || 100;
+
+  return `Generate a flashcard topic in JSON format. The JSON should be an array containing a single topic object.
+
+Please generate ${count} cards for ${topicText} using the following languages: ${langsString}.${descText}
+
+CRITICAL INSTRUCTION: For every card, generate highly unique, diverse, and practical example sentences. Do not use repetitive sentence structures across cards. Each example sentence should clearly demonstrate the natural usage of the word in a real-life context.
+
+Ensure the structure exactly matches this example:
+
+${JSON.stringify(exampleJson, null, 2)}`;
+});
+
+const generalPromptText = computed(() => {
+  const topicText = promptTopic.value.trim() ? `the topic "${promptTopic.value.trim()}"` : `a topic of my choice`;
+  const descText = promptDescription.value.trim() ? `\n\nAdditional Instructions:\n${promptDescription.value.trim()}` : '';
+  const count = promptCount.value || 100;
+
+  return `Generate a flashcard topic in JSON format. The JSON should be an array containing a single topic object.
+
+Please generate ${count} general Q&A cards for ${topicText}.${descText}
+
+Ensure the structure exactly matches this example:
+
+[
+  {
+    "id": "topic_unique_id",
+    "title": "Topic Title",
+    "icon": "🧠",
+    "cards": [
+      {
+        "id": "card_1",
+        "type": "standard",
+        "front": "Question or term on the front of the card",
+        "back": "Answer or definition on the back of the card"
+      }
+    ]
+  }
+]`;
+});
+
+const aiPromptText = computed(() => promptType.value === 'language' ? languagePromptText.value : generalPromptText.value);
+
+const copyButtonText = ref('Copy Prompt');
+const copyPrompt = async () => {
+  try {
+    await navigator.clipboard.writeText(aiPromptText.value);
+    copyButtonText.value = 'Copied!';
+    setTimeout(() => {
+      copyButtonText.value = 'Copy Prompt';
+    }, 2000);
+  } catch (err) {
+    alert('Failed to copy prompt');
+  }
+};
+
 const localGeminiKey = ref(geminiApiKey.value);
 const saveGeminiKey = () => {
   setGeminiApiKey(localGeminiKey.value);
@@ -284,10 +406,16 @@ const isChromeAiAvailable = computed(() => {
   return !!window.ai;
 });
 
-const handleReset = () => {
-  if (confirm('Are you sure you want to completely reset your database? All learning progress will be lost.')) {
-    resetDatabase();
-    alert('Database reset successfully.');
+const handleReset = async () => {
+  if (confirm('Are you sure you want to completely reset the app? This will delete all your custom flashcards, settings, and learning progress. This action cannot be undone.')) {
+    try {
+      await resetDatabase();
+      localStorage.clear();
+      alert('All data has been reset successfully. The app will now reload.');
+      window.location.reload();
+    } catch (e: any) {
+      alert('Error resetting data: ' + e.message);
+    }
   }
 };
 </script>
@@ -632,6 +760,31 @@ const handleReset = () => {
 }
 
 .input-group input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.prompt-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.prompt-textarea {
+  width: 100%;
+  height: 120px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--action-border);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-family: monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.prompt-textarea:focus {
   outline: none;
   border-color: var(--primary-color);
 }
