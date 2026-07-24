@@ -36,7 +36,7 @@
                 <span class="topic-type-badge">{{ getTopicTypeBadge(topic) }}</span>
               </div>
               <div class="topic-tags" v-if="topic.tags && topic.tags.length > 0">
-                <span class="tag-badge" v-for="tag in topic.tags" :key="tag">{{ tag }}</span>
+                <span class="tag-badge" v-for="tag in topic.tags" :key="tag">#{{ tag }}</span>
               </div>
               <div class="topic-progress">
                 Learned: {{ countLearned(topic) }} / {{ topic.cards.length }}
@@ -83,7 +83,7 @@
             <label>Tags</label>
             <div class="tags-list" v-if="newTopicTags.length > 0">
               <span class="tag-chip" v-for="tag in newTopicTags" :key="tag">
-                {{ tag }}
+                #{{ tag }}
                 <button class="remove-tag-btn" @click="removeNewTopicTag(tag)">×</button>
               </span>
             </div>

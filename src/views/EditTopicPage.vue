@@ -26,7 +26,7 @@
             <div class="topic-tags-section">
               <div class="tags-list">
                 <span class="tag-chip" v-for="tag in topicTags" :key="tag">
-                  {{ tag }}
+                  #{{ tag }}
                   <button class="remove-tag-btn" @click="removeTopicTag(tag)">×</button>
                 </span>
               </div>
@@ -65,7 +65,7 @@
                     {{ getCardText(card) }}
                   </div>
                   <div class="card-tags" v-if="card.tags && card.tags.length > 0">
-                    <span class="card-tag-badge" v-for="tag in card.tags" :key="tag">{{ tag }}</span>
+                    <span class="card-tag-badge" v-for="tag in card.tags" :key="tag">#{{ tag }}</span>
                   </div>
                 </div>
                 <div class="card-actions">
