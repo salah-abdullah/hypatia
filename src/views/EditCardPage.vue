@@ -65,7 +65,16 @@
           <div class="section-card">
             <h2 class="section-title">Tags (Optional)</h2>
             <div class="input-group">
-              <input type="text" v-model="cardTagsInput" placeholder="e.g. verb, difficult, grammar (comma separated)" />
+              <div class="tags-list" v-if="cardTags.length > 0">
+                <span class="tag-chip" v-for="tag in cardTags" :key="tag">
+                  #{{ tag }}
+                  <button class="remove-tag-btn" @click="removeTag(tag)">×</button>
+                </span>
+              </div>
+              <div class="add-tag-wrapper">
+                <input type="text" v-model="currentTagInput" placeholder="Add a tag... (e.g. verb)" @keyup.enter="addTag" />
+                <button class="add-tag-btn" @click="addTag">Add</button>
+              </div>
             </div>
           </div>
 
@@ -98,7 +107,20 @@ const translations = ref<Record<string, string>>({});
 const examples = ref<Record<string, string>>({});
 const standardFront = ref('');
 const standardBack = ref('');
-const cardTagsInput = ref('');
+const cardTags = ref<string[]>([]);
+const currentTagInput = ref('');
+
+const addTag = () => {
+  const t = currentTagInput.value.trim().toLowerCase();
+  if (t && !cardTags.value.includes(t)) {
+    cardTags.value.push(t);
+  }
+  currentTagInput.value = '';
+};
+
+const removeTag = (tag: string) => {
+  cardTags.value = cardTags.value.filter(t => t !== tag);
+};
 
 const loadCardData = () => {
   const topic = topics.value.find(t => String(t.id) === topicId.value);
@@ -114,7 +136,7 @@ const loadCardData = () => {
       }
       
       if (card.tags) {
-        cardTagsInput.value = card.tags.join(', ');
+        cardTags.value = [...card.tags];
       }
       if (cardType.value === 'language') {
         mainWord.value = card.words?.[frontLanguage.value] || '';
@@ -206,8 +228,8 @@ const saveCard = async () => {
     cardData.back = standardBack.value.trim();
   }
 
-  if (cardTagsInput.value.trim()) {
-    cardData.tags = cardTagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+  if (cardTags.value.length > 0) {
+    cardData.tags = [...cardTags.value];
   } else {
     cardData.tags = [];
   }
@@ -398,5 +420,61 @@ const saveCard = async () => {
   color: var(--text-secondary);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tag-chip {
+  background: var(--bg-color);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.remove-tag-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.remove-tag-btn:hover {
+  color: #ef4444;
+}
+
+.add-tag-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.add-tag-btn {
+  background: var(--surface-color);
+  color: var(--primary-color, #3b82f6);
+  border: 1px solid var(--border-color);
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-tag-btn:hover {
+  background: var(--bg-color);
 }
 </style>
