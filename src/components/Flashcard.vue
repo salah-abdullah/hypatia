@@ -8,34 +8,37 @@
     </div>
 
     <template v-else-if="topicCards.length > 0">
-      <div class="card-badges">
-        <!-- Progress Badge (Views) -->
-        <div class="progress-badge">
-          👁️ Views: {{ currentCard?.learnedCount || 0 }}
-        </div>
-        
-        <!-- SRS Status Badge -->
-        <div class="srs-status-badge" :class="currentCardStatus.class">
-          {{ currentCardStatus.icon }} {{ currentCardStatus.label }}
+      <div class="flashcard-header">
+        <!-- Top Bar -->
+        <div class="top-bar">
+          <button class="settings-btn back-btn" @click="goHome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          
+          <div class="filter-controls">
+            <button class="icon-select-wrapper" title="Filter Cards" @click="showFilterMenu = true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <div class="filter-badge" v-if="globalCardFilter !== 'all'"></div>
+            </button>
+          </div>
         </div>
 
-        <!-- SRS Due Date Badge -->
-        <div class="srs-badge" v-if="currentCard?.srs">
-          📅 Due: {{ formatDueDate(currentCard?.srs?.dueDate) }}
-        </div>
-      </div>
+        <div class="card-badges">
+          <!-- Progress Badge (Views) -->
+          <div class="progress-badge">
+            👁️ Views: {{ currentCard?.learnedCount || 0 }}
+          </div>
+          
+          <!-- SRS Status Badge -->
+          <div class="srs-status-badge" :class="currentCardStatus.class">
+            {{ currentCardStatus.icon }} {{ currentCardStatus.label }}
+          </div>
 
-    <!-- Top Bar -->
-    <div class="top-bar">
-      <button class="settings-btn back-btn" @click="goHome">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      </button>
-      
-      <div class="filter-controls">
-        <button class="icon-select-wrapper" title="Filter Cards" @click="showFilterMenu = true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <div class="filter-badge" v-if="globalCardFilter !== 'all'"></div>
-        </button>
+          <!-- SRS Due Date Badge -->
+          <div class="srs-badge" v-if="currentCard?.srs">
+            📅 Due: {{ formatDueDate(currentCard?.srs?.dueDate) }}
+          </div>
+        </div>
       </div>
 
       <!-- Filter Menu Overlay -->
@@ -71,7 +74,6 @@
               Due Date First
             </button>
           </div>
-        </div>
       </div>
     </div>
 
@@ -182,13 +184,6 @@
     
     <!-- Navigation -->
     <div class="nav-minimal">
-      <button class="icon-btn" @click="editCurrentCard" title="Edit Card" style="color: var(--primary-color, #3b82f6);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-      </button>
-      <button class="icon-btn danger-btn" @click="handleDeleteCard" title="Delete Card">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-      </button>
-
       <button class="icon-btn" @click="previousCard" :disabled="currentIndex === 0">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
@@ -200,7 +195,16 @@
       <button class="icon-btn" @click="nextCard" :disabled="currentIndex === topicCards.length - 1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </button>
+    </div>
 
+    <!-- Secondary Actions -->
+    <div class="card-secondary-actions">
+      <button class="icon-btn" @click="editCurrentCard" title="Edit Card" style="color: var(--primary-color, #3b82f6);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      </button>
+      <button class="icon-btn danger-btn" @click="handleDeleteCard" title="Delete Card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+      </button>
       <button v-if="currentCard.learnedCount > 0" class="icon-btn warning-btn" @click="resetLearned" title="Reset Views">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
@@ -911,17 +915,25 @@ const gradeSRS = async (quality: number) => {
   to { transform: rotate(360deg); }
 }
 
+/* Flashcard Header */
+.flashcard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  gap: 16px;
+  z-index: 50;
+}
+
 /* Card Badges Container */
 .card-badges {
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  width: 100%;
-  margin-top: 10px;
-  z-index: 10;
+  flex: 1;
 }
 
 /* Progress Badge */
@@ -970,13 +982,10 @@ const gradeSRS = async (quality: number) => {
 
 /* Top Bar */
 .top-bar {
-  position: absolute;
-  top: 24px;
-  left: 24px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  z-index: 50;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .icon-select-wrapper {
@@ -1002,7 +1011,7 @@ const gradeSRS = async (quality: number) => {
 .srs-progress-container {
   width: 80%;
   max-width: 600px;
-  margin-top: 50px;
+  margin-top: 24px;
   margin-bottom: 24px;
   display: flex;
   flex-direction: column;
@@ -1606,6 +1615,37 @@ const gradeSRS = async (quality: number) => {
 .flashcard-container.dark .danger-btn:hover:not(:disabled) {
   background: #ef4444;
   color: white;
+}
+
+.warning-btn {
+  color: #f59e0b;
+  background: #fffbeb;
+}
+
+.warning-btn:hover:not(:disabled) {
+  background: #f59e0b;
+  color: white;
+  box-shadow: 0 15px 30px rgba(245, 158, 11, 0.25);
+}
+
+.flashcard-container.dark .warning-btn {
+  color: #fbbf24;
+  background: rgba(180, 83, 9, 0.15);
+}
+
+.flashcard-container.dark .warning-btn:hover:not(:disabled) {
+  background: #f59e0b;
+  color: white;
+}
+
+.card-secondary-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  margin-top: 24px;
 }
 
 .dots-progress {
