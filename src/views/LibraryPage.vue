@@ -1,5 +1,5 @@
 <template>
-  <ion-page>  
+  <ion-page class="library-page" :class="{ dark: isDarkMode }">  
     <ion-content>
       <div class="content-wrapper">
         <div class="header-content">
@@ -63,7 +63,7 @@
     </ion-content>
 
     <!-- Native Ionic Modal for full screen form -->
-    <ion-modal :is-open="showNewTopicModal" @didDismiss="showNewTopicModal = false" class="new-topic-modal">
+    <ion-modal :is-open="showNewTopicModal" @didDismiss="showNewTopicModal = false" class="new-topic-modal" :class="{ dark: isDarkMode }">
       <ion-header class="ion-no-border" style="background: var(--bg-color);">
         <ion-toolbar style="--background: var(--bg-color); --color: var(--text-primary);">
           <ion-title style="font-weight: 700;">New Topic</ion-title>
@@ -113,6 +113,7 @@ import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonModal, IonButt
 import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { topics, isDbReady, loadDatabase, addTopic } from '@/store/database';
+import { isDarkMode } from '@/store/settings';
 
 const router = useRouter();
 
@@ -188,6 +189,26 @@ const goToEditTopic = (id: string) => {
 </script>
 
 <style scoped>
+.library-page, .new-topic-modal {
+  --bg-color: #f8fafc;
+  --surface-color: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --border-color: #e2e8f0;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.library-page.dark, .new-topic-modal.dark {
+  --bg-color: #0f172a;
+  --surface-color: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-color: #334155;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
 ion-toolbar {
   --background: var(--bg-color);
   --color: var(--text-primary);
