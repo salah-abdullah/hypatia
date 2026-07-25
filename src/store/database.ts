@@ -6,8 +6,11 @@ import { quickReviewTopics, frontLanguage, backLanguages } from '@/store/setting
 // Use Vite glob import to fetch all json files in src/data/topics/
 const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
 
-// Convert the imported modules into an array of topic objects
-const defaultData: any[] = Object.values(topicFiles).map((mod: any) => mod.default || mod);
+// Convert the imported modules into an array of topic objects, flattening any nested arrays
+const defaultData: any[] = Object.values(topicFiles).flatMap((mod: any) => {
+  const data = mod.default || mod;
+  return Array.isArray(data) ? data : [data];
+});
 
 // Initialize localforage
 localforage.config({
@@ -31,7 +34,8 @@ export const loadDatabase = async () => {
       await Promise.all(promises);
     } else {
       console.log('Syncing database with topics folder...');
-      for (const sourceTopic of dataToSeed) {
+      
+      const syncPromises = dataToSeed.map(async (sourceTopic: any) => {
         const existingTopic: any = await localforage.getItem(String(sourceTopic.id));
         
         if (!existingTopic) {
@@ -40,24 +44,35 @@ export const loadDatabase = async () => {
         } else {
           // Topic exists, let's append any missing cards
           let modified = false;
+          // Use a Set for O(1) lookups instead of O(N^2) Array.some()
+          const existingCardIds = new Set(existingTopic.cards.map((c: any) => c.id));
+          
           for (const sourceCard of sourceTopic.cards) {
-            const cardExists = existingTopic.cards.some((c: any) => c.id === sourceCard.id);
-            if (!cardExists) {
+            if (!existingCardIds.has(sourceCard.id)) {
               existingTopic.cards.push(sourceCard);
               modified = true;
             }
           }
+          
           if (modified) {
             await localforage.setItem(String(existingTopic.id), existingTopic);
           }
         }
-      }
+      });
+      
+      // Run all topic synchronizations in parallel
+      await Promise.all(syncPromises);
     }
     
     // Load all items into reactive state
     const loadedTopics: any[] = [];
-    await localforage.iterate((value) => {
-      loadedTopics.push(value);
+    await localforage.iterate(async (value, key) => {
+      if (key === 'undefined' || !value || Array.isArray(value)) {
+        console.warn(`Purging corrupted database key: ${key}`);
+        await localforage.removeItem(key);
+      } else {
+        loadedTopics.push(value);
+      }
     });
     
     // Sort by ID to maintain order
