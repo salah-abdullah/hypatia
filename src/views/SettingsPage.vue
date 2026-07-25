@@ -317,7 +317,9 @@ const languagePromptText = computed(() => {
 
 Please generate ${count} cards for ${topicText} using the following languages: ${langsString}.${descText}
 
-CRITICAL INSTRUCTION: For every card, generate highly unique, diverse, and practical example sentences. Do not use repetitive sentence structures across cards. Each example sentence should clearly demonstrate the natural usage of the word in a real-life context.
+CRITICAL INSTRUCTION:
+1. For every single card, the example sentences across all languages MUST be exact translations of the exact same sentence. This allows the user to see how the same sentence is constructed in all the different languages.
+2. However, across the different cards in the deck, the example sentences should be highly unique, diverse, and practical. Do not use repetitive sentence structures across different cards.
 
 Ensure the structure exactly matches this example:
 
