@@ -22,12 +22,6 @@
     </div>
     
     <div v-else class="qr-flashcard-container">
-      <button class="qr-nav-arrow left" @click.stop="prevCard" :disabled="shuffledCards.length <= 1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-
       <transition name="card-transition" mode="out-in">
         <div class="qr-card-inner" :key="quickReviewCard.id || currentCardIndex">
           <div class="qr-progress" v-if="shuffledCards.length > 0">
@@ -57,11 +51,18 @@
         </div>
       </transition>
       
-      <button class="qr-nav-arrow right" @click.stop="nextCard" :disabled="shuffledCards.length <= 1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
+      <div class="qr-nav-controls">
+        <button class="qr-nav-arrow left" @click.stop="prevCard" :disabled="shuffledCards.length <= 1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="qr-nav-arrow right" @click.stop="nextCard" :disabled="shuffledCards.length <= 1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
     </div>
     
     <button v-if="quickReviewCard" class="qr-study-btn" @click="openTopic(quickReviewTopicId)">
@@ -509,12 +510,21 @@ watch(quickReviewTopics, () => {
 
 .qr-flashcard-container {
   display: flex;
+  flex-direction: column;
   align-items: stretch;
   justify-content: center;
   gap: 16px;
   min-height: 200px;
   position: relative;
   z-index: 1;
+}
+
+.qr-nav-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: 4px;
 }
 
 .qr-nav-arrow {
@@ -578,12 +588,15 @@ watch(quickReviewTopics, () => {
 }
 
 .qr-word {
-  font-size: 2.5rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--text-primary, #0f172a);
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.3;
   letter-spacing: -0.5px;
+  word-wrap: break-word;
+  word-break: break-word;
+  padding: 0 10px;
 }
 
 .qr-def-container {
@@ -673,11 +686,12 @@ watch(quickReviewTopics, () => {
 }
 
 .qr-def-text {
-  font-size: 1.1rem;
+  font-size: 0.8rem;
   color: var(--text-secondary, #475569);
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
+  text-align: center;
 }
 
 .qr-example-text {
