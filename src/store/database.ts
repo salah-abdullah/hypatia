@@ -21,6 +21,30 @@ localforage.config({
 export const topics = ref<any[]>([]);
 export const isDbReady = ref(false);
 
+export const processWidgetViews = async () => {
+  try {
+    const { value } = await Preferences.get({ key: 'widget_view_queue' });
+    if (value && value !== '[]') {
+      const queue = JSON.parse(value);
+      if (queue.length > 0) {
+        for (const item of queue) {
+          const topic = topics.value.find(t => t.id === item.tId);
+          if (topic) {
+            const card = topic.cards.find((c: any) => c.id === item.id);
+            if (card) {
+              card.learnedCount = (card.learnedCount || 0) + 1;
+              await updateCard(item.tId, card);
+            }
+          }
+        }
+        await Preferences.set({ key: 'widget_view_queue', value: '[]' });
+      }
+    }
+  } catch (e) {
+    console.warn("Failed to process widget views", e);
+  }
+};
+
 export const loadDatabase = async () => {
   try {
     isDbReady.value = false;
@@ -86,6 +110,9 @@ export const loadDatabase = async () => {
     topics.value = loadedTopics;
     
     isDbReady.value = true;
+    
+    // Process queued widget views
+    await processWidgetViews();
     
     // Update the native widget whenever the database loads
     await updateNativeWidget();
@@ -315,7 +342,9 @@ export const updateNativeWidget = async (specificCard?: any) => {
     ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
     : topics.value;
     
-  const allCards = (targetTopics as any[]).flatMap(t => t?.cards || []);
+  const allCards = (targetTopics as any[]).flatMap(t => {
+    return (t?.cards || []).map((c: any) => ({ ...c, topicId: t.id }));
+  });
   if (allCards.length === 0) return;
   
   const getFront = (card: any) => {
@@ -353,7 +382,10 @@ export const updateNativeWidget = async (specificCard?: any) => {
   const shuffled = [...allCards].sort(() => 0.5 - Math.random());
   const widgetPool = shuffled.slice(0, poolSize).map(card => ({
     f: String(getFront(card)),
-    b: String(getBack(card))
+    b: String(getBack(card)),
+    id: card.id,
+    tId: card.topicId,
+    v: card.learnedCount || 0
   }));
   
   const currentCard = specificCard ? specificCard : shuffled[0];
@@ -362,6 +394,7 @@ export const updateNativeWidget = async (specificCard?: any) => {
     await Preferences.set({ key: 'widget_current_index', value: '0' });
     await Preferences.set({ key: 'widget_word', value: String(getFront(currentCard)) });
     await Preferences.set({ key: 'widget_definition', value: String(getBack(currentCard)) });
+    await Preferences.set({ key: 'widget_views', value: String(currentCard.learnedCount || 0) });
     await Preferences.set({ key: 'widget_pool', value: JSON.stringify(widgetPool) });
   } catch (e) {
     console.warn("Failed to update widget preferences:", e);

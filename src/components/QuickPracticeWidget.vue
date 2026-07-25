@@ -26,6 +26,14 @@
         <div class="qr-card-inner" :key="quickReviewCard.id || currentCardIndex">
           <div class="qr-progress" v-if="shuffledCards.length > 0">
             Card {{ currentCardIndex + 1 }} of {{ shuffledCards.length }}
+            <div class="qr-view-stats" v-if="quickReviewCard">
+              <span class="qr-view-count">👁 {{ quickReviewCard.learnedCount || 0 }} Views</span>
+              <div class="qr-tiny-chart">
+                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 1 }"></div>
+                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 2 }"></div>
+                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 3 }"></div>
+              </div>
+            </div>
           </div>
           
           <div class="qr-word-container">
@@ -212,6 +220,19 @@ const initializeCards = async () => {
   updateCurrentCard();
 };
 
+let viewTimer: any = null;
+
+const recordView = async (card: any, topicId: string) => {
+  if (card && topicId) {
+    card.learnedCount = (card.learnedCount || 0) + 1;
+    const updatedCard = { ...card };
+    import('@/store/database').then(({ updateCard, updateNativeWidget }) => {
+      updateCard(topicId, updatedCard);
+      updateNativeWidget(updatedCard);
+    });
+  }
+};
+
 const updateCurrentCard = () => {
   if (shuffledCards.value.length === 0) return;
   const current = shuffledCards.value[currentCardIndex.value];
@@ -222,6 +243,11 @@ const updateCurrentCard = () => {
   import('@/store/database').then(({ updateNativeWidget }) => {
     updateNativeWidget(quickReviewCard.value);
   });
+  
+  if (viewTimer) clearTimeout(viewTimer);
+  viewTimer = setTimeout(() => {
+    recordView(quickReviewCard.value, quickReviewTopicId.value);
+  }, 500);
 };
 
 const nextCard = () => {
@@ -374,6 +400,48 @@ watch(quickReviewTopics, () => {
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qr-view-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qr-view-count {
+  background: rgba(139, 92, 246, 0.15);
+  color: #8b5cf6;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qr-tiny-chart {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  align-items: flex-end;
+}
+
+.tin-bar {
+  width: 6px;
+  background: rgba(139, 92, 246, 0.2);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.tin-bar:nth-child(1) { height: 6px; }
+.tin-bar:nth-child(2) { height: 10px; }
+.tin-bar:nth-child(3) { height: 14px; }
+
+.tin-bar.active {
+  background: #8b5cf6;
 }
 
 .qr-filter-btn {

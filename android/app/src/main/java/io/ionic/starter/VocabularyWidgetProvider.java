@@ -63,10 +63,32 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
                         
                         JSONObject card = pool.getJSONObject(currentIndex);
                         
+                        // Queue the view for the web app to process
+                        String cardId = card.optString("id", null);
+                        String tId = card.optString("tId", null);
+                        int views = card.optInt("v", 0);
+                        if (cardId != null && tId != null) {
+                            views++;
+                            try {
+                                card.put("v", views);
+                                pool.put(currentIndex, card);
+                                editor.putString("widget_pool", pool.toString());
+
+                                String queueStr = prefs.getString("widget_view_queue", "[]");
+                                JSONArray queue = new JSONArray(queueStr);
+                                JSONObject viewEvent = new JSONObject();
+                                viewEvent.put("id", cardId);
+                                viewEvent.put("tId", tId);
+                                queue.put(viewEvent);
+                                editor.putString("widget_view_queue", queue.toString());
+                            } catch (Exception ignored) {}
+                        }
+                        
                         // Save the newly picked card so it persists
                         editor.putString("widget_current_index", String.valueOf(currentIndex));
                         editor.putString("widget_word", card.optString("f", ""));
                         editor.putString("widget_definition", card.optString("b", ""));
+                        editor.putString("widget_views", String.valueOf(views));
                         // Reset the reveal state when refreshing
                         editor.putBoolean("widget_is_revealed", false);
                         editor.apply();
@@ -91,11 +113,13 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
         String word = prefs.getString("widget_word", "Hypatia");
         String definition = prefs.getString("widget_definition", "Open the app to start learning!");
         boolean isRevealed = prefs.getBoolean("widget_is_revealed", false);
+        String viewsStr = prefs.getString("widget_views", "0");
 
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_vocabulary);
         views.setTextViewText(R.id.widget_word_text, word);
         views.setTextViewText(R.id.widget_definition_text, definition);
+        views.setTextViewText(R.id.widget_view_count, viewsStr);
 
         // Toggle visibility based on reveal state
         if (isRevealed) {
