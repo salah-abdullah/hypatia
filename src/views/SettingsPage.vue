@@ -72,6 +72,20 @@
 
 
 
+        <!-- Display & Preferences -->
+        <div class="settings-section">
+          <h2 class="section-title">Display & Preferences</h2>
+          <div class="input-row">
+            <div class="setting-toggle" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+              <div class="setting-info">
+                <span class="setting-label" style="font-weight: 600; color: var(--text-primary); display: block;">Quick Practice Blur</span>
+                <span class="setting-desc" style="font-size: 0.85rem; color: var(--text-secondary);">Blur translations until hovered/tapped</span>
+              </div>
+              <ion-toggle :checked="localHoverReveal" @ionChange="localHoverReveal = $event.detail.checked"></ion-toggle>
+            </div>
+          </div>
+        </div>
+
         <!-- AI Configuration -->
         <div class="settings-section">
           <h2 class="section-title">AI Engine Configuration</h2>
@@ -208,17 +222,22 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { 
   themeMode, setThemeMode, isDarkMode,
   frontLanguage, backLanguages, availableLanguages,
-  globalCardFilter, setGlobalCardFilter,
+  quickPracticeHoverReveal, setQuickPracticeHoverReveal,
   aiMode, setAiMode, geminiApiKey, setGeminiApiKey,
   localModelId, setLocalModelId, downloadedModels
 } from '@/store/settings';
 import { exportDatabase, importDatabase, resetDatabase } from '@/store/database';
 import { initLocalAiEngine, setLocalAiProgressCallback } from '@/services/ai';
+
+const localHoverReveal = computed({
+  get: () => quickPracticeHoverReveal.value,
+  set: (val) => setQuickPracticeHoverReveal(val)
+});
 
 const sortedFrontLanguages = computed(() => {
   return [...availableLanguages].sort((a, b) => {
@@ -374,10 +393,7 @@ const saveGeminiKey = () => {
   setGeminiApiKey(localGeminiKey.value);
 };
 
-const localGlobalCardFilter = ref(globalCardFilter.value);
-const handleGlobalCardFilterChange = () => {
-  setGlobalCardFilter(localGlobalCardFilter.value);
-};
+
 
 const selectedLocalModel = ref(localModelId.value);
 const handleModelChange = () => {

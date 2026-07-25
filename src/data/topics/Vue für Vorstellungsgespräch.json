@@ -1,0 +1,609 @@
+[
+  {
+    "id": "vue_interview_questions_de",
+    "title": "Vue für Vorstellungsgespräch",
+    "icon": "💚",
+    "cards": [
+      {
+        "id": "card_1",
+        "type": "standard",
+        "front": "Was ist Vue.js?",
+        "back": "Ein progressives JavaScript-Framework zum Erstellen von Benutzeroberflächen und Single-Page-Applikationen (SPAs)."
+      },
+      {
+        "id": "card_2",
+        "type": "standard",
+        "front": "Was ist das Virtual DOM in Vue?",
+        "back": "Eine leichtgewichtige In-Memory-Repräsentation des echten DOMs, die es Vue ermöglicht, notwendige Updates effizient zu berechnen (Reconciliation)."
+      },
+      {
+        "id": "card_3",
+        "type": "standard",
+        "front": "Was ist der Hauptunterschied zwischen Vue 2 und Vue 3?",
+        "back": "Vue 3 bietet die Composition API, nutzt Proxies für Reaktivität, unterstützt Fragmente (mehrere Root-Nodes) und bringt eine verbesserte TypeScript-Unterstützung."
+      },
+      {
+        "id": "card_4",
+        "type": "standard",
+        "front": "Was ist die Options API?",
+        "back": "Der klassische Weg in Vue (Standard in Vue 2), um Komponenten mit vordefinierten Optionen wie data, methods, computed und lifecycle hooks zu definieren."
+      },
+      {
+        "id": "card_5",
+        "type": "standard",
+        "front": "Was ist die Composition API?",
+        "back": "Ein in Vue 3 eingeführter Ansatz, der es ermöglicht, reaktiven Code logisch zu gruppieren und wiederzuverwenden, meist innerhalb einer setup-Funktion."
+      },
+      {
+        "id": "card_6",
+        "type": "standard",
+        "front": "Was macht die Direktive v-bind?",
+        "back": "Sie bindet dynamisch ein HTML-Attribut oder eine Component-Prop an einen JavaScript-Ausdruck (Kurzschreibweise ist ein Doppelpunkt `:`)."
+      },
+      {
+        "id": "card_7",
+        "type": "standard",
+        "front": "Was ist v-model?",
+        "back": "Eine Direktive, die Two-Way-Data-Binding (Zwei-Wege-Datenbindung) bei Formulareingaben oder benutzerdefinierten Komponenten ermöglicht."
+      },
+      {
+        "id": "card_8",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen v-if und v-show?",
+        "back": "v-if entfernt oder rendert das Element bedingt im DOM neu, während v-show das Element im DOM behält und nur die CSS-Eigenschaft 'display' umschaltet."
+      },
+      {
+        "id": "card_9",
+        "type": "standard",
+        "front": "Warum sollte man das 'key'-Attribut bei v-for verwenden?",
+        "back": "Es gibt jedem Element eine eindeutige Identität, was dem Virtual DOM hilft, Listenelemente effizient zu verfolgen, zu aktualisieren und wiederzuverwenden."
+      },
+      {
+        "id": "card_10",
+        "type": "standard",
+        "front": "Was macht v-on?",
+        "back": "Es bindet Event-Listener an DOM-Elemente oder Komponenten (Kurzschreibweise ist `@`)."
+      },
+      {
+        "id": "card_11",
+        "type": "standard",
+        "front": "Was sind Props?",
+        "back": "Benutzerdefinierte Attribute, die verwendet werden, um Daten im One-Way-Data-Flow von einer Elternkomponente an eine Kindkomponente zu übergeben."
+      },
+      {
+        "id": "card_12",
+        "type": "standard",
+        "front": "Wie sendet eine Kindkomponente Daten an eine Elternkomponente?",
+        "back": "Indem sie benutzerdefinierte Events mit `$emit` (oder `defineEmits` in `<script setup>`) auslöst."
+      },
+      {
+        "id": "card_13",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen computed und methods?",
+        "back": "Computed Properties werden gecacht und nur bei Änderung ihrer Abhängigkeiten neu berechnet. Methods werden bei jedem Render-Zyklus neu ausgeführt."
+      },
+      {
+        "id": "card_14",
+        "type": "standard",
+        "front": "Was ist ein Watcher (watch)?",
+        "back": "Eine Funktion, die reaktive Zustände beobachtet und bei Änderungen asynchrone oder teure Operationen ausführt."
+      },
+      {
+        "id": "card_15",
+        "type": "standard",
+        "front": "Unterschied zwischen watch und watchEffect?",
+        "back": "`watch` beobachtet explizit definierte Quellen, während `watchEffect` seine Abhängigkeiten bei der ersten (sofortigen) Ausführung automatisch sammelt."
+      },
+      {
+        "id": "card_16",
+        "type": "standard",
+        "front": "Was macht der 'created' Lifecycle-Hook?",
+        "back": "Er wird aufgerufen, nachdem die Instanz erstellt und die Reaktivität eingerichtet wurde, jedoch bevor die Komponente im DOM eingehängt (mounted) wird."
+      },
+      {
+        "id": "card_17",
+        "type": "standard",
+        "front": "Was macht der 'mounted' Lifecycle-Hook?",
+        "back": "Er wird aufgerufen, unmittelbar nachdem die Komponente in das echte DOM eingefügt wurde."
+      },
+      {
+        "id": "card_18",
+        "type": "standard",
+        "front": "Welche Lifecycle-Hooks in Vue 3 ersetzen beforeDestroy und destroyed?",
+        "back": "Sie wurden durch `beforeUnmount` und `unmounted` ersetzt."
+      },
+      {
+        "id": "card_19",
+        "type": "standard",
+        "front": "Was ist ein Slot in Vue?",
+        "back": "Ein Platzhalter-Element `<slot>`, das es einer Elternkomponente erlaubt, HTML oder andere Komponenten in eine Kindkomponente einzubetten."
+      },
+      {
+        "id": "card_20",
+        "type": "standard",
+        "front": "Was sind Scoped Slots?",
+        "back": "Slots, die es der Kindkomponente ermöglichen, Daten an die Elternkomponente zurückzugeben, damit die Elternkomponente basierend auf diesen Daten rendern kann."
+      },
+      {
+        "id": "card_21",
+        "type": "standard",
+        "front": "Was ist Pinia?",
+        "back": "Die offizielle und moderne State-Management-Bibliothek für Vue, die Vuex als Standard abgelöst hat."
+      },
+      {
+        "id": "card_22",
+        "type": "standard",
+        "front": "Warum bevorzugt man Pinia gegenüber Vuex?",
+        "back": "Pinia hat eine einfachere API (keine Mutations mehr), exzellente TypeScript-Unterstützung und eine bessere Modularisierung der Stores."
+      },
+      {
+        "id": "card_23",
+        "type": "standard",
+        "front": "Was sind State, Getters und Actions in Pinia?",
+        "back": "State speichert die zentralen Daten. Getters sind berechnete Werte basierend auf dem State. Actions sind Methoden zur Manipulation des States."
+      },
+      {
+        "id": "card_24",
+        "type": "standard",
+        "front": "Was ist Vue Router?",
+        "back": "Der offizielle Router für Vue.js zur Implementierung von Navigation und Routen in Single-Page-Applications (SPAs)."
+      },
+      {
+        "id": "card_25",
+        "type": "standard",
+        "front": "Wofür steht <router-view>?",
+        "back": "Es ist die Komponente, die den Platzhalter für die Komponente darstellt, die für den aktuell aktiven URL-Pfad gerendert werden soll."
+      },
+      {
+        "id": "card_26",
+        "type": "standard",
+        "front": "Was sind Navigation Guards?",
+        "back": "Funktionen (wie beforeEach), die in den Navigationsprozess des Routers eingreifen, z.B. um den Zugriff auf bestimmte Routen (Authentifizierung) zu blockieren."
+      },
+      {
+        "id": "card_27",
+        "type": "standard",
+        "front": "Wie funktioniert Lazy Loading von Routen in Vue?",
+        "back": "Man verwendet dynamische Imports `() => import('...')`, damit der Code der Komponente erst geladen wird, wenn die Route aufgerufen wird."
+      },
+      {
+        "id": "card_28",
+        "type": "standard",
+        "front": "Was macht 'ref' in der Composition API?",
+        "back": "Es erstellt ein reaktives und veränderbares Referenzobjekt, auf dessen Wert über `.value` zugegriffen werden muss."
+      },
+      {
+        "id": "card_29",
+        "type": "standard",
+        "front": "Was macht 'reactive' in der Composition API?",
+        "back": "Es erstellt einen reaktiven Proxy eines Objekts oder Arrays, auf dessen Eigenschaften ohne `.value` zugegriffen werden kann."
+      },
+      {
+        "id": "card_30",
+        "type": "standard",
+        "front": "Warum entfällt das '.value' bei refs im Template?",
+        "back": "Vue führt im Template ein automatisches Unwrapping (Entpacken) von auf oberster Ebene liegenden refs durch."
+      },
+      {
+        "id": "card_31",
+        "type": "standard",
+        "front": "Was bewirkt 'toRefs'?",
+        "back": "Es wandelt ein reaktives Objekt in ein gewöhnliches Objekt um, wobei jede Eigenschaft ein `ref` wird, was Destrukturierung ermöglicht, ohne die Reaktivität zu verlieren."
+      },
+      {
+        "id": "card_32",
+        "type": "standard",
+        "front": "Was sind Composables?",
+        "back": "Ausgelagerte Funktionen, welche die Composition API nutzen, um statusbehaftete (stateful) Logik über mehrere Komponenten hinweg wiederverwendbar zu machen."
+      },
+      {
+        "id": "card_33",
+        "type": "standard",
+        "front": "Was ist der Vorteil von <script setup>?",
+        "back": "Es ist syntaktischer Zucker für die Composition API, der Boilerplate-Code reduziert. Importierte Variablen und Funktionen sind direkt im Template verfügbar."
+      },
+      {
+        "id": "card_34",
+        "type": "standard",
+        "front": "Was bewirkt das 'scoped'-Attribut im <style>-Tag?",
+        "back": "Es generiert eindeutige Daten-Attribute für die HTML-Elemente der Komponente, sodass die definierten CSS-Klassen nur auf diese Komponente wirken."
+      },
+      {
+        "id": "card_35",
+        "type": "standard",
+        "front": "Wie lautet der Selector für Deep-Styling in Scoped CSS (Vue 3)?",
+        "back": "Man verwendet die Pseudoklasse `:deep()`, um auch Kindkomponenten innerhalb einer scoped style-Definition zu stylen."
+      },
+      {
+        "id": "card_36",
+        "type": "standard",
+        "front": "Wie greift man auf DOM-Elemente in Vue zu?",
+        "back": "Über Template-Refs. Man setzt das Attribut `ref=\"myRef\"` am Element und definiert im Script eine Referenz: `const myRef = ref(null)`."
+      },
+      {
+        "id": "card_37",
+        "type": "standard",
+        "front": "Was ist Provide / Inject?",
+        "back": "Ein Muster zur Dependency Injection in Vue, um Daten an beliebig tief verschachtelte Kindkomponenten weiterzugeben, ohne Prop-Drilling betreiben zu müssen."
+      },
+      {
+        "id": "card_38",
+        "type": "standard",
+        "front": "Was ist SSR (Server-Side Rendering)?",
+        "back": "Das Rendern von Vue-Komponenten in statisches HTML direkt auf dem Server, was SEO-Vorteile und eine schnellere initiale Ansicht der Seite (First Contentful Paint) bringt."
+      },
+      {
+        "id": "card_39",
+        "type": "standard",
+        "front": "Was ist Nuxt.js?",
+        "back": "Ein Full-Stack Vue-Framework, das SSR (Server-Side Rendering), SSG (Static Site Generation), dateibasiertes Routing und viele weitere Features standardmäßig anbietet."
+      },
+      {
+        "id": "card_40",
+        "type": "standard",
+        "front": "Was versteht man unter Hydration?",
+        "back": "Der Prozess, bei dem das clientseitige JavaScript-Framework die Kontrolle über ein vom Server gerendertes (statisches) HTML-Dokument übernimmt und es interaktiv macht."
+      },
+      {
+        "id": "card_41",
+        "type": "standard",
+        "front": "Wofür wird die <Teleport>-Komponente in Vue 3 verwendet?",
+        "back": "Um den gerenderten HTML-Inhalt einer Komponente an einen anderen Ort im DOM zu verschieben (z.B. ein Modal direkt ins `<body>`-Tag), unabhängig von der Komponentenstruktur."
+      },
+      {
+        "id": "card_42",
+        "type": "standard",
+        "front": "Was ist die <Suspense>-Komponente?",
+        "back": "Eine Komponente, um asynchrone Abhängigkeiten im Komponentenbaum zu orchestrieren, indem ein Fallback-Zustand (z.B. Lade-Spinner) gezeigt wird, bis die Daten bereit sind."
+      },
+      {
+        "id": "card_43",
+        "type": "standard",
+        "front": "Was sind Mixins (hauptsächlich Vue 2)?",
+        "back": "Objekte, die Komponentenoptionen enthalten, um Logik zwischen Komponenten zu teilen. In Vue 3 wurden sie weitgehend durch Composables ersetzt."
+      },
+      {
+        "id": "card_44",
+        "type": "standard",
+        "front": "Warum gelten Mixins oft als Anti-Pattern?",
+        "back": "Sie können zu Namenskollisionen führen, verschleiern die Herkunft von Variablen und erschweren die TypeScript-Unterstützung."
+      },
+      {
+        "id": "card_45",
+        "type": "standard",
+        "front": "Wie funktioniert Reaktivität in Vue 3 unter der Haube?",
+        "back": "Vue 3 verwendet ES6 Proxies, um das Lesen und Schreiben auf Objekten abzufangen (Getters/Setters) und Updates auszulösen."
+      },
+      {
+        "id": "card_46",
+        "type": "standard",
+        "front": "Wie funktionierte Reaktivität in Vue 2?",
+        "back": "Vue 2 nutzte `Object.defineProperty()`. Dies brachte Einschränkungen mit sich, wie das Nicht-Erkennen neu hinzugefügter Eigenschaften oder Array-Index-Manipulationen."
+      },
+      {
+        "id": "card_47",
+        "type": "standard",
+        "front": "Warum ist Vue.set (oder $set) in Vue 3 nicht mehr nötig?",
+        "back": "Weil Proxies (im Gegensatz zu Object.defineProperty) das Hinzufügen neuer Eigenschaften auf einem reaktiven Objekt automatisch abfangen und reaktiv machen."
+      },
+      {
+        "id": "card_48",
+        "type": "standard",
+        "front": "Was bewirkt der Event-Modifier .prevent?",
+        "back": "Er ruft `event.preventDefault()` auf und verhindert so das Standardverhalten des Browsers, beispielsweise das Neuladen der Seite bei einem Formular-Submit."
+      },
+      {
+        "id": "card_49",
+        "type": "standard",
+        "front": "Was bewirkt der Event-Modifier .stop?",
+        "back": "Er ruft `event.stopPropagation()` auf, was verhindert, dass das Event im DOM-Baum weiter nach oben aufsteigt (Event Bubbling wird gestoppt)."
+      },
+      {
+        "id": "card_50",
+        "type": "standard",
+        "front": "Wie deklariert man eine asynchrone Komponente in Vue 3?",
+        "back": "Man nutzt die Hilfsfunktion `defineAsyncComponent`, was für Code-Splitting und verzögertes Laden sorgt."
+      },
+      {
+        "id": "card_51",
+        "type": "standard",
+        "front": "Was ist das Prinzip des One-Way Data Flows in Vue?",
+        "back": "Props werden nur von oben nach unten (Eltern zu Kind) gereicht. Eine Kindkomponente darf Props nicht direkt ändern, sondern muss stattdessen Events emitten."
+      },
+      {
+        "id": "card_52",
+        "type": "standard",
+        "front": "Wie kann ein `<input>` direkt mit v-model verbunden werden, wenn man eigene Komponenten nutzt?",
+        "back": "In Vue 3 erhält die Kindkomponente standardmäßig eine Prop namens `modelValue` und emittet `update:modelValue` bei einer Änderung."
+      },
+      {
+        "id": "card_53",
+        "type": "standard",
+        "front": "Wie deklariert man Props in `<script setup>`?",
+        "back": "Mit dem Compiler-Makro `defineProps()`. Beispiel: `const props = defineProps({ title: String })`."
+      },
+      {
+        "id": "card_54",
+        "type": "standard",
+        "front": "Wie deklariert man Events (Emits) in `<script setup>`?",
+        "back": "Mit dem Compiler-Makro `defineEmits()`. Beispiel: `const emit = defineEmits(['update'])`."
+      },
+      {
+        "id": "card_55",
+        "type": "standard",
+        "front": "Was sind Custom Directives (Benutzerdefinierte Direktiven)?",
+        "back": "Eigene Direktiven (z.B. `v-focus`), die primär dazu dienen, wiederverwendbare direkte und oft Low-Level-DOM-Zugriffe an Elemente anzuhängen."
+      },
+      {
+        "id": "card_56",
+        "type": "standard",
+        "front": "Wozu dient die `<Transition>`-Komponente?",
+        "back": "Um CSS-Animationen und Transitions bereitzustellen, wenn ein Element (durch v-if, v-show oder Dynamic Components) in das DOM eingefügt oder daraus entfernt wird."
+      },
+      {
+        "id": "card_57",
+        "type": "standard",
+        "front": "Wofür nutzt man `<TransitionGroup>`?",
+        "back": "Wie `<Transition>`, aber für ganze Listen (wie z.B. bei v-for), um das Hinzufügen, Löschen und Bewegen (Re-Ordering) von Items zu animieren."
+      },
+      {
+        "id": "card_58",
+        "type": "standard",
+        "front": "Was bewirkt `nextTick()`?",
+        "back": "Es ermöglicht das Warten bis zur Ausführung des nächsten DOM-Update-Zyklus, um Code auszuführen, der auf das aktualisierte DOM angewiesen ist."
+      },
+      {
+        "id": "card_59",
+        "type": "standard",
+        "front": "Was passiert bei `v-model.trim`?",
+        "back": "Dieser Modifier entfernt automatisch Leerzeichen am Anfang und Ende des eingegebenen Werts."
+      },
+      {
+        "id": "card_60",
+        "type": "standard",
+        "front": "Was macht `v-model.number`?",
+        "back": "Er wandelt die Eingabe des Benutzers (die standardmäßig als String erfasst wird) automatisch in eine Zahl (Number) um, sofern möglich."
+      },
+      {
+        "id": "card_61",
+        "type": "standard",
+        "front": "Was bewirkt der Modifier `.lazy` bei v-model?",
+        "back": "Anstatt die Daten nach jedem `input`-Event sofort zu synchronisieren, erfolgt die Aktualisierung erst beim `change`-Event (z.B. wenn man das Feld verlässt)."
+      },
+      {
+        "id": "card_62",
+        "type": "standard",
+        "front": "Was macht `defineExpose` in `<script setup>`?",
+        "back": "Da Komponenten in `<script setup>` standardmäßig geschlossen sind, nutzt man `defineExpose`, um gezielt Variablen/Methoden für externe Template-Refs freizugeben."
+      },
+      {
+        "id": "card_63",
+        "type": "standard",
+        "front": "Was bewirkt die Direktive v-once?",
+        "back": "Das Element und alle seine Kinder werden genau ein einziges Mal gerendert. Zukünftige Datenaktualisierungen werden ignoriert (gut für Performance bei statischen Inhalten)."
+      },
+      {
+        "id": "card_64",
+        "type": "standard",
+        "front": "Was ist v-memo in Vue 3?",
+        "back": "Eine Direktive zum Memoisieren eines Template-Subtrees. Das Rendering wird übersprungen, solange sich die in einem Array übergebenen Abhängigkeiten nicht geändert haben."
+      },
+      {
+        "id": "card_65",
+        "type": "standard",
+        "front": "Wie richtet man globale Fehlerbehandlung in Vue ein?",
+        "back": "Indem man der App-Instanz einen Handler zuweist: `app.config.errorHandler = (err, vm, info) => { ... }`."
+      },
+      {
+        "id": "card_66",
+        "type": "standard",
+        "front": "Unterschied zwischen globaler und lokaler Komponentenregistrierung?",
+        "back": "Globale Komponenten (`app.component()`) können überall ohne Import genutzt werden, blähen aber das initiale Bundle auf. Lokale werden nur importiert, wenn nötig (Tree-Shaking-freundlich)."
+      },
+      {
+        "id": "card_67",
+        "type": "standard",
+        "front": "Was bedeutet Tree-Shaking in Verbindung mit Vue?",
+        "back": "Ein Prozess im Build-Tool (wie Vite/Rollup), der nicht genutzten Code identifiziert und aus dem finalen JavaScript-Bundle entfernt, um die Performance zu optimieren."
+      },
+      {
+        "id": "card_68",
+        "type": "standard",
+        "front": "Was ist Vite?",
+        "back": "Ein extrem schnelles, auf ES-Modulen basierendes Build-Tool für moderne Webprojekte, entwickelt vom Vue-Gründer Evan You, und der Standard für neue Vue-Projekte."
+      },
+      {
+        "id": "card_69",
+        "type": "standard",
+        "front": "Wie definiert man dynamische Routenparameter in Vue Router?",
+        "back": "Durch einen Doppelpunkt im Pfad (z.B. `/user/:id`). In der Komponente greift man über `useRoute().params.id` darauf zu."
+      },
+      {
+        "id": "card_70",
+        "type": "standard",
+        "front": "Was ist die `<keep-alive>`-Komponente?",
+        "back": "Ein Wrapper, der inaktive Komponenten im Speicher behält, anstatt sie zu zerstören. Nützlich für Zustands-Erhalt beim Wechsel zwischen Tabs."
+      },
+      {
+        "id": "card_71",
+        "type": "standard",
+        "front": "Welche speziellen Lifecycle-Hooks werden von `<keep-alive>` ausgelöst?",
+        "back": "`activated` (wenn die Komponente aus dem Cache geholt wird) und `deactivated` (wenn die Komponente in den Cache wandert)."
+      },
+      {
+        "id": "card_72",
+        "type": "standard",
+        "front": "Was ist eine Renderfunktion in Vue?",
+        "back": "Eine JS-Funktion (`h()`), die anstelle von Templates genutzt wird, um direkt Virtual DOM Nodes (VNodes) für komplexere, dynamische Logik zu erzeugen."
+      },
+      {
+        "id": "card_73",
+        "type": "standard",
+        "front": "Was bedeutet MVVM im Vue-Kontext?",
+        "back": "Model-View-ViewModel. Vue übernimmt hauptsächlich die Rolle des ViewModels, das den Datenzustand (Model) reaktiv mit der Benutzeroberfläche (View) synchronisiert."
+      },
+      {
+        "id": "card_74",
+        "type": "standard",
+        "front": "Kann man JSX/TSX mit Vue nutzen?",
+        "back": "Ja, Vue unterstützt JSX, oft mithilfe von Babel-Plugins, was von Entwicklern geschätzt wird, die aus dem React-Ökosystem kommen."
+      },
+      {
+        "id": "card_75",
+        "type": "standard",
+        "front": "Was ist eine Vue-Instanz?",
+        "back": "Das Hauptobjekt der Anwendung, das mit `createApp(App)` (in Vue 3) erstellt und mit `.mount('#app')` an ein HTML-Element gebunden wird."
+      },
+      {
+        "id": "card_76",
+        "type": "standard",
+        "front": "Was ist ein SSR Hydration Mismatch?",
+        "back": "Ein Fehler, der entsteht, wenn das vom Server gerenderte HTML nicht identisch mit dem Virtual DOM ist, das Vue beim initialen Laden (Hydration) auf dem Client erwartet."
+      },
+      {
+        "id": "card_77",
+        "type": "standard",
+        "front": "Was sind Dynamic Components (Dynamische Komponenten)?",
+        "back": "Komponenten, die dynamisch gewechselt werden können, indem man das Element `<component>` und das Attribut `:is=\"komponentenName\"` verwendet."
+      },
+      {
+        "id": "card_78",
+        "type": "standard",
+        "front": "Wie können Vue-Komponenten getestet werden?",
+        "back": "Normalerweise mit der Bibliothek `@vue/test-utils` in Kombination mit Test-Runnern wie Vitest oder Jest."
+      },
+      {
+        "id": "card_79",
+        "type": "standard",
+        "front": "Wie funktioniert dependency tracking (Abhängigkeitsverfolgung) in Vue?",
+        "back": "Wenn eine reaktive Variable in einem Effekt (Render/Watch) gelesen (get) wird, wird dieser Effekt als Abonnent registriert. Ändert (set) sich der Wert, wird der Effekt neu ausgeführt."
+      },
+      {
+        "id": "card_80",
+        "type": "standard",
+        "front": "Was passiert, wenn man ref() einem Element in v-for zuweist?",
+        "back": "Es befüllt die Ref-Variable automatisch mit einem Array, das die DOM-Elemente oder Komponenteninstanzen aller in der Schleife gerenderten Elemente enthält."
+      },
+      {
+        "id": "card_81",
+        "type": "standard",
+        "front": "Was macht das Makro `defineModel` (seit Vue 3.4)?",
+        "back": "Es vereinfacht die Implementierung von v-model in Kindkomponenten, indem es automatisch den Prop deklariert und den Event-Emit bei Änderungen übernimmt."
+      },
+      {
+        "id": "card_82",
+        "type": "standard",
+        "front": "Was ist `shallowRef`?",
+        "back": "Es erstellt eine Referenz, bei der nur die Zuweisung von `.value` reaktiv ist. Verschachtelte Objekteigenschaften werden nicht als reaktive Proxies umgewandelt (bessere Performance bei großen Datenmengen)."
+      },
+      {
+        "id": "card_83",
+        "type": "standard",
+        "front": "Was bewirkt `markRaw`?",
+        "back": "Es markiert ein Objekt ausdrücklich so, dass Vue es überspringt und niemals in einen reaktiven Proxy umwandelt (z.B. sinnvoll für komplexe Bibliotheksinstanzen wie Karten)."
+      },
+      {
+        "id": "card_84",
+        "type": "standard",
+        "front": "Was ist eine funktionale Komponente (Functional Component)?",
+        "back": "Eine zustandslose Komponente ohne eigene Instanz (`this`), die nur auf Basis von Props rendert. In Vue 3 ist der Performanceunterschied zu normalen Komponenten jedoch minimal geworden."
+      },
+      {
+        "id": "card_85",
+        "type": "standard",
+        "front": "Unterschied zwischen app.use() und app.component()?",
+        "back": "`app.use()` wird eingesetzt, um globale Plugins (wie Router, Pinia) in die App einzubinden. `app.component()` registriert einzelne UI-Komponenten global."
+      },
+      {
+        "id": "card_86",
+        "type": "standard",
+        "front": "Wofür nutzt man `readonly()` in Vue?",
+        "back": "Es nimmt ein reaktives Objekt und gibt einen schreibgeschützten Proxy zurück. Jegliche Schreibversuche werden verhindert, was oft in Provide/Inject-Szenarien nützlich ist."
+      },
+      {
+        "id": "card_87",
+        "type": "standard",
+        "front": "Wie sieht die Syntax aus, um mit v-for über ein Objekt zu iterieren?",
+        "back": "Man nutzt die Syntax `v-for=\"(value, key, index) in myObject\" :key=\"key\"`."
+      },
+      {
+        "id": "card_88",
+        "type": "standard",
+        "front": "Was ist `Vue.nextTick()` bzw. das importierte `nextTick()`?",
+        "back": "Eine asynchrone Utility-Funktion. Da Vue DOM-Updates batchweise durchführt, stellt `nextTick()` sicher, dass nachfolgender Code erst läuft, nachdem das DOM aktualisiert wurde."
+      },
+      {
+        "id": "card_89",
+        "type": "standard",
+        "front": "Was ist Prop-Drilling?",
+        "back": "Das Weiterreichen von Props durch mehrere Zwischenebenen von Komponenten, die diese Daten gar nicht benötigen, nur um eine tief liegende Kindkomponente zu erreichen. (Lösung: Provide/Inject oder Pinia)."
+      },
+      {
+        "id": "card_90",
+        "type": "standard",
+        "front": "Können mehrere v-models auf einer einzigen Vue 3 Komponente existieren?",
+        "back": "Ja, Vue 3 erlaubt mehrere benannte v-models auf derselben Komponente, z.B. `v-model:title=\"title\"` und `v-model:content=\"content\"`."
+      },
+      {
+        "id": "card_91",
+        "type": "standard",
+        "front": "Wofür stehen die Abkürzungen SFC und SPA?",
+        "back": "SFC = Single-File Component (eine `.vue`-Datei). SPA = Single Page Application (eine Web-App, die nicht bei jedem Klick eine neue Seite vom Server lädt)."
+      },
+      {
+        "id": "card_92",
+        "type": "standard",
+        "front": "Was versteht man unter 'Reactivity Loss' (Verlust der Reaktivität) in Vue 3?",
+        "back": "Dies passiert, wenn man eine Eigenschaft eines reaktiven Objekts über Destrukturierung (`const { x } = reactiveObj`) extrahiert, ohne Funktionen wie `toRefs` zu verwenden."
+      },
+      {
+        "id": "card_93",
+        "type": "standard",
+        "front": "Was ist die empfohlene Methode für AJAX- oder API-Aufrufe in einer Vue-Komponente?",
+        "back": "API-Aufrufe werden üblicherweise in den Lifecycle-Hooks `created` oder `mounted` (bzw. direkt im `setup`) mithilfe von fetch oder axios gemacht."
+      },
+      {
+        "id": "card_94",
+        "type": "standard",
+        "front": "Was macht das Modifier `.exact` bei Keyboard- oder Mouse-Events?",
+        "back": "Es stellt sicher, dass der Event-Listener nur feuert, wenn *ausschließlich* die angegebenen Tasten gedrückt werden (z.B. `@click.ctrl.exact`)."
+      },
+      {
+        "id": "card_95",
+        "type": "standard",
+        "front": "Was ist der Zweck des `<template>`-Tags in Vue, wenn es nicht als Root der Komponente dient?",
+        "back": "Es fungiert als unsichtbarer Wrapper, um Direktiven wie `v-if` oder `v-for` auf mehrere Elemente anzuwenden, ohne ein zusätzliches <div> im DOM zu hinterlassen."
+      },
+      {
+        "id": "card_96",
+        "type": "standard",
+        "front": "Was macht die Option `inheritAttrs: false`?",
+        "back": "Sie verhindert, dass sogenannte Fallthrough-Attribute (wie id, class oder style, die nicht als Props definiert sind) automatisch auf dem Root-Element der Komponente landen."
+      },
+      {
+        "id": "card_97",
+        "type": "standard",
+        "front": "Wie greift man manuell auf Fallthrough-Attribute zu?",
+        "back": "Über das Objekt `$attrs` im Template oder mithilfe der Funktion `useAttrs()` innerhalb der Composition API."
+      },
+      {
+        "id": "card_98",
+        "type": "standard",
+        "front": "Was ist Volar?",
+        "back": "Die offizielle Sprachunterstützungs-Erweiterung (Language Server/VS Code Extension) für Vue 3, die das ältere Vetur ablöste."
+      },
+      {
+        "id": "card_99",
+        "type": "standard",
+        "front": "Wie funktioniert das Error Handling bei asynchronen `setup()`-Funktionen?",
+        "back": "Wenn eine Komponente eine asynchrone setup-Funktion hat, muss sie von einer `<Suspense>`-Elternkomponente umschlossen werden, die Ladezustände und mit `onErrorCaptured` Fehler fängt."
+      },
+      {
+        "id": "card_100",
+        "type": "standard",
+        "front": "Welche Vorteile hat Vue.js gegenüber reinem JavaScript (Vanilla JS) im Vorstellungsgespräch?",
+        "back": "Vue bietet Reaktivität out-of-the-box, ein komponenten-basiertes Architekturmodell für bessere Skalierung/Wiederverwendbarkeit und abstrahiert komplexe, manuelle DOM-Manipulationen."
+      }
+    ]
+  }
+]

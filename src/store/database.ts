@@ -66,14 +66,20 @@ export const loadDatabase = async () => {
     
     // Load all items into reactive state
     const loadedTopics: any[] = [];
-    await localforage.iterate(async (value, key) => {
+    const keysToDelete: string[] = [];
+    
+    await localforage.iterate((value: any, key: string) => {
       if (key === 'undefined' || !value || Array.isArray(value)) {
-        console.warn(`Purging corrupted database key: ${key}`);
-        await localforage.removeItem(key);
+        keysToDelete.push(key);
       } else {
         loadedTopics.push(value);
       }
     });
+    
+    for (const key of keysToDelete) {
+      console.warn(`Purging corrupted database key: ${key}`);
+      await localforage.removeItem(key);
+    }
     
     // Sort by ID to maintain order
     loadedTopics.sort((a, b) => String(a.id).localeCompare(String(b.id)));

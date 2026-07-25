@@ -1,0 +1,609 @@
+[
+  {
+    "id": "frontend_interview_questions_01_de",
+    "title": "Frontend-Fragen im Vorstellungsgespräch",
+    "icon": "💻",
+    "cards": [
+      {
+        "id": "card_1",
+        "type": "standard",
+        "front": "Was ist der Zweck der DOCTYPE-Deklaration?",
+        "back": "Sie teilt dem Webbrowser mit, in welcher HTML-Version die Seite geschrieben ist, und stellt sicher, dass sie korrekt im Standards-Modus gerendert wird."
+      },
+      {
+        "id": "card_2",
+        "type": "standard",
+        "front": "Was ist semantisches HTML?",
+        "back": "Die Verwendung von HTML-Tags, die die Bedeutung der Informationen unterstreichen, wie z.B. <article>, <header> und <nav>, anstatt nur <div> und <span> zu verwenden."
+      },
+      {
+        "id": "card_3",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen LocalStorage und SessionStorage?",
+        "back": "LocalStorage speichert Daten dauerhaft, auch nachdem der Browser geschlossen wurde, während SessionStorage die Daten löscht, sobald die Seitensitzung endet (Tab wird geschlossen)."
+      },
+      {
+        "id": "card_4",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen <script defer> und <script async>?",
+        "back": "Beide laden asynchron, aber 'defer' wird ausgeführt, nachdem das HTML geparst wurde und in der richtigen Reihenfolge, während 'async' sofort nach dem Herunterladen ausgeführt wird, möglicherweise in zufälliger Reihenfolge."
+      },
+      {
+        "id": "card_5",
+        "type": "standard",
+        "front": "Was sind data-Attribute?",
+        "back": "Sie ermöglichen es, zusätzliche benutzerdefinierte Informationen in Standard-HTML-Elementen zu speichern, ohne auf nicht-standardisierte Attribute oder DOM-Eigenschaften angewiesen zu sein."
+      },
+      {
+        "id": "card_6",
+        "type": "standard",
+        "front": "Was bedeutet Barrierefreiheit im Web (a11y)?",
+        "back": "Die Gestaltung und Entwicklung von Websites, sodass Menschen mit Behinderungen sie wahrnehmen, verstehen, navigieren und mit ihnen interagieren können."
+      },
+      {
+        "id": "card_7",
+        "type": "standard",
+        "front": "Warum verwendet man das alt-Attribut bei Bildern?",
+        "back": "Es bietet alternativen Text für Screenreader, wird angezeigt, falls das Bild nicht geladen werden kann, und hilft bei der Suchmaschinenoptimierung (SEO)."
+      },
+      {
+        "id": "card_8",
+        "type": "standard",
+        "front": "Was ist das CSS-Box-Modell?",
+        "back": "Eine Box, die sich um jedes HTML-Element legt und aus Außenabständen (margins), Rahmen (borders), Innenabständen (padding) und dem eigentlichen Inhalt besteht."
+      },
+      {
+        "id": "card_9",
+        "type": "standard",
+        "front": "Erkläre CSS-Spezifität (Specificity).",
+        "back": "Der Algorithmus, den Browser verwenden, um zu bestimmen, welche CSS-Regel angewendet wird, wenn mehrere Regeln auf dasselbe Element abzielen. IDs sind höher als Klassen, welche höher als Elemente sind."
+      },
+      {
+        "id": "card_10",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen Pseudoklassen und Pseudoelementen?",
+        "back": "Pseudoklassen zielen auf einen Zustand ab (z.B. :hover), während Pseudoelemente auf bestimmte Teile eines Elements abzielen (z.B. ::before, ::first-line)."
+      },
+      {
+        "id": "card_11",
+        "type": "standard",
+        "front": "Wann würdest du Flexbox anstelle von CSS Grid verwenden?",
+        "back": "Flexbox eignet sich am besten für eindimensionale Layouts (Zeilen ODER Spalten), während Grid für zweidimensionale Layouts konzipiert ist (Zeilen UND Spalten)."
+      },
+      {
+        "id": "card_12",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen position: relative und position: absolute?",
+        "back": "Relative positioniert ein Element relativ zu seiner normalen Position. Absolute positioniert es relativ zu seinem am nächsten positionierten Vorfahren (Ancestor)."
+      },
+      {
+        "id": "card_13",
+        "type": "standard",
+        "front": "Was ist ein z-index Stapelkontext (Stacking Context)?",
+        "back": "Eine 3D-Konzeptualisierung von HTML-Elementen entlang der z-Achse. Bestimmte Eigenschaften (wie opacity < 1 oder position relative/absolute mit z-index) erstellen einen neuen Kontext."
+      },
+      {
+        "id": "card_14",
+        "type": "standard",
+        "front": "Unterschied zwischen display: none und visibility: hidden?",
+        "back": "display: none entfernt das Element komplett aus dem Dokumentenfluss. visibility: hidden versteckt es, lässt aber den Platz, den es einnimmt, intakt."
+      },
+      {
+        "id": "card_15",
+        "type": "standard",
+        "front": "Was ist ein Mobile-First-Ansatz?",
+        "back": "Das Designen und Programmieren zuerst für mobile Bildschirme, um dann mittels min-width Media Queries die Layoutkomplexität für größere Bildschirme zu erhöhen."
+      },
+      {
+        "id": "card_16",
+        "type": "standard",
+        "front": "Was sind rem- und em-Einheiten?",
+        "back": "rem ist relativ zur Schriftgröße des Wurzelelements (meist <html>). em ist relativ zur Schriftgröße des direkten Elternelements."
+      },
+      {
+        "id": "card_17",
+        "type": "standard",
+        "front": "Was bewirkt box-sizing: border-box?",
+        "back": "Es bezieht Padding und Border in die Gesamtbreite und -höhe des Elements ein, wodurch verhindert wird, dass sich die Box vergrößert, wenn Padding/Border hinzugefügt werden."
+      },
+      {
+        "id": "card_18",
+        "type": "standard",
+        "front": "Was ist ein CSS-Sprite?",
+        "back": "Das Kombinieren mehrerer kleiner Bilder zu einem einzigen großen Bild, um die Anzahl der HTTP-Anfragen des Browsers zu reduzieren."
+      },
+      {
+        "id": "card_19",
+        "type": "standard",
+        "front": "Unterschied zwischen CSS-Transitions und -Animationen?",
+        "back": "Transitions treten auf, wenn sich eine Eigenschaft ändert (z.B. beim Hovern). Animationen können automatisch ablaufen, in Schleifen laufen und Keyframes für komplexe Sequenzen nutzen."
+      },
+      {
+        "id": "card_20",
+        "type": "standard",
+        "front": "Was ist ein Clearfix?",
+        "back": "Ein CSS-Hack, um sicherzustellen, dass ein Eltern-Container seine gefloateten Kind-Elemente umschließt, um ein Kollabieren des Layouts zu verhindern."
+      },
+      {
+        "id": "card_21",
+        "type": "standard",
+        "front": "Erkläre 'var', 'let' und 'const'.",
+        "back": "'var' hat den Gültigkeitsbereich einer Funktion und wird 'gehoisted'. 'let' und 'const' gelten auf Blockebene. 'const'-Variablen können nicht neu zugewiesen werden."
+      },
+      {
+        "id": "card_22",
+        "type": "standard",
+        "front": "Was ist Hoisting in JavaScript?",
+        "back": "Ein Verhalten, bei dem Variablen- und Funktionsdeklarationen während der Kompilierungsphase an den Anfang ihres umschließenden Gültigkeitsbereichs verschoben werden."
+      },
+      {
+        "id": "card_23",
+        "type": "standard",
+        "front": "Was ist eine Closure?",
+        "back": "Eine Funktion, die zusammen mit ihrer lexikalischen Umgebung gebündelt ist und ihr erlaubt, auf Variablen aus ihrem äußeren Geltungsbereich zuzugreifen, selbst nachdem die äußere Funktion ausgeführt wurde."
+      },
+      {
+        "id": "card_24",
+        "type": "standard",
+        "front": "Was ist Event Delegation?",
+        "back": "Das Anhängen eines einzelnen Event-Listeners an ein übergeordnetes Element, um Ereignisse für seine untergeordneten Elemente zu verwalten und dabei Event Bubbling auszunutzen."
+      },
+      {
+        "id": "card_25",
+        "type": "standard",
+        "front": "Wie funktioniert 'this' in JavaScript?",
+        "back": "Sein Wert hängt davon ab, wie die Funktion aufgerufen wird: als Methode (zeigt auf das Objekt), eigenständig (global/undefined) oder explizit mit call/apply/bind gesetzt."
+      },
+      {
+        "id": "card_26",
+        "type": "standard",
+        "front": "Wie unterscheiden sich Pfeilfunktionen (Arrow Functions) von regulären Funktionen?",
+        "back": "Pfeilfunktionen haben keine eigene 'this'-Bindung (sie erben sie lexikalisch) und können nicht als Konstruktoren verwendet werden."
+      },
+      {
+        "id": "card_27",
+        "type": "standard",
+        "front": "Was ist ein Promise?",
+        "back": "Ein Objekt, das den eventuellen Abschluss oder Fehlschlag einer asynchronen Operation darstellt. Es hat einen von drei Zuständen: pending (ausstehend), fulfilled (erfüllt) oder rejected (abgelehnt)."
+      },
+      {
+        "id": "card_28",
+        "type": "standard",
+        "front": "Was ist der Event Loop?",
+        "back": "Ein Mechanismus zur Verarbeitung asynchroner Callbacks in Node.js und Browsern, der Aufgaben aus der Callback-Queue in den Call Stack verschiebt, wenn dieser leer ist."
+      },
+      {
+        "id": "card_29",
+        "type": "standard",
+        "front": "Was ist die Prototypenkette (Prototype Chain)?",
+        "back": "Der Mechanismus, durch den Objekte Eigenschaften voneinander erben. Wenn eine Eigenschaft nicht auf einem Objekt gefunden wird, durchsucht die Engine dessen Prototyp und so weiter."
+      },
+      {
+        "id": "card_30",
+        "type": "standard",
+        "front": "Unterschied zwischen null und undefined?",
+        "back": "'undefined' bedeutet, dass eine Variable deklariert, aber kein Wert zugewiesen wurde. 'null' ist ein zugewiesener Wert, der absichtlich keinen Wert oder ein leeres Objekt darstellt."
+      },
+      {
+        "id": "card_31",
+        "type": "standard",
+        "front": "Unterschied zwischen == und ===?",
+        "back": "== prüft auf Gleichheit mit Typumwandlung (Type Coercion). === (strikte Gleichheit) prüft sowohl auf Wert- als auch auf Typgleichheit."
+      },
+      {
+        "id": "card_32",
+        "type": "standard",
+        "front": "Unterschied zwischen map() und forEach()?",
+        "back": "map() gibt ein neues Array mit den transformierten Elementen zurück, während forEach() nur über das Array iteriert und undefined zurückgibt."
+      },
+      {
+        "id": "card_33",
+        "type": "standard",
+        "front": "Was machen call(), apply() und bind()?",
+        "back": "Sie setzen explizit den 'this'-Kontext für eine Funktion. Call übergibt Argumente einzeln, apply übergibt sie als Array, bind gibt eine neue Funktion zurück."
+      },
+      {
+        "id": "card_34",
+        "type": "standard",
+        "front": "Was ist Debouncing?",
+        "back": "Eine Technik, die die Rate begrenzt, mit der eine Funktion ausgelöst wird, indem ihre Ausführung verzögert wird, bis eine bestimmte Zeit nach dem letzten Aufruf vergangen ist."
+      },
+      {
+        "id": "card_35",
+        "type": "standard",
+        "front": "Was ist Throttling?",
+        "back": "Eine Technik, die sicherstellt, dass eine Funktion in einem bestimmten Zeitraum höchstens einmal aufgerufen wird, nützlich für Scroll- oder Resize-Events."
+      },
+      {
+        "id": "card_36",
+        "type": "standard",
+        "front": "Was ist der Strict Mode in JavaScript?",
+        "back": "Aktiviert durch 'use strict', fängt er häufige Programmierfehler ab, verhindert die Verwendung nicht deklarierter Variablen und deaktiviert einige unsichere Funktionen."
+      },
+      {
+        "id": "card_37",
+        "type": "standard",
+        "front": "Was ist eine IIFE?",
+        "back": "Immediately Invoked Function Expression. Eine Funktion, die sofort nach ihrer Definition ausgeführt wird: (function() { ... })();"
+      },
+      {
+        "id": "card_38",
+        "type": "standard",
+        "front": "Unterschied zwischen Spread- und Rest-Operatoren?",
+        "back": "Beide nutzen `...`. Spread expandiert Iterables in einzelne Elemente. Rest sammelt mehrere Elemente und fasst sie in einem einzigen Array zusammen."
+      },
+      {
+        "id": "card_39",
+        "type": "standard",
+        "front": "Deep Copy vs Shallow Copy?",
+        "back": "Shallow Copy (flache Kopie) dupliziert nur die oberste Ebene; verschachtelte Objekte werden als Referenz übergeben. Deep Copy (tiefe Kopie) erstellt einen komplett unabhängigen Klon."
+      },
+      {
+        "id": "card_40",
+        "type": "standard",
+        "front": "Was ist eine Higher Order Function?",
+        "back": "Eine Funktion, die eine oder mehrere Funktionen als Argumente akzeptiert oder eine Funktion als Ergebnis zurückgibt (z.B. map, filter, reduce)."
+      },
+      {
+        "id": "card_41",
+        "type": "standard",
+        "front": "Was ist Currying?",
+        "back": "Die Transformation einer Funktion mit mehreren Argumenten in eine Folge von Funktionen, die jeweils nur ein Argument annehmen: f(a, b) -> f(a)(b)."
+      },
+      {
+        "id": "card_42",
+        "type": "standard",
+        "front": "Was sind Web Workers?",
+        "back": "Eine Möglichkeit, JavaScript-Code in Hintergrund-Threads auszuführen, wodurch rechenintensive Aufgaben möglich sind, ohne den Haupt-Thread/das UI des Browsers zu blockieren."
+      },
+      {
+        "id": "card_43",
+        "type": "standard",
+        "front": "Was ist NaN?",
+        "back": "'Not a Number', ein spezieller numerischer Wert, der eine ungültige Zahlenoperation anzeigt. Ironischerweise ist typeof NaN 'number'."
+      },
+      {
+        "id": "card_44",
+        "type": "standard",
+        "front": "Was sind ES6-Module?",
+        "back": "Ein Standard zur Organisation von JavaScript-Code in separaten Dateien, wobei 'export' zum Freigeben von Variablen/Funktionen und 'import' zu deren Nutzung verwendet wird."
+      },
+      {
+        "id": "card_45",
+        "type": "standard",
+        "front": "Was ist das Virtual DOM?",
+        "back": "Eine leichtgewichtige In-Memory-Darstellung des tatsächlichen DOM. Bibliotheken wie React nutzen es, um die minimal nötigen DOM-Änderungen zu berechnen (Reconciliation)."
+      },
+      {
+        "id": "card_46",
+        "type": "standard",
+        "front": "Was ist JSX?",
+        "back": "Eine Syntaxerweiterung für JavaScript, die wie HTML aussieht und in React verwendet wird, um das Aussehen der Benutzeroberfläche zu beschreiben."
+      },
+      {
+        "id": "card_47",
+        "type": "standard",
+        "front": "Unterschied zwischen State und Props in React?",
+        "back": "Props sind schreibgeschützte Daten, die von einer übergeordneten Komponente weitergegeben werden. State (Zustand) sind lokale, veränderbare Daten, die innerhalb der Komponente verwaltet werden."
+      },
+      {
+        "id": "card_48",
+        "type": "standard",
+        "front": "Was sind React Hooks?",
+        "back": "Mit React 16.8 eingeführte Funktionen, die es Entwicklern ermöglichen, State und andere React-Funktionen (wie Lifecycle-Methoden) in funktionalen Komponenten zu nutzen."
+      },
+      {
+        "id": "card_49",
+        "type": "standard",
+        "front": "Was ist die React Context API?",
+        "back": "Ein Feature, mit dem Daten durch den Komponentenbaum geleitet werden können, ohne Props auf jeder Ebene manuell weitergeben zu müssen (Prop Drilling)."
+      },
+      {
+        "id": "card_50",
+        "type": "standard",
+        "front": "Was sind die Kernprinzipien von Redux?",
+        "back": "Eine einzige Quelle der Wahrheit (ein Store), der Status ist schreibgeschützt (Aktionen lösen Änderungen aus) und Änderungen werden mit reinen Funktionen (Reducern) vorgenommen."
+      },
+      {
+        "id": "card_51",
+        "type": "standard",
+        "front": "Was ist eine Higher Order Component (HOC)?",
+        "back": "Ein fortgeschrittenes React-Muster, bei dem eine Funktion eine Komponente aufnimmt und eine neue, erweiterte Komponente zurückgibt, genutzt zur Wiederverwendung von Logik."
+      },
+      {
+        "id": "card_52",
+        "type": "standard",
+        "front": "Kontrollierte vs. unkontrollierte Komponenten (Controlled vs Uncontrolled)?",
+        "back": "Werte kontrollierter Komponenten werden vom React-State diktiert. Unkontrollierte Komponenten verwalten ihren eigenen internen Zustand, meist über Refs."
+      },
+      {
+        "id": "card_53",
+        "type": "standard",
+        "front": "Warum benötigen Listen in React 'Keys' (Schlüssel)?",
+        "back": "Keys helfen React zu erkennen, welche Elemente sich geändert haben, hinzugefügt oder entfernt wurden, was dem Virtual DOM einen effizienten Abgleich (Diffing) ermöglicht."
+      },
+      {
+        "id": "card_54",
+        "type": "standard",
+        "front": "Unterschied zwischen SSR und SSG (Next.js)?",
+        "back": "Server-Side Rendering generiert HTML bei jeder Anfrage. Static Site Generation erstellt HTML zur Build-Zeit, was schnellere Ladezeiten ermöglicht."
+      },
+      {
+        "id": "card_55",
+        "type": "standard",
+        "front": "Worauf basiert Vues Reaktivitätssystem?",
+        "back": "In Vue 3 verwendet es JavaScript-Proxies, um Abhängigkeiten zu verfolgen und Updates auszulösen, wenn sich Daten ändern."
+      },
+      {
+        "id": "card_56",
+        "type": "standard",
+        "front": "Was ist Angular Dependency Injection?",
+        "back": "Ein Entwurfsmuster, bei dem Klassen ihre Abhängigkeiten von externen Quellen erhalten, anstatt sie selbst zu erstellen, was den Code modularer und testbarer macht."
+      },
+      {
+        "id": "card_57",
+        "type": "standard",
+        "front": "Was ist der Critical Rendering Path?",
+        "back": "Die Abfolge von Schritten, die der Browser durchläuft, um HTML, CSS und JavaScript in tatsächliche Pixel auf dem Bildschirm umzuwandeln."
+      },
+      {
+        "id": "card_58",
+        "type": "standard",
+        "front": "Was ist Lazy Loading?",
+        "back": "Das Verzögern des Ladens nicht-kritischer Ressourcen (wie Bilder oder JavaScript-Blöcke), bis sie tatsächlich benötigt werden (z.B. in den sichtbaren Bereich gescrollt werden)."
+      },
+      {
+        "id": "card_59",
+        "type": "standard",
+        "front": "Minifizierung vs. Uglifizierung?",
+        "back": "Minifizierung entfernt Leerzeichen und Kommentare. Uglifizierung tut das Gleiche plus die Umbenennung von Variablen zur Codekürzung, was ihn kleiner und schwerer lesbar macht."
+      },
+      {
+        "id": "card_60",
+        "type": "standard",
+        "front": "Was ist Tree Shaking?",
+        "back": "Ein Schritt zur Beseitigung von totem Code in Module Bundlern (wie Webpack oder Rollup), der ungenutzten Code aus dem finalen Bundle entfernt."
+      },
+      {
+        "id": "card_61",
+        "type": "standard",
+        "front": "Was macht Webpack?",
+        "back": "Es ist ein statischer Module Bundler, der JS-Dateien und deren Abhängigkeiten (inklusive CSS/Bilder) in gebündelte Pakete für den Browser verpackt."
+      },
+      {
+        "id": "card_62",
+        "type": "standard",
+        "front": "Was ist Babel?",
+        "back": "Ein JavaScript-Compiler-Tool, das hauptsächlich verwendet wird, um modernen ECMAScript-Code in abwärtskompatible Versionen für ältere Browser umzuwandeln."
+      },
+      {
+        "id": "card_63",
+        "type": "standard",
+        "front": "Was ist ein CDN?",
+        "back": "Content Delivery Network. Ein geografisch verteiltes Netzwerk von Servern, das Inhalte zwischenspeichert und näher am Benutzer ausliefert, um Ladezeiten zu verkürzen."
+      },
+      {
+        "id": "card_64",
+        "type": "standard",
+        "front": "Was sind die Vorteile von HTTP/2?",
+        "back": "Multiplexing (mehrere Anfragen über eine Verbindung), Server Push, Header-Komprimierung und binäre Formatierung für verbesserte Leistung."
+      },
+      {
+        "id": "card_65",
+        "type": "standard",
+        "front": "Was ist FOUC?",
+        "back": "Flash of Unstyled Content. Es tritt auf, wenn eine Webseite kurzzeitig als Roh-Text angezeigt wird, bevor das CSS-Stylesheet vollständig geladen und angewendet ist."
+      },
+      {
+        "id": "card_66",
+        "type": "standard",
+        "front": "Was ist XSS?",
+        "back": "Cross-Site Scripting. Eine Schwachstelle, bei der ein Angreifer bösartige Skripte in Webseiten einschleust, die von anderen Benutzern angesehen werden."
+      },
+      {
+        "id": "card_67",
+        "type": "standard",
+        "front": "Wie verhindert man XSS?",
+        "back": "Durch Escapen/Sanitizing von Benutzereingaben, Verwendung der Content Security Policy (CSP) und Vermeidung unsicherer Methoden wie innerHTML bei nicht vertrauenswürdigen Daten."
+      },
+      {
+        "id": "card_68",
+        "type": "standard",
+        "front": "Was ist CSRF?",
+        "back": "Cross-Site Request Forgery. Ein Angriff, der den Browser eines eingeloggten Benutzers austrickst, um eine unerwünschte Aktion auf einer vertrauenswürdigen Seite auszuführen."
+      },
+      {
+        "id": "card_69",
+        "type": "standard",
+        "front": "Wie mildert man CSRF ab?",
+        "back": "Durch die Verwendung von Anti-CSRF-Token in Formularen, die Nutzung von SameSite-Cookie-Attributen und die Notwendigkeit benutzerdefinierter HTTP-Header."
+      },
+      {
+        "id": "card_70",
+        "type": "standard",
+        "front": "Was ist CORS?",
+        "back": "Cross-Origin Resource Sharing. Ein Sicherheitsmechanismus, der es Webanwendungen einer Herkunft (Origin) erlaubt oder verbietet, Ressourcen einer anderen Herkunft anzufordern."
+      },
+      {
+        "id": "card_71",
+        "type": "standard",
+        "front": "Was ist ein JWT?",
+        "back": "JSON Web Token. Eine kompakte, URL-sichere Methode, um Claims zwischen zwei Parteien zu übertragen, häufig verwendet für zustandslose (stateless) Authentifizierung."
+      },
+      {
+        "id": "card_72",
+        "type": "standard",
+        "front": "Was ist die Content Security Policy (CSP)?",
+        "back": "Eine zusätzliche Sicherheitsebene via HTTP-Header, die hilft, bestimmte Arten von Angriffen zu erkennen und abzuschwächen, einschließlich XSS und Data-Injection."
+      },
+      {
+        "id": "card_73",
+        "type": "standard",
+        "front": "REST vs GraphQL?",
+        "back": "REST stellt mehrere Endpunkte bereit, die feste Datenstrukturen zurückgeben. GraphQL stellt einen einzigen Endpunkt bereit und erlaubt es Clients, genau die benötigten Daten abzufragen."
+      },
+      {
+        "id": "card_74",
+        "type": "standard",
+        "front": "Git merge vs Git rebase?",
+        "back": "Merge erstellt einen neuen Commit, der zwei Branches verbindet. Rebase schreibt die Historie neu, indem es Commits aus deinem Branch auf einen anderen Base-Branch setzt."
+      },
+      {
+        "id": "card_75",
+        "type": "standard",
+        "front": "Was ist TDD?",
+        "back": "Test-Driven Development. Ein Prozess, bei dem Tests vor dem eigentlichen Code geschrieben werden, um sicherzustellen, dass der Code die Anforderungen von Beginn an erfüllt."
+      },
+      {
+        "id": "card_76",
+        "type": "standard",
+        "front": "Was ist BEM?",
+        "back": "Block Element Modifier. Eine Methodik zur Benennung von CSS-Klassen auf modulare und wiederverwendbare Weise (z.B. .block__element--modifier)."
+      },
+      {
+        "id": "card_77",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen einem statisch und absolut positionierten Element?",
+        "back": "Static ist der Standard im normalen Dokumentenfluss. Absolute wird aus dem normalen Fluss entfernt und relativ zum nächsten positionierten Vorfahren platziert."
+      },
+      {
+        "id": "card_78",
+        "type": "standard",
+        "front": "Wie zentriert man ein div horizontal und vertikal mit Flexbox?",
+        "back": "display: flex; justify-content: center; align-items: center;"
+      },
+      {
+        "id": "card_79",
+        "type": "standard",
+        "front": "Was ist der Zweck des Set-Objekts in JavaScript?",
+        "back": "Eine Sammlung von eindeutigen Werten, was bedeutet, dass ein Wert in einem Set nur einmal vorkommen kann."
+      },
+      {
+        "id": "card_80",
+        "type": "standard",
+        "front": "Was ist der Zweck des Map-Objekts in JavaScript?",
+        "back": "Eine Sammlung von Schlüssel-Daten-Paaren, ähnlich einem Objekt, aber Map erlaubt Schlüssel jeglichen Typs und merkt sich die Reihenfolge der Einfügung."
+      },
+      {
+        "id": "card_81",
+        "type": "standard",
+        "front": "Was ist Promise.all()?",
+        "back": "Eine Methode, die ein Iterable von Promises annimmt und ein einziges Promise zurückgibt, das aufgelöst wird, wenn alle übergebenen Promises aufgelöst sind."
+      },
+      {
+        "id": "card_82",
+        "type": "standard",
+        "front": "Was ist das Konzept der 'Immutability' (Unveränderlichkeit)?",
+        "back": "Das Prinzip, dass ein Zustand nach seiner Erstellung nicht mehr modifiziert werden kann. Anstatt Objekte/Arrays zu mutieren, erstellt man neue Kopien mit den Änderungen."
+      },
+      {
+        "id": "card_83",
+        "type": "standard",
+        "front": "Was sind Service Workers?",
+        "back": "Skripte, die im Hintergrund getrennt von der Webseite laufen und Funktionen wie Offline-Caching, Push-Benachrichtigungen und Background Sync ermöglichen."
+      },
+      {
+        "id": "card_84",
+        "type": "standard",
+        "front": "Was ist der 'typeof'-Operator?",
+        "back": "Ein unärer Operator, der einen String zurückgibt, der den Typ des nicht ausgewerteten Operanden anzeigt (z.B. 'number', 'string', 'object')."
+      },
+      {
+        "id": "card_85",
+        "type": "standard",
+        "front": "Wofür wird 'instanceof' verwendet?",
+        "back": "Um zu prüfen, ob ein Objekt zu einer bestimmten Klasse gehört oder ob eine Konstruktor-Funktion irgendwo in der Prototypenkette des Objekts vorkommt."
+      },
+      {
+        "id": "card_86",
+        "type": "standard",
+        "front": "Was ist eine Generator-Funktion?",
+        "back": "Eine Funktion, die pausiert und fortgesetzt werden kann, deklariert mit function*. Sie gibt Werte nach und nach mit 'yield' zurück."
+      },
+      {
+        "id": "card_87",
+        "type": "standard",
+        "front": "Was ist das React Fragment?",
+        "back": "Eine Funktion (<React.Fragment> oder <>), die es ermöglicht, eine Liste von Kind-Elementen zu gruppieren, ohne dem DOM zusätzliche Knoten (wie ein <div>) hinzuzufügen."
+      },
+      {
+        "id": "card_88",
+        "type": "standard",
+        "front": "Was ist Two-way data binding (Zwei-Wege-Datenbindung)?",
+        "back": "Ein Muster, bei dem UI und Datenmodell synchronisiert sind; Änderungen im UI aktualisieren das Modell und Änderungen im Modell aktualisieren das UI (üblich in Angular/Vue)."
+      },
+      {
+        "id": "card_89",
+        "type": "standard",
+        "front": "Was ist ein Polyfill?",
+        "back": "Ein Code-Schnipsel (meist JS), das verwendet wird, um modernen Browsern Funktionen bereitzustellen, die von älteren Browsern nicht nativ unterstützt werden."
+      },
+      {
+        "id": "card_90",
+        "type": "standard",
+        "front": "Was ist eine Single Page Application (SPA)?",
+        "back": "Eine Web-App, die mit dem Benutzer interagiert, indem sie die aktuelle Seite dynamisch umschreibt, anstatt komplette neue Seiten von einem Server zu laden."
+      },
+      {
+        "id": "card_91",
+        "type": "standard",
+        "front": "Was ist eine Progressive Web App (PWA)?",
+        "back": "Eine Webanwendung, die moderne Web-Fähigkeiten nutzt, um ein App-ähnliches Erlebnis zu bieten, einschließlich Offline-Zugriff und Installation auf dem Startbildschirm."
+      },
+      {
+        "id": "card_92",
+        "type": "standard",
+        "front": "Was bedeutet ein Preflight-Request in CORS?",
+        "back": "Ein OPTIONS-Request, den der Browser vor einem komplexen HTTP-Request sendet, um zu prüfen, ob der Server den eigentlichen Request erlaubt."
+      },
+      {
+        "id": "card_93",
+        "type": "standard",
+        "front": "Wie handhabt man Routing in einer React SPA?",
+        "back": "Mithilfe einer Bibliothek wie React Router, welche die History API nutzt, um das UI mit der URL zu synchronisieren, ohne vollständige Seiten-Reloads zu verursachen."
+      },
+      {
+        "id": "card_94",
+        "type": "standard",
+        "front": "Was ist die Rolle eines Paketmanagers wie npm oder yarn?",
+        "back": "Abhängigkeiten zu verwalten, Drittanbieter-Pakete zu installieren, Skripte auszuführen und Paketversionen für konsistente Umgebungen zu fixieren (locken)."
+      },
+      {
+        "id": "card_95",
+        "type": "standard",
+        "front": "Was ist ein HTTP-Cookie?",
+        "back": "Ein kleines Datenpaket, das von einer Website gesendet und vom Webbrowser auf dem Computer des Benutzers gespeichert wird, oft verwendet für Session-Management."
+      },
+      {
+        "id": "card_96",
+        "type": "standard",
+        "front": "Was ist ein Micro-Frontend?",
+        "back": "Ein Architekturstil, bei dem unabhängig voneinander bereitstellbare Frontend-Anwendungen zu einem größeren Ganzen zusammengefügt werden."
+      },
+      {
+        "id": "card_97",
+        "type": "standard",
+        "front": "Was ist eine Web Component?",
+        "back": "Eine Suite verschiedener Technologien (Custom Elements, Shadow DOM, HTML Templates), die es dir ermöglicht, wiederverwendbare, benutzerdefinierte Elemente zu erstellen."
+      },
+      {
+        "id": "card_98",
+        "type": "standard",
+        "front": "Was ist das Shadow DOM?",
+        "back": "Eine Technologie, die es ermöglicht, verborgene DOM-Bäume an Elemente im regulären DOM anzuhängen, wodurch Styling und Markup gekapselt werden."
+      },
+      {
+        "id": "card_99",
+        "type": "standard",
+        "front": "Was ist SEO in der Frontend-Entwicklung?",
+        "back": "Suchmaschinenoptimierung; Praktiken wie die Verwendung von semantischem HTML, Meta-Tags, strukturierten Daten und schnellen Ladezeiten, um in Suchmaschinen höher zu ranken."
+      },
+      {
+        "id": "card_100",
+        "type": "standard",
+        "front": "Was bedeutet 'Hydration' beim SSR?",
+        "back": "Der Prozess, bei dem ein clientseitiges JavaScript-Framework Event-Listener und State an das vom Server generierte statische HTML anfügt."
+      }
+    ]
+  }
+]

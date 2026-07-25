@@ -122,6 +122,11 @@ export const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn
 export const studyMode = ref<'standard' | 'srs'>('standard');
 export const quickReviewTopics = ref<string[]>([]);
 export const dashboardLayout = ref<string[]>(['quick-practice', 'hero-stats', 'insights', 'topic-mastery', 'pipeline']);
+export const quickPracticeHoverReveal = ref(localStorage.getItem('quickPracticeHoverReveal') !== 'false');
+export const setQuickPracticeHoverReveal = (val: boolean) => {
+  quickPracticeHoverReveal.value = val;
+};
+
 // Load persisted settings
 const loadPersistedSettings = () => {
   const savedFrontLang = localStorage.getItem('frontLanguage');
@@ -203,6 +208,10 @@ watch(backLanguages, (newVal) => {
 watch(quickReviewTopics, (newVal) => {
   localStorage.setItem('quickReviewTopics', JSON.stringify(newVal));
 }, { deep: true });
+
+watch(quickPracticeHoverReveal, (newVal) => {
+  localStorage.setItem('quickPracticeHoverReveal', String(newVal));
+});
 
 watch(dashboardLayout, (newVal) => {
   localStorage.setItem('dashboardLayout', JSON.stringify(newVal));
