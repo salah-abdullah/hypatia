@@ -122,6 +122,7 @@
 import { ref, watch, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonModal } from '@ionic/vue';
+import { Preferences } from '@capacitor/preferences';
 import { quickReviewTopics, frontLanguage, backLanguages, availableLanguages, quickPracticeHoverReveal } from '@/store/settings';
 import { topics, isDbReady } from '@/store/database';
 
@@ -157,7 +158,7 @@ const selectAllTopics = () => {
   quickReviewTopics.value = [];
 };
 
-const initializeCards = () => {
+const initializeCards = async () => {
   if (!topics.value.length) {
     quickReviewCard.value = null;
     shuffledCards.value = [];
@@ -190,7 +191,23 @@ const initializeCards = () => {
   }
   
   shuffledCards.value = eligibleCards;
-  currentCardIndex.value = 0;
+  
+  try {
+    const { value: widgetWord } = await Preferences.get({ key: 'widget_word' });
+    if (widgetWord) {
+      const index = eligibleCards.findIndex(item => {
+        const card = item.card;
+        const front = card.type === 'standard' ? card.front : (card.words ? (card.words[frontLanguage.value] || Object.values(card.words)[0]) : '');
+        return front === widgetWord;
+      });
+      currentCardIndex.value = index !== -1 ? index : 0;
+    } else {
+      currentCardIndex.value = 0;
+    }
+  } catch (e) {
+    currentCardIndex.value = 0;
+  }
+  
   updateCurrentCard();
 };
 
@@ -234,7 +251,7 @@ const getLanguageName = (code: string) => {
 
 const getCardBacks = (card: any) => {
   if (!card) return [];
-  if (card.type === 'standard') return [{ lang: '', text: card.back }];
+  if (card.type === 'standard') return [{ lang: '', text: card.back, example: null }];
   
   if (card.words) {
     return backLanguages.value.map(langCode => {

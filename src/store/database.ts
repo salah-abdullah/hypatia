@@ -326,15 +326,27 @@ export const updateNativeWidget = async (specificCard?: any) => {
   };
 
   const getBack = (card: any) => {
-    if (card.back) return Array.isArray(card.back) ? card.back[0] : card.back;
-    if (card.words && backLanguages.value.length > 0 && card.words[backLanguages.value[0]]) {
-      return card.words[backLanguages.value[0]];
+    let result: string[] = [];
+    if (card.back) {
+      result.push(Array.isArray(card.back) ? card.back.join('\n') : card.back);
+    } else if (card.words) {
+      if (backLanguages.value.length > 0) {
+        for (const langCode of backLanguages.value) {
+          if (card.words[langCode]) {
+            let line = card.words[langCode];
+            if (card.examples && card.examples[langCode]) {
+              line += '\n"' + card.examples[langCode] + '"';
+            }
+            result.push(line);
+          }
+        }
+      }
+      if (result.length === 0) {
+        const vals = Object.values(card.words);
+        result.push(String(vals.length > 1 ? vals[1] : vals[0]));
+      }
     }
-    if (card.words) {
-      const vals = Object.values(card.words);
-      return vals.length > 1 ? vals[1] : vals[0];
-    }
-    return '';
+    return result.join('\n\n') || '';
   };
 
   const poolSize = Math.min(allCards.length, 50);
@@ -347,6 +359,7 @@ export const updateNativeWidget = async (specificCard?: any) => {
   const currentCard = specificCard ? specificCard : shuffled[0];
   
   try {
+    await Preferences.set({ key: 'widget_current_index', value: '0' });
     await Preferences.set({ key: 'widget_word', value: String(getFront(currentCard)) });
     await Preferences.set({ key: 'widget_definition', value: String(getBack(currentCard)) });
     await Preferences.set({ key: 'widget_pool', value: JSON.stringify(widgetPool) });

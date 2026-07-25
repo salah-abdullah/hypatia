@@ -14,7 +14,9 @@ import java.util.Random;
 
 public class VocabularyWidgetProvider extends AppWidgetProvider {
 
-    public static final String ACTION_REFRESH = "io.ionic.starter.ACTION_REFRESH";
+    public static final String ACTION_NEXT = "io.ionic.starter.ACTION_NEXT";
+    public static final String ACTION_PREV = "io.ionic.starter.ACTION_PREV";
+    public static final String ACTION_REVEAL = "io.ionic.starter.ACTION_REVEAL";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -29,22 +31,44 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
         super.onReceive(context, intent);
         String action = intent.getAction();
         
-        if (Intent.ACTION_USER_PRESENT.equals(action) || ACTION_REFRESH.equals(action)) {
+        if (Intent.ACTION_USER_PRESENT.equals(action) || ACTION_NEXT.equals(action) || ACTION_PREV.equals(action) || ACTION_REVEAL.equals(action)) {
             
-            if (ACTION_REFRESH.equals(action)) {
-                // Try to pick a new random card from the widget_pool
-                SharedPreferences prefs = context.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+            SharedPreferences prefs = context.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+
+            if (ACTION_REVEAL.equals(action)) {
+                // User tapped the reveal button
+                editor.putBoolean("widget_is_revealed", true);
+                editor.apply();
+            } else if (ACTION_NEXT.equals(action) || ACTION_PREV.equals(action)) {
+                // Try to pick the next/prev card from the widget_pool
                 String poolStr = prefs.getString("widget_pool", "[]");
                 try {
                     JSONArray pool = new JSONArray(poolStr);
                     if (pool.length() > 0) {
-                        int randomIndex = new Random().nextInt(pool.length());
-                        JSONObject card = pool.getJSONObject(randomIndex);
+                        String indexStr;
+                        int currentIndex = 0;
+                        try {
+                            indexStr = prefs.getString("widget_current_index", "0");
+                            currentIndex = Integer.parseInt(indexStr);
+                        } catch (ClassCastException cce) {
+                            currentIndex = prefs.getInt("widget_current_index", 0);
+                        }
+                        
+                        if (ACTION_NEXT.equals(action)) {
+                            currentIndex = (currentIndex + 1) % pool.length();
+                        } else {
+                            currentIndex = (currentIndex - 1 + pool.length()) % pool.length();
+                        }
+                        
+                        JSONObject card = pool.getJSONObject(currentIndex);
                         
                         // Save the newly picked card so it persists
-                        SharedPreferences.Editor editor = prefs.edit();
+                        editor.putString("widget_current_index", String.valueOf(currentIndex));
                         editor.putString("widget_word", card.optString("f", ""));
                         editor.putString("widget_definition", card.optString("b", ""));
+                        // Reset the reveal state when refreshing
+                        editor.putBoolean("widget_is_revealed", false);
                         editor.apply();
                     }
                 } catch (Exception e) {
@@ -66,22 +90,46 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
         // Get the values
         String word = prefs.getString("widget_word", "Hypatia");
         String definition = prefs.getString("widget_definition", "Open the app to start learning!");
+        boolean isRevealed = prefs.getBoolean("widget_is_revealed", false);
 
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_vocabulary);
         views.setTextViewText(R.id.widget_word_text, word);
         views.setTextViewText(R.id.widget_definition_text, definition);
 
+        // Toggle visibility based on reveal state
+        if (isRevealed) {
+            views.setViewVisibility(R.id.widget_definition_container, android.view.View.VISIBLE);
+            views.setViewVisibility(R.id.widget_reveal_overlay, android.view.View.GONE);
+            views.setViewVisibility(R.id.widget_btn_reveal, android.view.View.GONE);
+        } else {
+            views.setViewVisibility(R.id.widget_definition_container, android.view.View.GONE);
+            views.setViewVisibility(R.id.widget_reveal_overlay, android.view.View.VISIBLE);
+            views.setViewVisibility(R.id.widget_btn_reveal, android.view.View.VISIBLE);
+        }
+
         // Intent to launch the app when clicking settings
         Intent settingsIntent = new Intent(context, MainActivity.class);
         PendingIntent settingsPendingIntent = PendingIntent.getActivity(context, 0, settingsIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_btn_settings, settingsPendingIntent);
 
-        // Intent for refreshing natively
-        Intent refreshIntent = new Intent(context, VocabularyWidgetProvider.class);
-        refreshIntent.setAction(ACTION_REFRESH);
-        PendingIntent refreshPendingIntent = PendingIntent.getBroadcast(context, 1, refreshIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_btn_refresh, refreshPendingIntent);
+        // Intent for next natively
+        Intent nextIntent = new Intent(context, VocabularyWidgetProvider.class);
+        nextIntent.setAction(ACTION_NEXT);
+        PendingIntent nextPendingIntent = PendingIntent.getBroadcast(context, 1, nextIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.widget_btn_next, nextPendingIntent);
+
+        // Intent for prev natively
+        Intent prevIntent = new Intent(context, VocabularyWidgetProvider.class);
+        prevIntent.setAction(ACTION_PREV);
+        PendingIntent prevPendingIntent = PendingIntent.getBroadcast(context, 4, prevIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.widget_btn_prev, prevPendingIntent);
+
+        // Intent for revealing the definition
+        Intent revealIntent = new Intent(context, VocabularyWidgetProvider.class);
+        revealIntent.setAction(ACTION_REVEAL);
+        PendingIntent revealPendingIntent = PendingIntent.getBroadcast(context, 3, revealIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.widget_btn_reveal, revealPendingIntent);
 
         // Intent to launch the app when clicking the text container
         Intent containerIntent = new Intent(context, MainActivity.class);

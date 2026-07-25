@@ -1,0 +1,609 @@
+[
+  {
+    "id": "angular_interview_prep",
+    "title": "Angular für Vorstellungsgespräch",
+    "icon": "🅰️",
+    "cards": [
+      {
+        "id": "card_1",
+        "type": "standard",
+        "front": "Was ist Angular?",
+        "back": "Ein plattformübergreifendes, TypeScript-basiertes Framework zur Entwicklung von Single-Page-Applications (SPAs), das von Google gepflegt wird."
+      },
+      {
+        "id": "card_2",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen Angular und AngularJS?",
+        "back": "AngularJS basiert auf JavaScript und einer Controller-Architektur. Angular (ab v2) basiert auf TypeScript, ist komponentenorientiert und deutlich performanter."
+      },
+      {
+        "id": "card_3",
+        "type": "standard",
+        "front": "Was ist eine Single Page Application (SPA)?",
+        "back": "Eine Webanwendung, die nur eine einzige HTML-Datei lädt. Weitere Inhalte und Navigationen werden dynamisch aktualisiert, ohne die Seite neu zu laden."
+      },
+      {
+        "id": "card_4",
+        "type": "standard",
+        "front": "Warum verwendet Angular TypeScript?",
+        "back": "TypeScript bietet statische Typisierung, Klassen, Interfaces und moderne Features. Es macht den Code robuster, wartbarer und erleichtert das Refactoring."
+      },
+      {
+        "id": "card_5",
+        "type": "standard",
+        "front": "Was sind die grundlegenden Bausteine einer Angular-Anwendung?",
+        "back": "Module, Komponenten, Templates, Metadaten, Data Binding, Direktiven, Services und Dependency Injection."
+      },
+      {
+        "id": "card_6",
+        "type": "standard",
+        "front": "Was ist ein Modul (NgModule)?",
+        "back": "Ein Container, der Codeblöcke wie Komponenten, Direktiven und Pipes bündelt, die zu einer bestimmten Domäne oder einem Workflow gehören."
+      },
+      {
+        "id": "card_7",
+        "type": "standard",
+        "front": "Wofür wird der @Component-Dekorator verwendet?",
+        "back": "Er markiert eine Klasse als Angular-Komponente und definiert Metadaten wie das Template, die Styles und den Selector."
+      },
+      {
+        "id": "card_8",
+        "type": "standard",
+        "front": "Welche Arten von Data Binding gibt es in Angular?",
+        "back": "Interpolation ({{ }}), Property Binding ([ ]), Event Binding (( )) und Two-Way Binding ([( ])."
+      },
+      {
+        "id": "card_9",
+        "type": "standard",
+        "front": "Was ist Two-Way Data Binding?",
+        "back": "Eine Kombination aus Property- und Event-Binding, die dafür sorgt, dass Modell-Daten (Logik) und View (UI) automatisch synchron gehalten werden."
+      },
+      {
+        "id": "card_10",
+        "type": "standard",
+        "front": "Was sind Direktiven in Angular?",
+        "back": "Klassen mit einem @Directive-Dekorator, die das Verhalten oder die Struktur von DOM-Elementen ändern."
+      },
+      {
+        "id": "card_11",
+        "type": "standard",
+        "front": "Welche drei Arten von Direktiven gibt es?",
+        "back": "1. Komponenten (Direktiven mit Template)\n2. Struktur-Direktiven (ändern das DOM-Layout)\n3. Attribut-Direktiven (ändern Aussehen/Verhalten)."
+      },
+      {
+        "id": "card_12",
+        "type": "standard",
+        "front": "Was macht *ngIf?",
+        "back": "Es ist eine Struktur-Direktive, die ein DOM-Element basierend auf einem booleschen Ausdruck hinzufügt oder vollständig aus dem DOM entfernt."
+      },
+      {
+        "id": "card_13",
+        "type": "standard",
+        "front": "Was macht *ngFor?",
+        "back": "Eine Struktur-Direktive, die dazu verwendet wird, über eine Sammlung (z. B. ein Array) zu iterieren und HTML für jedes Element zu generieren."
+      },
+      {
+        "id": "card_14",
+        "type": "standard",
+        "front": "Was ist ngClass?",
+        "back": "Eine Attribut-Direktive, um CSS-Klassen dynamisch basierend auf Bedingungen hinzuzufügen oder zu entfernen."
+      },
+      {
+        "id": "card_15",
+        "type": "standard",
+        "front": "Was ist ngStyle?",
+        "back": "Eine Attribut-Direktive, um Inline-CSS-Stile dynamisch über Ausdrücke zu setzen."
+      },
+      {
+        "id": "card_16",
+        "type": "standard",
+        "front": "Was ist eine Pipe in Angular?",
+        "back": "Ein Mechanismus im Template (verwendet mit |), um Daten vor der Anzeige im Browser umzuwandeln (z.B. DatePipe, CurrencyPipe)."
+      },
+      {
+        "id": "card_17",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen Pure und Impure Pipes?",
+        "back": "Pure Pipes werden nur ausgeführt, wenn sich der primitive Wert oder die Objektreferenz ändert. Impure Pipes werden bei jedem Change-Detection-Zyklus ausgeführt."
+      },
+      {
+        "id": "card_18",
+        "type": "standard",
+        "front": "Wie erstellt man eine Custom Pipe?",
+        "back": "Man erstellt eine Klasse mit dem @Pipe-Dekorator, die das Interface PipeTransform implementiert (Methode 'transform')."
+      },
+      {
+        "id": "card_19",
+        "type": "standard",
+        "front": "Was sind Lifecycle-Hooks?",
+        "back": "Methoden, die in bestimmten Phasen des Lebenszyklus einer Komponente oder Direktive aufgerufen werden (z.B. Initialisierung, Änderung, Zerstörung)."
+      },
+      {
+        "id": "card_20",
+        "type": "standard",
+        "front": "Wann wird ngOnInit aufgerufen?",
+        "back": "Genau einmal, nachdem Angular die datengebundenen Eingabeeigenschaften der Direktive initiiert hat (nach dem ersten ngOnChanges)."
+      },
+      {
+        "id": "card_21",
+        "type": "standard",
+        "front": "Wann wird ngOnChanges aufgerufen?",
+        "back": "Bevor ngOnInit aufgerufen wird und jedes Mal danach, wenn sich eine datengebundene Eingabeeigenschaft (@Input) ändert."
+      },
+      {
+        "id": "card_22",
+        "type": "standard",
+        "front": "Wann wird ngOnDestroy verwendet?",
+        "back": "Kurz bevor die Komponente zerstört wird. Wird typischerweise genutzt, um Memory Leaks zu vermeiden (z.B. Observables unsubscriben)."
+      },
+      {
+        "id": "card_23",
+        "type": "standard",
+        "front": "Was ist Dependency Injection (DI)?",
+        "back": "Ein Entwurfsmuster, bei dem eine Klasse ihre Abhängigkeiten von einer externen Quelle (dem Injector) erhält, anstatt sie selbst zu instanziieren."
+      },
+      {
+        "id": "card_24",
+        "type": "standard",
+        "front": "Was bewirkt der @Injectable-Dekorator?",
+        "back": "Er markiert eine Klasse als Dienst (Service), der Abhängigkeiten injiziert bekommen kann und selbst in andere Klassen injiziert werden darf."
+      },
+      {
+        "id": "card_25",
+        "type": "standard",
+        "front": "Was bedeutet providedIn: 'root'?",
+        "back": "Es registriert den Service als Singleton im Root-Injector von Angular. Er ist in der gesamten Applikation verfügbar und ermöglicht Tree-Shaking."
+      },
+      {
+        "id": "card_26",
+        "type": "standard",
+        "front": "Wie kommuniziert eine Parent-Komponente mit einer Child-Komponente?",
+        "back": "Indem die Child-Komponente Eigenschaften mit @Input() bereitstellt, an die die Parent-Komponente Daten bindet."
+      },
+      {
+        "id": "card_27",
+        "type": "standard",
+        "front": "Wie kommuniziert eine Child-Komponente mit der Parent-Komponente?",
+        "back": "Über das @Output() Dekorator in Kombination mit dem EventEmitter, um Custom Events auszulösen."
+      },
+      {
+        "id": "card_28",
+        "type": "standard",
+        "front": "Wie können unabhängige Komponenten miteinander kommunizieren?",
+        "back": "Typischerweise über einen geteilten Service (Shared Service) unter Verwendung von RxJS Subjects oder BehaviorSubjects."
+      },
+      {
+        "id": "card_29",
+        "type": "standard",
+        "front": "Was ist das Angular Routing?",
+        "back": "Ein Modul (RouterModule), das es ermöglicht, basierend auf der URL im Browser zwischen verschiedenen Komponenten (Views) zu navigieren."
+      },
+      {
+        "id": "card_30",
+        "type": "standard",
+        "front": "Was ist der <router-outlet>?",
+        "back": "Eine Direktive, die als Platzhalter im Template dient. Hier fügt der Router die Komponente ein, die der aktuellen URL entspricht."
+      },
+      {
+        "id": "card_31",
+        "type": "standard",
+        "front": "Was ist routerLink?",
+        "back": "Eine Direktive für HTML-Elemente (z.B. <a>), mit der man navigieren kann, ohne die Seite neu laden zu müssen."
+      },
+      {
+        "id": "card_32",
+        "type": "standard",
+        "front": "Was ist Lazy Loading?",
+        "back": "Ein Konzept, bei dem Module und deren Komponenten erst geladen werden, wenn die entsprechende Route aufgerufen wird. Reduziert die initiale Ladezeit."
+      },
+      {
+        "id": "card_33",
+        "type": "standard",
+        "front": "Was sind Route Guards?",
+        "back": "Dienste (wie CanActivate), die bestimmen, ob eine Route aktiviert, deaktiviert oder ob Daten vor der Navigation geladen werden dürfen."
+      },
+      {
+        "id": "card_34",
+        "type": "standard",
+        "front": "Was macht das CanActivate Interface?",
+        "back": "Ein Guard, der prüft, ob der Benutzer berechtigt ist, zu einer bestimmten Route zu navigieren (z.B. nach erfolgreichem Login)."
+      },
+      {
+        "id": "card_35",
+        "type": "standard",
+        "front": "Was macht das CanDeactivate Interface?",
+        "back": "Ein Guard, der prüft, ob der Benutzer eine Route verlassen darf (z.B. Warnung bei nicht gespeicherten Formulardaten)."
+      },
+      {
+        "id": "card_36",
+        "type": "standard",
+        "front": "Was ist RxJS?",
+        "back": "Reactive Extensions for JavaScript – Eine Bibliothek für asynchrone Programmierung durch die Nutzung von Observables."
+      },
+      {
+        "id": "card_37",
+        "type": "standard",
+        "front": "Was ist ein Observable?",
+        "back": "Ein Datenstrom (Stream), der im Laufe der Zeit synchrone oder asynchrone Ereignisse (Werte) an seine Abonnenten ausgibt."
+      },
+      {
+        "id": "card_38",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen Promise und Observable?",
+        "back": "Ein Promise gibt nur einen Wert zurück und ist nicht abbrechbar. Ein Observable kann mehrere Werte über die Zeit emittieren und kann abgebrochen werden."
+      },
+      {
+        "id": "card_39",
+        "type": "standard",
+        "front": "Was passiert, wenn man sich nicht bei einem Observable abmeldet (Unsubscribe)?",
+        "back": "Es kann zu Memory Leaks (Speicherlecks) führen, da das Observable weiterhin aktiv bleibt und Ressourcen verbraucht, selbst wenn die Komponente zerstört wurde."
+      },
+      {
+        "id": "card_40",
+        "type": "standard",
+        "front": "Was ist die Async Pipe (| async)?",
+        "back": "Eine Pipe, die automatisch ein Observable abonniert, den zuletzt emittierten Wert im Template anzeigt und beim Zerstören der Komponente automatisch abmeldet."
+      },
+      {
+        "id": "card_41",
+        "type": "standard",
+        "front": "Was ist ein Subject in RxJS?",
+        "back": "Ein spezieller Typ von Observable, der Multicasting ermöglicht. Es fungiert gleichzeitig als Observer und Observable."
+      },
+      {
+        "id": "card_42",
+        "type": "standard",
+        "front": "Was ist ein BehaviorSubject?",
+        "back": "Ein Subject, das den aktuellen Wert speichert. Jeder neue Subscriber erhält sofort den zuletzt emittierten (oder initialen) Wert."
+      },
+      {
+        "id": "card_43",
+        "type": "standard",
+        "front": "Welche beiden Ansätze für Formulare gibt es in Angular?",
+        "back": "Template-driven Forms und Reactive Forms."
+      },
+      {
+        "id": "card_44",
+        "type": "standard",
+        "front": "Was sind Template-driven Forms?",
+        "back": "Formulare, bei denen die Logik hauptsächlich im HTML-Template liegt, gesteuert durch Direktiven wie ngModel (Two-Way-Binding)."
+      },
+      {
+        "id": "card_45",
+        "type": "standard",
+        "front": "Was sind Reactive Forms?",
+        "back": "Ein modellgesteuerter Ansatz, bei dem das Formular und dessen Validierung explizit im TypeScript-Code (mit FormControl, FormGroup) definiert werden."
+      },
+      {
+        "id": "card_46",
+        "type": "standard",
+        "front": "Was ist ein FormControl?",
+        "back": "Der kleinste Baustein in Reactive Forms. Er verfolgt den Wert und den Validierungsstatus eines einzelnen Formularfeldes."
+      },
+      {
+        "id": "card_47",
+        "type": "standard",
+        "front": "Was ist eine FormGroup?",
+        "back": "Eine Gruppe von FormControls. Sie verfolgt den Wert und den Gültigkeitsstatus aller enthaltenen Controls als Objekt."
+      },
+      {
+        "id": "card_48",
+        "type": "standard",
+        "front": "Was ist ein FormArray?",
+        "back": "Eine dynamische Liste (Array) von FormControls, FormGroups oder anderen FormArrays."
+      },
+      {
+        "id": "card_49",
+        "type": "standard",
+        "front": "Was ist der FormBuilder?",
+        "back": "Ein injizierbarer Service in Angular, der Syntax-Zucker bereitstellt, um komplexe Reactive Forms kompakter zu erstellen."
+      },
+      {
+        "id": "card_50",
+        "type": "standard",
+        "front": "Wie fügt man Validierungen in Reactive Forms hinzu?",
+        "back": "Durch Zuweisung von Validatoren (wie Validators.required oder Validators.minLength) beim Erstellen des FormControls."
+      },
+      {
+        "id": "card_51",
+        "type": "standard",
+        "front": "Was ist der HttpClient?",
+        "back": "Ein Modul (@angular/common/http), das eine API für HTTP-Anfragen bereitstellt und standardmäßig Observables zurückgibt."
+      },
+      {
+        "id": "card_52",
+        "type": "standard",
+        "front": "Was sind HttpInterceptors?",
+        "back": "Dienste, die HTTP-Anfragen oder -Antworten global abfangen können, z. B. um Auth-Token anzuhängen oder globales Fehlerhandling zu betreiben."
+      },
+      {
+        "id": "card_53",
+        "type": "standard",
+        "front": "Was ist AOT (Ahead-of-Time) Kompilierung?",
+        "back": "Angular übersetzt den HTML- und TypeScript-Code während des Build-Prozesses in effizienten JavaScript-Code, bevor der Browser ihn herunterlädt."
+      },
+      {
+        "id": "card_54",
+        "type": "standard",
+        "front": "Was ist JIT (Just-in-Time) Kompilierung?",
+        "back": "Der Code wird erst zur Laufzeit (im Browser) kompiliert. Wird oft während der Entwicklung genutzt (ng serve ohne --aot)."
+      },
+      {
+        "id": "card_55",
+        "type": "standard",
+        "front": "Was sind Vorteile von AOT?",
+        "back": "Schnelleres Rendern im Browser, kleinere Dateigrößen (Compiler muss nicht mitgeliefert werden) und frühere Erkennung von Template-Fehlern."
+      },
+      {
+        "id": "card_56",
+        "type": "standard",
+        "front": "Was ist Angular Ivy?",
+        "back": "Die Standard-Rendering-Pipeline von Angular (ab Version 9). Sie ist schneller, speichereffizienter und ermöglicht eine bessere Fehlerbehebung."
+      },
+      {
+        "id": "card_57",
+        "type": "standard",
+        "front": "Was ist Zone.js?",
+        "back": "Eine Bibliothek, die einen Ausführungskontext für asynchrone Aufgaben erstellt. Angular nutzt sie, um zu wissen, wann Change Detection gestartet werden muss."
+      },
+      {
+        "id": "card_58",
+        "type": "standard",
+        "front": "Was ist Change Detection in Angular?",
+        "back": "Der Mechanismus, der das Modell (TypeScript) und die View (HTML) synchronisiert, wenn sich Daten ändern."
+      },
+      {
+        "id": "card_59",
+        "type": "standard",
+        "front": "Was ist ChangeDetectionStrategy.OnPush?",
+        "back": "Eine Strategie, bei der die Change Detection nur ausgeführt wird, wenn sich eine Input-Referenz ändert oder ein Event in der Komponente ausgelöst wird. Erhöht die Performance stark."
+      },
+      {
+        "id": "card_60",
+        "type": "standard",
+        "front": "Was ist <ng-template>?",
+        "back": "Ein Angular-Tag für die Definition von Template-Fragmenten, die nicht standardmäßig im DOM gerendert werden, sondern nur unter bestimmten Bedingungen (z.B. mit *ngIf)."
+      },
+      {
+        "id": "card_61",
+        "type": "standard",
+        "front": "Was ist <ng-container>?",
+        "back": "Ein logischer, unsichtbarer Container. Er wird nicht ins DOM gerendert, ist aber extrem nützlich, um Struktur-Direktiven (*ngIf, *ngFor) anzuwenden, ohne zusätzliche HTML-Elemente zu erzeugen."
+      },
+      {
+        "id": "card_62",
+        "type": "standard",
+        "front": "Was ist <ng-content>?",
+        "back": "Wird für Content Projection (Transklusion) verwendet. Es fungiert als Platzhalter, um HTML von außerhalb in die Komponente einzufügen."
+      },
+      {
+        "id": "card_63",
+        "type": "standard",
+        "front": "Was ist NgRx?",
+        "back": "Eine State-Management-Bibliothek für Angular-Anwendungen, die vom Redux-Pattern inspiriert ist und stark auf RxJS aufbaut."
+      },
+      {
+        "id": "card_64",
+        "type": "standard",
+        "front": "Welches sind die Hauptbestandteile von NgRx?",
+        "back": "Store (Zustand), Actions (Ereignisse), Reducers (Zustandsänderung), Selectors (Abfragen) und Effects (Seiteneffekte)."
+      },
+      {
+        "id": "card_65",
+        "type": "standard",
+        "front": "Was ist ein Reducer in NgRx?",
+        "back": "Eine reine Funktion (Pure Function), die den aktuellen Zustand und eine Action entgegennimmt und einen neuen, unveränderlichen (immutable) Zustand zurückgibt."
+      },
+      {
+        "id": "card_66",
+        "type": "standard",
+        "front": "Was machen Effects in NgRx?",
+        "back": "Sie isolieren asynchrone Side-Effects (wie HTTP-Calls) von Komponenten. Sie lauschen auf Actions, führen Aufgaben aus und dispatchen neue Actions."
+      },
+      {
+        "id": "card_67",
+        "type": "standard",
+        "front": "Was ist die Angular CLI?",
+        "back": "Das Command Line Interface von Angular. Ein Werkzeug zur Initialisierung, Entwicklung, für Scaffolding (Generieren von Code) und zur Wartung von Angular-Apps."
+      },
+      {
+        "id": "card_68",
+        "type": "standard",
+        "front": "Was macht der Befehl 'ng serve'?",
+        "back": "Er kompiliert die Anwendung in den Arbeitsspeicher, startet einen lokalen Entwicklungs-Webserver und lädt die Seite bei Codeänderungen neu (Live Reload)."
+      },
+      {
+        "id": "card_69",
+        "type": "standard",
+        "front": "Was macht der Befehl 'ng build'?",
+        "back": "Er kompiliert die Anwendung in ein Ausgabeverzeichnis (dist/), bereitet die Dateien vor, optimiert sie (Minification, Uglification) und macht sie bereit für das Deployment."
+      },
+      {
+        "id": "card_70",
+        "type": "standard",
+        "front": "Welche Testing-Frameworks werden standardmäßig von Angular genutzt?",
+        "back": "Jasmine als Behavior-Driven-Development (BDD) Framework für das Schreiben der Tests und Karma als Test-Runner."
+      },
+      {
+        "id": "card_71",
+        "type": "standard",
+        "front": "Was ist das TestBed in Angular?",
+        "back": "Die wichtigste Utility-Klasse in Angular für Unit-Tests. Sie erstellt dynamisch ein Angular-Test-Modul, das die Umgebung der Komponente oder des Services simuliert."
+      },
+      {
+        "id": "card_72",
+        "type": "standard",
+        "front": "Was ist E2E Testing?",
+        "back": "End-to-End-Testing. Testet die Anwendung als Ganzes aus Sicht des Endnutzers (z.B. mit Cypress oder Playwright)."
+      },
+      {
+        "id": "card_73",
+        "type": "standard",
+        "front": "Was ist Angular Universal?",
+        "back": "Ein Projekt (mittlerweile stark in Angular integriert), das Server-Side Rendering (SSR) für Angular-Anwendungen ermöglicht."
+      },
+      {
+        "id": "card_74",
+        "type": "standard",
+        "front": "Warum ist Server-Side Rendering (SSR) wichtig?",
+        "back": "Es verbessert die Suchmaschinenoptimierung (SEO), da Suchmaschinen sofort gerenderten HTML-Code erhalten, und beschleunigt den initialen Ladevorgang für den Benutzer."
+      },
+      {
+        "id": "card_75",
+        "type": "standard",
+        "front": "Wofür ist trackBy in *ngFor gut?",
+        "back": "Es verbessert die Performance bei Array-Updates. Es sagt Angular, anhand welcher Eigenschaft (z.B. ID) Elemente identifiziert werden sollen, um unnötiges Neu-Rendern zu vermeiden."
+      },
+      {
+        "id": "card_76",
+        "type": "standard",
+        "front": "Was bewirkt der @HostListener-Dekorator?",
+        "back": "Er erlaubt es, DOM-Ereignisse (wie Klicks oder Scrollen) auf dem Host-Element einer Direktive oder Komponente abzufangen."
+      },
+      {
+        "id": "card_77",
+        "type": "standard",
+        "front": "Was bewirkt der @HostBinding-Dekorator?",
+        "back": "Er ermöglicht es, eine DOM-Eigenschaft (z.B. eine CSS-Klasse, ein Attribut oder ein Style) des Host-Elements an eine Variablen-Eigenschaft der Klasse zu binden."
+      },
+      {
+        "id": "card_78",
+        "type": "standard",
+        "front": "Was ist @ViewChild?",
+        "back": "Ein Dekorator, mit dem eine Komponente eine Referenz auf ein bestimmtes Element oder eine Child-Komponente innerhalb ihres eigenen Templates abrufen kann."
+      },
+      {
+        "id": "card_79",
+        "type": "standard",
+        "front": "Was ist @ContentChild?",
+        "back": "Ein Dekorator ähnlich wie ViewChild, jedoch greift er auf Elemente oder Child-Komponenten zu, die durch ng-content in die Komponente projiziert wurden."
+      },
+      {
+        "id": "card_80",
+        "type": "standard",
+        "front": "Was ist ViewEncapsulation in Angular?",
+        "back": "Definiert, wie CSS-Styles angewendet werden. Angular bietet 'Emulated' (Standard, kapselt Styles lokal), 'None' (Styles gelten global) und 'ShadowDom' (nutzt die native Shadow DOM API)."
+      },
+      {
+        "id": "card_81",
+        "type": "standard",
+        "front": "Was bedeutet der Begriff Bootstrapping in Angular?",
+        "back": "Der Prozess der Initialisierung der Angular-Anwendung. Es definiert das Hauptmodul (AppModule) und die Root-Komponente (AppComponent), die gestartet werden soll."
+      },
+      {
+        "id": "card_82",
+        "type": "standard",
+        "front": "Was ist ein Resolver im Angular-Routing?",
+        "back": "Ein Service, der asynchrone Daten (via Promise oder Observable) vor der Navigation abruft. Die Route wird erst aktiviert, wenn die Daten vorhanden sind."
+      },
+      {
+        "id": "card_83",
+        "type": "standard",
+        "front": "Was ist das map() Operator in RxJS?",
+        "back": "Ein Operator, der jeden Wert, der vom Quell-Observable emittiert wird, durch eine Transformationsfunktion leitet und als neuen Wert emittiert."
+      },
+      {
+        "id": "card_84",
+        "type": "standard",
+        "front": "Unterschied zwischen switchMap und mergeMap?",
+        "back": "switchMap bricht das vorherige innere Observable ab, wenn ein neuer Wert kommt. mergeMap verarbeitet alle inneren Observables parallel ohne sie abzubrechen."
+      },
+      {
+        "id": "card_85",
+        "type": "standard",
+        "front": "Was macht forkJoin in RxJS?",
+        "back": "Wartet, bis alle übergebenen Observables abgeschlossen (completed) sind, und gibt dann die letzten Werte aller Observables als ein Array aus."
+      },
+      {
+        "id": "card_86",
+        "type": "standard",
+        "front": "Was macht catchError in RxJS?",
+        "back": "Fängt Fehler im Observable-Stream ab, sodass die Anwendung nicht abstürzt. Man kann ein Ersatz-Observable zurückgeben oder den Fehler werfen."
+      },
+      {
+        "id": "card_87",
+        "type": "standard",
+        "front": "Wie bindet man Klassen dynamisch mit ngClass?",
+        "back": "Durch Übergabe eines Objekts (z.B. [ngClass]=\"{'active': isActive}\") oder eines Arrays von Strings."
+      },
+      {
+        "id": "card_88",
+        "type": "standard",
+        "front": "Wie funktioniert die Fehlerbehandlung in Reactive Forms?",
+        "back": "Überprüfen des 'invalid' oder 'errors' Objekts auf dem FormControl (z.B. myControl.hasError('required')). Das Formular markiert sich als INVALID, wenn ein Control fehlschlägt."
+      },
+      {
+        "id": "card_89",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen ElementRef und TemplateRef?",
+        "back": "ElementRef ist eine Wrapper-Klasse um ein natives DOM-Element. TemplateRef repräsentiert ein eingebettetes Template (z.B. in <ng-template>), das instanziiert werden kann."
+      },
+      {
+        "id": "card_90",
+        "type": "standard",
+        "front": "Was sind Standalone Components?",
+        "back": "Eine Funktion (ab Angular 14), die es erlaubt, Komponenten, Direktiven und Pipes ohne ein umgebendes NgModule zu definieren (standalone: true)."
+      },
+      {
+        "id": "card_91",
+        "type": "standard",
+        "front": "Was sind Angular Signals?",
+        "back": "Ein feingranulares Reaktivitätssystem in Angular (eingeführt in v16). Signals verfolgen Werte und Abhängigkeiten effizient und aktualisieren das DOM zielgenauer als Zone.js."
+      },
+      {
+        "id": "card_92",
+        "type": "standard",
+        "front": "Was ist 'Hydration' im Kontext von SSR?",
+        "back": "Der Prozess, bei dem eine serverseitig vorgerenderte, statische HTML-Seite im Browser mit Angular-Logik und Event-Listenern versehen wird, um interaktiv zu werden."
+      },
+      {
+        "id": "card_93",
+        "type": "standard",
+        "front": "Wie schützt Angular vor Cross-Site Scripting (XSS)?",
+        "back": "Angular behandelt alle Werte im Data Binding (Interpolation) standardmäßig als nicht vertrauenswürdig und bereinigt (sanitizes) böswilligen HTML-Code vor dem Rendern."
+      },
+      {
+        "id": "card_94",
+        "type": "standard",
+        "front": "Was macht das DomSanitizer-Modul?",
+        "back": "Es erlaubt Entwicklern, bestimmte Inhalte (HTML, URLs, Styles) manuell als sicher zu markieren (z.B. bypassSecurityTrustHtml), um die automatische Bereinigung zu umgehen."
+      },
+      {
+        "id": "card_95",
+        "type": "standard",
+        "front": "Was ist eine polyfill-Datei in Angular?",
+        "back": "Eine Datei (polyfills.ts), die JavaScript-Code lädt, um moderne Browser-Funktionen (wie ES6/ES7) in älteren Browsern, die diese nicht nativ unterstützen, verfügbar zu machen."
+      },
+      {
+        "id": "card_96",
+        "type": "standard",
+        "front": "Was ist 'ViewChild' mit { static: true }?",
+        "back": "Es teilt Angular mit, dass die Abfrage (Query) vor der Change Detection aufgelöst werden soll. Ideal für Elemente, die nicht unter der Kontrolle strukturierter Direktiven (*ngIf) stehen."
+      },
+      {
+        "id": "card_97",
+        "type": "standard",
+        "front": "Wie kann man HTTP-Requests in Angular mocken?",
+        "back": "Beim Testing kann das HttpClientTestingModule verwendet werden. Mit HttpTestingController kann man Mock-Responses zurückgeben und HTTP-Calls verifizieren."
+      },
+      {
+        "id": "card_98",
+        "type": "standard",
+        "front": "Welchen Zweck erfüllt environments/environment.ts?",
+        "back": "Es enthält konfigurationsspezifische Variablen (z.B. API-Basis-URLs) für verschiedene Build-Umgebungen (Development, Production)."
+      },
+      {
+        "id": "card_99",
+        "type": "standard",
+        "front": "Was ist der Unterschied zwischen constructor() und ngOnInit()?",
+        "back": "Der Konstruktor ist eine reine TypeScript-Funktion zur Injektion von Abhängigkeiten. ngOnInit() ist ein Angular-Hook, der aufgerufen wird, nachdem Angular die @Input-Properties gebunden hat."
+      },
+      {
+        "id": "card_100",
+        "type": "standard",
+        "front": "Nenne drei Maßnahmen zur Performance-Optimierung in Angular.",
+        "back": "1. Verwendung von ChangeDetectionStrategy.OnPush, 2. Implementierung von Lazy Loading für Module, 3. Einsatz der Async-Pipe zur Vermeidung von Memory Leaks."
+      }
+    ]
+  }
+]

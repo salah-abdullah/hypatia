@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/widget_bottom_bg" />
+    <!-- Android RemoteViews doesn't support complex corner combinations on all versions cleanly inside a parent that also has corners unless we clip, so we will try this or rely on parent padding -->
+    <corners android:bottomLeftRadius="23dp" android:bottomRightRadius="23dp" />
+</shape>
