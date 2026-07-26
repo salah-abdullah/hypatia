@@ -4,6 +4,28 @@ import { topics } from './database';
 export const currentStreak = ref(Number(localStorage.getItem('streak')) || 0);
 export const lastActiveDate = ref(localStorage.getItem('lastActiveDate') || '');
 
+// Check if streak was broken before user does any activity
+const checkStreakOnLoad = () => {
+  const storedDate = lastActiveDate.value;
+  if (storedDate) {
+    const today = new Date().toISOString().split('T')[0];
+    const lastDate = new Date(storedDate);
+    const currentDate = new Date(today);
+    
+    const utcLast = Date.UTC(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate());
+    const utcCurrent = Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+    const diffDays = Math.floor((utcCurrent - utcLast) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays > 1 && currentStreak.value > 0) {
+      // Streak broken by passing of time, reset to 0
+      currentStreak.value = 0;
+      localStorage.setItem('streak', '0');
+    }
+  }
+};
+
+checkStreakOnLoad();
+
 export const updateStreak = () => {
   const today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
   

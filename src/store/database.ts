@@ -27,6 +27,7 @@ export const processWidgetViews = async () => {
     if (value && value !== '[]') {
       const queue = JSON.parse(value);
       if (queue.length > 0) {
+        let viewedSomething = false;
         for (const item of queue) {
           const topic = topics.value.find(t => t.id === item.tId);
           if (topic) {
@@ -34,10 +35,17 @@ export const processWidgetViews = async () => {
             if (card) {
               card.learnedCount = (card.learnedCount || 0) + 1;
               await updateCard(item.tId, card);
+              viewedSomething = true;
             }
           }
         }
         await Preferences.set({ key: 'widget_view_queue', value: '[]' });
+        
+        if (viewedSomething) {
+          import('./stats').then(({ updateStreak }) => {
+            updateStreak();
+          });
+        }
       }
     }
   } catch (e) {

@@ -230,6 +230,9 @@ const recordView = async (card: any, topicId: string) => {
       updateCard(topicId, updatedCard);
       updateNativeWidget(updatedCard);
     });
+    import('@/store/stats').then(({ updateStreak }) => {
+      updateStreak();
+    });
   }
 };
 
