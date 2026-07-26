@@ -416,7 +416,7 @@ const handleDeleteCard = async (cardId: string) => {
 }
 
 .card-text {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-primary);
   flex: 1;

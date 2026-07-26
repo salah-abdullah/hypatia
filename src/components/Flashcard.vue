@@ -1533,7 +1533,7 @@ const gradeSRS = async (quality: number) => {
 }
 
 .standard-front {
-  font-size: 2.2rem;
+  font-size: 1.8rem;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.3;
@@ -1541,7 +1541,7 @@ const gradeSRS = async (quality: number) => {
 }
 
 .standard-back {
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1.4;
@@ -1664,7 +1664,7 @@ const gradeSRS = async (quality: number) => {
 }
 
 .main-word {
-  font-size: 4rem;
+  font-size: 2.5rem;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
@@ -1706,7 +1706,7 @@ const gradeSRS = async (quality: number) => {
 }
 
 .translated-word {
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
