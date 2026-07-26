@@ -294,7 +294,6 @@ import { isDbReady, loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, del
 import { updateStreak } from '@/store/stats';
 import { generateExampleSentence } from '@/services/ai';
 import { isGlobalGenerating, globalGeneratingText } from '@/store/ui';
-import { TrashIcon, ShareIcon, SparklesIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { registerPlugin } from '@capacitor/core';
 
 const TranslateIntent = registerPlugin<any>('TranslateIntent');

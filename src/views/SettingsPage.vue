@@ -278,7 +278,7 @@ import {
   localModelId, setLocalModelId, downloadedModels
 } from '@/store/settings';
 import { exportDatabase, importDatabase, resetDatabase, topics, saveRawTopic } from '@/store/database';
-import { initLocalAiEngine, setLocalAiProgressCallback, generateTopicJSON, deleteLocalModel, getIsLocalEngineLoading, cancelLocalAiDownload } from '@/services/ai';
+import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, getIsLocalEngineLoading, cancelLocalAiDownload } from '@/services/ai';
 import { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } from '@/store/ui';
 import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
