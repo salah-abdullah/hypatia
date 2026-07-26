@@ -233,6 +233,11 @@ export const markModelAsDownloaded = (modelId: string) => {
     localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
   }
 };
+
+export const removeDownloadedModel = (modelId: string) => {
+  downloadedModels.value = downloadedModels.value.filter(id => id !== modelId);
+  localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
+};
 export const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => {
   aiMode.value = mode;
   localStorage.setItem('aiMode', mode);

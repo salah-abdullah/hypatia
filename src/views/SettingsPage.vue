@@ -129,6 +129,17 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (localAiProgress === 100 ? 'Model Downloaded' : 'Download Local Model') }}
               </button>
+
+              <div v-if="downloadedModels.length > 0" class="installed-models-section" style="margin-top: 24px;">
+                <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 8px;">Installed Models</h3>
+                <div class="installed-model-item" v-for="model in downloadedModels" :key="model" style="display: flex; justify-content: space-between; align-items: center; background: var(--pill-bg); padding: 8px 12px; border-radius: 8px; margin-bottom: 6px;">
+                  <span style="font-size: 0.85rem; font-weight: 500;">{{ model }}</span>
+                  <button class="icon-btn delete-btn" @click="handleDeleteLocalModel(model)" :disabled="isDeletingModel === model" style="background: none; border: none; color: var(--danger-color); cursor: pointer; padding: 4px; display: flex; align-items: center;">
+                    <span v-if="isDeletingModel === model" class="spinner-small" style="border-top-color: var(--danger-color); margin-right:0;"></span>
+                    <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -152,11 +163,11 @@
           </div>
         </div>
 
-        <!-- External AI Generator -->
+        <!-- AI Topic Generator -->
         <div class="settings-section">
-          <h2 class="section-title">External AI Prompt Generator</h2>
+          <h2 class="section-title">AI Topic Generator</h2>
           <p class="helper-text" style="margin-bottom: 16px; margin-top: 0;">
-            Customize your deck generation below. Then copy the prompt and paste it into ChatGPT, Claude, or any AI. Save the result as a .json file and import it below.
+            Customize your deck generation below. You can automatically generate the topic using your configured AI engine, or copy the prompt to use externally.
           </p>
 
           <div class="input-row" style="margin-bottom: 12px;">
@@ -186,10 +197,17 @@
           </div>
           <div class="prompt-box">
             <textarea readonly class="prompt-textarea" :value="aiPromptText"></textarea>
-            <button class="action-btn primary-btn" @click="copyPrompt" style="margin-top: 8px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              {{ copyButtonText }}
-            </button>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button class="action-btn primary-btn" @click="generateTopic" :disabled="isGeneratingTopic" style="flex: 2;">
+                <svg v-if="!isGeneratingTopic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                <span v-if="isGeneratingTopic" class="spinner-small" style="margin-right: 8px;"></span>
+                {{ isGeneratingTopic ? 'Generating...' : 'Generate Automatically' }}
+              </button>
+              <button class="action-btn secondary-btn" @click="copyPrompt" style="flex: 1;" :disabled="isGeneratingTopic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                {{ copyButtonText }}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -231,8 +249,8 @@ import {
   aiMode, setAiMode, geminiApiKey, setGeminiApiKey,
   localModelId, setLocalModelId, downloadedModels
 } from '@/store/settings';
-import { exportDatabase, importDatabase, resetDatabase } from '@/store/database';
-import { initLocalAiEngine, setLocalAiProgressCallback } from '@/services/ai';
+import { exportDatabase, importDatabase, resetDatabase, topics, saveRawTopic } from '@/store/database';
+import { initLocalAiEngine, setLocalAiProgressCallback, generateTopicJSON, deleteLocalModel } from '@/services/ai';
 
 const localHoverReveal = computed({
   get: () => quickPracticeHoverReveal.value,
@@ -290,7 +308,7 @@ const handleImport = async (event: Event) => {
 const promptType = ref('language');
 const promptTopic = ref('');
 const promptDescription = ref('');
-const promptCount = ref(100);
+const promptCount = ref(10);
 
 const getLanguageName = (code: string) => {
   const lang = availableLanguages.find(l => l.code === code);
@@ -339,6 +357,7 @@ Please generate ${count} cards for ${topicText} using the following languages: $
 CRITICAL INSTRUCTION:
 1. For every single card, the example sentences across all languages MUST be exact translations of the exact same sentence. This allows the user to see how the same sentence is constructed in all the different languages.
 2. However, across the different cards in the deck, the example sentences should be highly unique, diverse, and practical. Do not use repetitive sentence structures across different cards.
+3. The output MUST be strictly valid JSON. Do NOT include any comments (like // or /* */) inside the JSON. Every single property key MUST be wrapped in double quotes. Do not use single quotes.
 
 Ensure the structure exactly matches this example:
 
@@ -354,6 +373,9 @@ const generalPromptText = computed(() => {
 
 Please generate ${count} general Q&A cards for ${topicText}.${descText}
 
+CRITICAL INSTRUCTION:
+The output MUST be strictly valid JSON. Do NOT include any comments (like // or /* */) inside the JSON. Every single property key MUST be wrapped in double quotes. Do not use single quotes.
+
 Ensure the structure exactly matches this example:
 
 [
@@ -365,8 +387,8 @@ Ensure the structure exactly matches this example:
       {
         "id": "card_1",
         "type": "standard",
-        "front": "Question or term on the front of the card",
-        "back": "Answer or definition on the back of the card"
+        "front": "Question here?",
+        "back": "Answer here."
       }
     ]
   }
@@ -385,6 +407,39 @@ const copyPrompt = async () => {
     }, 2000);
   } catch (err) {
     alert('Failed to copy prompt');
+  }
+};
+
+const isGeneratingTopic = ref(false);
+const generateTopic = async () => {
+  if (aiMode.value === 'cloud' && !geminiApiKey.value) {
+    alert('Please configure your Gemini API Key first.');
+    return;
+  }
+  
+  if (promptCount.value > 30) {
+    const proceed = confirm(`You requested ${promptCount.value} cards. Generating a large number of cards can take a very long time and the AI may hit output limits, resulting in errors. It is recommended to generate 10-20 cards at a time. Do you want to proceed anyway?`);
+    if (!proceed) return;
+  }
+  
+  isGeneratingTopic.value = true;
+  try {
+    const generatedTopics = await generateTopicJSON(aiPromptText.value);
+    
+    if (Array.isArray(generatedTopics) && generatedTopics.length > 0) {
+      for (const t of generatedTopics) {
+        await saveRawTopic(t);
+      }
+      alert('Topic generated and saved successfully! Check your Library.');
+      router.push('/library');
+    } else {
+      throw new Error('AI returned an empty or invalid array.');
+    }
+  } catch (err: any) {
+    console.error(err);
+    alert('Failed to generate topic: ' + err.message);
+  } finally {
+    isGeneratingTopic.value = false;
   }
 };
 
@@ -419,6 +474,20 @@ const startLocalAiDownload = async () => {
   }
 };
 
+const isDeletingModel = ref<string | null>(null);
+const handleDeleteLocalModel = async (modelId: string) => {
+  if (confirm(`Are you sure you want to delete ${modelId}? This will free up storage space.`)) {
+    isDeletingModel.value = modelId;
+    try {
+      await deleteLocalModel(modelId);
+    } catch (e: any) {
+      alert('Error deleting model: ' + e.message);
+    } finally {
+      isDeletingModel.value = null;
+    }
+  }
+};
+
 // Check if Chrome AI is available
 const isChromeAiAvailable = computed(() => {
   return !!window.ai;
@@ -440,6 +509,20 @@ const handleReset = async () => {
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
 
 /* Variables */
 .settings-container {

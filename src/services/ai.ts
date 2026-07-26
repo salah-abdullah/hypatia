@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { CreateMLCEngine, MLCEngine } from '@mlc-ai/web-llm';
-import { aiMode, geminiApiKey, localModelId, downloadedModels, markModelAsDownloaded } from '@/store/settings';
+import { CreateMLCEngine, MLCEngine, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
+import { aiMode, geminiApiKey, localModelId, downloadedModels, markModelAsDownloaded, removeDownloadedModel } from '@/store/settings';
 
 // Shared Local Engine Instance
 let localEngine: MLCEngine | null = null;
@@ -43,14 +43,17 @@ export const initLocalAiEngine = async () => {
   }
 };
 
-export const generateExampleSentence = async (word: string, languageCode: string, currentSentence: string): Promise<string> => {
-  const prompt = `You are a helpful language teacher. 
-The user is learning the target language code: ${languageCode}.
-The target word is: "${word}".
-The previous example was: "${currentSentence}".
-Please generate a single, short, simple example sentence in the target language (${languageCode}) using the target word.
-CRITICAL INSTRUCTION: You must output ONLY the raw sentence itself. Do not include any translations, explanations, quotes, or conversational filler like "Here is a sentence:". Output absolutely nothing except the target language sentence.`;
+export const deleteLocalModel = async (modelId: string) => {
+  try {
+    await deleteModelAllInfoInCache(modelId);
+    removeDownloadedModel(modelId);
+  } catch (err) {
+    console.error('Failed to delete model from cache', err);
+    throw err;
+  }
+};
 
+export const askAI = async (prompt: string): Promise<string> => {
   if (aiMode.value === 'cloud') {
     if (!geminiApiKey.value) {
       throw new Error('Gemini API key is not set. Please configure it in settings.');
@@ -96,4 +99,116 @@ CRITICAL INSTRUCTION: You must output ONLY the raw sentence itself. Do not inclu
     });
     return reply.choices[0].message.content?.trim() || '';
   }
+};
+
+export interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
+  if (messages.length === 0) return '';
+  
+  if (aiMode.value === 'cloud') {
+    if (!geminiApiKey.value) {
+      throw new Error('Gemini API key is not set.');
+    }
+    const genAI = new GoogleGenerativeAI(geminiApiKey.value);
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    
+    // Extract the last user message
+    const lastMessage = messages[messages.length - 1];
+    const previousMessages = messages.slice(0, -1);
+    
+    // Start chat with history
+    const chat = model.startChat({
+      history: previousMessages.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      })),
+    });
+    
+    const result = await chat.sendMessage(lastMessage.content);
+    return (await result.response).text().trim();
+    
+  } else if (aiMode.value === 'chrome') {
+    if (!window.ai) {
+      throw new Error('Chrome Built-in AI is not supported.');
+    }
+    
+    let session;
+    try {
+      if (window.ai.languageModel && window.ai.languageModel.create) {
+        session = await window.ai.languageModel.create();
+      } else if (window.ai.createTextSession) {
+        session = await window.ai.createTextSession();
+      } else {
+        throw new Error('Chrome AI API found but session creation failed.');
+      }
+    } catch (e: any) {
+      throw new Error(`Failed to initialize Chrome AI: ${e.message}`);
+    }
+    
+    // Construct transcript for Chrome AI since startChat is not universally standard in window.ai yet
+    const transcript = messages.map(m => {
+      if (m.role === 'system') return `System Instruction: ${m.content}`;
+      if (m.role === 'user') return `User: ${m.content}`;
+      return `Assistant: ${m.content}`;
+    }).join('\n\n') + '\n\nAssistant:';
+    
+    const reply = await session.prompt(transcript);
+    return reply.trim();
+    
+  } else {
+    // Local WebGPU Mode
+    if (!localEngine || currentEngineModelId !== localModelId.value) {
+      if (downloadedModels.value.includes(localModelId.value)) {
+        await initLocalAiEngine();
+        if (!localEngine) throw new Error('Failed to load local AI from cache.');
+      } else {
+        throw new Error('Local AI engine is not downloaded. Please download it in settings first.');
+      }
+    }
+    
+    const reply = await localEngine.chat.completions.create({
+      messages: messages as any,
+    });
+    return reply.choices[0].message.content?.trim() || '';
+  }
+};
+
+export const generateExampleSentence = async (word: string, languageCode: string, currentSentence: string): Promise<string> => {
+  const prompt = `You are a helpful language teacher. 
+The user is learning the target language code: ${languageCode}.
+The target word is: "${word}".
+The previous example was: "${currentSentence}".
+Please generate a single, short, simple example sentence in the target language (${languageCode}) using the target word.
+CRITICAL INSTRUCTION: You must output ONLY the raw sentence itself. Do not include any translations, explanations, quotes, or conversational filler like "Here is a sentence:". Output absolutely nothing except the target language sentence.`;
+
+  return askAI(prompt);
+};
+
+export const generateTopicJSON = async (prompt: string): Promise<any[]> => {
+  const fullPrompt = prompt + `\n\nCRITICAL INSTRUCTION: You must output ONLY valid JSON. Do not include markdown formatting (like \`\`\`json), explanations, or any conversational filler. Just the raw JSON array containing the topic object.`;
+  
+  const result = await askAI(fullPrompt);
+  
+  // Clean up any potential markdown code blocks the AI might have still included
+  let cleaned = result.trim();
+  
+  // Robustly extract the JSON array from the output
+  const startIndex = cleaned.indexOf('[');
+  const endIndex = cleaned.lastIndexOf(']');
+  if (startIndex !== -1 && endIndex !== -1 && endIndex >= startIndex) {
+    cleaned = cleaned.substring(startIndex, endIndex + 1);
+  }
+  
+  // Fix common LLM JSON mistakes
+  cleaned = cleaned.replace(/,\s*([\]}])/g, '$1'); // Trailing commas
+  cleaned = cleaned.replace(/(?<!["':])\/\/[^\n]*/g, ''); // Inline // comments (ignoring http://)
+  
+  // Also try to fix unescaped quotes inside strings if possible, though that's harder.
+  // We'll rely on the model for that.
+  
+  return JSON.parse(cleaned);
 };

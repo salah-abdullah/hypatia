@@ -240,6 +240,27 @@ export const addTopic = async (title: string, icon: string, tags: string[] = [])
   }
 };
 
+export const saveRawTopic = async (topic: any) => {
+  try {
+    // If ID is missing, generate one
+    if (!topic.id) {
+      topic.id = 'topic_' + Date.now() + Math.random().toString(36).substring(7);
+    }
+    await localforage.setItem(String(topic.id), topic);
+    
+    const index = topics.value.findIndex((t: any) => t.id === topic.id);
+    if (index !== -1) {
+      topics.value[index] = topic;
+    } else {
+      topics.value.push(topic);
+    }
+    return topic;
+  } catch (error) {
+    console.error('Error saving raw topic:', error);
+    throw error;
+  }
+};
+
 export const exportDatabase = async () => {
   try {
     const data: any[] = [];
