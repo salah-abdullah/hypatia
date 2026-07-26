@@ -355,6 +355,7 @@ h1 {
 
 .topic-info {
   flex: 1;
+  min-width: 0;
 }
 
 .topic-header-row {
@@ -369,6 +370,9 @@ h1 {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topic-type-badge {
@@ -380,6 +384,7 @@ h1 {
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
 
 .topic-tags {
