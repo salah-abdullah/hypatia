@@ -1,27 +1,36 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CreateMLCEngine, MLCEngine, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
 import { aiMode, geminiApiKey, localModelId, downloadedModels, markModelAsDownloaded, removeDownloadedModel } from '@/store/settings';
+import { isGlobalDownloadingModel, globalAiProgress, globalAiProgressText } from '@/store/ui';
 
 // Shared Local Engine Instance
 let localEngine: MLCEngine | null = null;
 let currentEngineModelId: string | null = null;
 let isLocalEngineLoading = false;
-let localAiProgressCallback: ((progress: number) => void) | null = null;
 
-export const setLocalAiProgressCallback = (cb: (p: number) => void) => {
-  localAiProgressCallback = cb;
+export const getIsLocalEngineLoading = () => isLocalEngineLoading;
+
+export const cancelLocalAiDownload = () => {
+  if (isLocalEngineLoading) {
+    if (confirm('Are you sure you want to cancel the download? This will reload the app to cleanly stop background processes.')) {
+      window.location.reload();
+    }
+  }
 };
 
 export const initLocalAiEngine = async () => {
   if (localEngine && currentEngineModelId === localModelId.value) return localEngine;
-  if (isLocalEngineLoading) return null;
+  if (isLocalEngineLoading) {
+    throw new Error('ALREADY_DOWNLOADING');
+  }
 
   isLocalEngineLoading = true;
+  isGlobalDownloadingModel.value = true;
   try {
     const initProgressCallback = (initProgress: any) => {
-      // Math to extract percentage. initProgress.progress is usually 0 to 1
-      if (localAiProgressCallback && initProgress.progress) {
-        localAiProgressCallback(initProgress.progress * 100);
+      if (initProgress.progress !== undefined) {
+        globalAiProgress.value = initProgress.progress * 100;
+        globalAiProgressText.value = initProgress.text;
       }
     };
 
@@ -31,14 +40,16 @@ export const initLocalAiEngine = async () => {
       { initProgressCallback }
     );
     currentEngineModelId = modelToLoad;
-    if (localAiProgressCallback) localAiProgressCallback(100);
     markModelAsDownloaded(modelToLoad);
     isLocalEngineLoading = false;
+    isGlobalDownloadingModel.value = false;
     return localEngine;
   } catch (err) {
     console.error('Failed to initialize local AI', err);
     isLocalEngineLoading = false;
-    if (localAiProgressCallback) localAiProgressCallback(0);
+    isGlobalDownloadingModel.value = false;
+    globalAiProgress.value = 0;
+    globalAiProgressText.value = 'Download failed or cancelled.';
     throw err;
   }
 };
@@ -106,8 +117,8 @@ export interface ChatMessage {
   content: string;
 }
 
-export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
-  if (messages.length === 0) return '';
+export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGenerator<string, void, unknown> {
+  if (messages.length === 0) return;
   
   if (aiMode.value === 'cloud') {
     if (!geminiApiKey.value) {
@@ -116,11 +127,9 @@ export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
     const genAI = new GoogleGenerativeAI(geminiApiKey.value);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     
-    // Extract the last user message
     const lastMessage = messages[messages.length - 1];
     const previousMessages = messages.slice(0, -1);
     
-    // Start chat with history
     const chat = model.startChat({
       history: previousMessages.map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
@@ -128,8 +137,12 @@ export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
       })),
     });
     
-    const result = await chat.sendMessage(lastMessage.content);
-    return (await result.response).text().trim();
+    const result = await chat.sendMessageStream(lastMessage.content);
+    let fullText = '';
+    for await (const chunk of result.stream) {
+      fullText += chunk.text();
+      yield fullText;
+    }
     
   } else if (aiMode.value === 'chrome') {
     if (!window.ai) {
@@ -149,15 +162,15 @@ export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
       throw new Error(`Failed to initialize Chrome AI: ${e.message}`);
     }
     
-    // Construct transcript for Chrome AI since startChat is not universally standard in window.ai yet
     const transcript = messages.map(m => {
       if (m.role === 'system') return `System Instruction: ${m.content}`;
       if (m.role === 'user') return `User: ${m.content}`;
       return `Assistant: ${m.content}`;
     }).join('\n\n') + '\n\nAssistant:';
     
+    // Fallback to non-streaming for Chrome AI since promptStreaming is still unstable across flags
     const reply = await session.prompt(transcript);
-    return reply.trim();
+    yield reply.trim();
     
   } else {
     // Local WebGPU Mode
@@ -170,10 +183,16 @@ export const chatAI = async (messages: ChatMessage[]): Promise<string> => {
       }
     }
     
-    const reply = await localEngine.chat.completions.create({
+    const asyncChunkGenerator = await localEngine.chat.completions.create({
       messages: messages as any,
+      stream: true
     });
-    return reply.choices[0].message.content?.trim() || '';
+    
+    let fullText = '';
+    for await (const chunk of asyncChunkGenerator) {
+      fullText += chunk.choices[0]?.delta?.content || '';
+      yield fullText;
+    }
   }
 };
 

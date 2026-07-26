@@ -13,6 +13,11 @@
           <ion-label>Library</ion-label>
         </ion-tab-button>
 
+        <ion-tab-button tab="chat" href="/tabs/chat">
+          <ion-icon aria-hidden="true" :icon="chatbubblesOutline" />
+          <ion-label>Chat</ion-label>
+        </ion-tab-button>
+
         <ion-tab-button tab="settings" href="/tabs/settings">
           <ion-icon aria-hidden="true" :icon="settingsOutline" />
           <ion-label>Settings</ion-label>
@@ -24,7 +29,7 @@
 
 <script setup lang="ts">
 import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouterOutlet } from '@ionic/vue';
-import { homeOutline, libraryOutline, settingsOutline } from 'ionicons/icons';
+import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline } from 'ionicons/icons';
 </script>
 
 <style scoped>

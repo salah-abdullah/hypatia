@@ -11,12 +11,16 @@
       <button class="pwa-install-btn" @click="installPWA">Install</button>
       <button class="pwa-close-btn" @click="dismissPrompt">✕</button>
     </div>
+
+    <!-- Global Progress Alert Overlay -->
+    <GlobalProgressAlert />
   </ion-app>
 </template>
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { ref, onMounted } from 'vue';
+import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 
 const deferredPrompt = ref<any>(null);
 

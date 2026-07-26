@@ -106,28 +106,56 @@
 
           <div v-if="aiMode === 'local'" class="input-row">
             <div class="local-ai-panel">
-              <div class="select-wrapper" style="margin-bottom: 12px; margin-top: 8px;">
+              <div style="margin-bottom: 12px; margin-top: 8px;">
                 <span class="custom-select-label">Local Model</span>
-                <ion-item class="custom-ion-item" lines="none">
-                  <ion-select v-model="selectedLocalModel" @ionChange="handleModelChange" interface="alert" :interface-options="{ header: 'Select Local Model' }" class="md3-select">
-                    <ion-select-option value="gemma-2b-it-q4f32_1-MLC">Gemma 2B (Default)</ion-select-option>
-                    <ion-select-option value="Llama-3-8B-Instruct-q4f32_1-1k">Llama 3 8B (Large)</ion-select-option>
-                    <ion-select-option value="Qwen2-0.5B-Instruct-q4f16_1-MLC">Qwen 0.5B (Fast/Mobile)</ion-select-option>
-                    <ion-select-option value="Phi-3-mini-4k-instruct-q4f16_1-MLC">Phi-3 Mini (Balanced)</ion-select-option>
-                  </ion-select>
-                </ion-item>
+                <button class="action-btn secondary-btn" style="width: 100%; margin-top: 4px; justify-content: space-between; padding: 12px 16px; background: var(--surface-color); border: 1px solid var(--border-color);" @click="isModelModalOpen = true">
+                  <span style="font-weight: 500; font-size: 0.95rem;">{{ formatModelLabel(selectedLocalModel) }}</span>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
               </div>
+
+              <!-- Model Selection Modal -->
+              <ion-modal :is-open="isModelModalOpen" @didDismiss="isModelModalOpen = false">
+                <ion-header class="ion-no-border">
+                  <ion-toolbar>
+                    <ion-title>Select AI Model</ion-title>
+                    <ion-buttons slot="end">
+                      <ion-button @click="isModelModalOpen = false">Close</ion-button>
+                    </ion-buttons>
+                  </ion-toolbar>
+                  <ion-toolbar>
+                    <ion-searchbar v-model="modelSearchQuery" placeholder="Search models (e.g., Llama, Qwen)"></ion-searchbar>
+                  </ion-toolbar>
+                </ion-header>
+                <ion-content>
+                  <ion-list>
+                    <ion-item 
+                      v-for="model in filteredLocalModels" 
+                      :key="model.model_id" 
+                      button 
+                      @click="selectModelFromModal(model.model_id)"
+                    >
+                      <ion-label class="ion-text-wrap">
+                        <h2 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px;">
+                          {{ formatModelLabel(model.model_id) }}
+                        </h2>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                          {{ getModelDescription(model) }}
+                        </p>
+                      </ion-label>
+                    </ion-item>
+                    <ion-item v-if="filteredLocalModels.length === 0">
+                      <ion-label color="medium">No models found.</ion-label>
+                    </ion-item>
+                  </ion-list>
+                </ion-content>
+              </ion-modal>
             
               <p class="helper-text" style="margin-top:0;">Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.</p>
               
-              <div v-if="localAiProgress > 0 && localAiProgress < 100" class="progress-bar-container">
-                <div class="progress-bar-fill" :style="{ width: localAiProgress + '%' }"></div>
-                <span>{{ Math.round(localAiProgress) }}% Downloading...</span>
-              </div>
-              
-              <button class="action-btn primary-btn" @click="startLocalAiDownload" :disabled="localAiProgress > 0 && localAiProgress < 100 || isCurrentModelDownloaded">
+              <button class="action-btn primary-btn" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (localAiProgress === 100 ? 'Model Downloaded' : 'Download Local Model') }}
+                {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (isDownloadingModel ? 'Starting Download...' : 'Download Local Model') }}
               </button>
 
               <div v-if="downloadedModels.length > 0" class="installed-models-section" style="margin-top: 24px;">
@@ -198,12 +226,12 @@
           <div class="prompt-box">
             <textarea readonly class="prompt-textarea" :value="aiPromptText"></textarea>
             <div style="display: flex; gap: 8px; margin-top: 8px;">
-              <button class="action-btn primary-btn" @click="generateTopic" :disabled="isGeneratingTopic" style="flex: 2;">
-                <svg v-if="!isGeneratingTopic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                <span v-if="isGeneratingTopic" class="spinner-small" style="margin-right: 8px;"></span>
-                {{ isGeneratingTopic ? 'Generating...' : 'Generate Automatically' }}
+              <button class="action-btn primary-btn" @click="generateTopic" :disabled="isGlobalGenerating" style="flex: 2;">
+                <svg v-if="!isGlobalGenerating" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                <span v-if="isGlobalGenerating" class="spinner-small" style="margin-right: 8px;"></span>
+                {{ isGlobalGenerating ? 'Generating...' : 'Generate Automatically' }}
               </button>
-              <button class="action-btn secondary-btn" @click="copyPrompt" style="flex: 1;" :disabled="isGeneratingTopic">
+              <button class="action-btn secondary-btn" @click="copyPrompt" style="flex: 1;" :disabled="isGlobalGenerating">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 {{ copyButtonText }}
               </button>
@@ -240,7 +268,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
+import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption, IonToggle, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { 
   themeMode, setThemeMode, isDarkMode,
@@ -250,7 +278,84 @@ import {
   localModelId, setLocalModelId, downloadedModels
 } from '@/store/settings';
 import { exportDatabase, importDatabase, resetDatabase, topics, saveRawTopic } from '@/store/database';
-import { initLocalAiEngine, setLocalAiProgressCallback, generateTopicJSON, deleteLocalModel } from '@/services/ai';
+import { initLocalAiEngine, setLocalAiProgressCallback, generateTopicJSON, deleteLocalModel, getIsLocalEngineLoading, cancelLocalAiDownload } from '@/services/ai';
+import { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } from '@/store/ui';
+import { prebuiltAppConfig } from '@mlc-ai/web-llm';
+
+const availableLocalModels = computed(() => {
+  return prebuiltAppConfig.model_list;
+});
+
+const formatModelLabel = (id: string) => {
+  const match = id.match(/(\d+(?:\.\d+)?)[bB]/);
+  let params = match ? parseFloat(match[1]) : 0;
+  let speedInfo = '';
+  
+  if (params > 0) {
+    if (params < 2) speedInfo = '(⚡ Blazing Fast)';
+    else if (params < 5) speedInfo = '(🏃 Fast/Balanced)';
+    else if (params < 10) speedInfo = '(🐢 Slower/Smart)';
+    else speedInfo = '(🐌 Very Slow/Heavy)';
+    
+    // Clean up the name a bit
+    const cleanName = id.replace(/-q\d+f\d+_\d+-MLC|-1k|-q4f16_1|-q4f32_1/gi, ''); 
+    return `${cleanName} ${speedInfo}`;
+  }
+  
+  return id.replace(/-q\d+f\d+_\d+-MLC|-1k|-q4f16_1|-q4f32_1/gi, '');
+};
+
+const getModelDescription = (model: any) => {
+  let desc = '';
+  const id = model.model_id.toLowerCase();
+  
+  if (id.includes('gemma-2')) {
+    desc = "Google's lightweight model. Excellent for general chat and reasoning.";
+  } else if (id.includes('llama-3.1')) {
+    desc = "Meta's latest Llama 3.1 architecture. State-of-the-art reasoning and knowledge.";
+  } else if (id.includes('llama-3')) {
+    desc = "Meta's Llama 3 architecture. Very powerful and capable.";
+  } else if (id.includes('qwen2')) {
+    desc = "Highly efficient model. Great multilingual support and fast generation speeds.";
+  } else if (id.includes('phi-3')) {
+    desc = "Microsoft's small model. Performs surprisingly well on logic and coding tasks.";
+  } else if (id.includes('mistral')) {
+    desc = "Strong open-weight model with great performance across many benchmarks.";
+  } else if (id.includes('hermes')) {
+    desc = "Fine-tuned for uncensored, highly creative, and instruction-following responses.";
+  } else if (id.includes('redpajama')) {
+    desc = "Open-source reproduction of LLaMA, fast and lightweight.";
+  } else {
+    desc = "Open-source language model.";
+  }
+  
+  if (model.vram_required_MB) {
+    desc += ` Requires ~${(model.vram_required_MB / 1024).toFixed(1)}GB VRAM.`;
+  }
+  if (model.low_resource_required) {
+    desc += " (Optimized for Mobile/Low-end devices).";
+  }
+  
+  return desc;
+};
+
+const isModelModalOpen = ref(false);
+const modelSearchQuery = ref('');
+
+const filteredLocalModels = computed(() => {
+  if (!modelSearchQuery.value) return availableLocalModels.value;
+  const q = modelSearchQuery.value.toLowerCase();
+  return availableLocalModels.value.filter(m => 
+    m.model_id.toLowerCase().includes(q) || 
+    getModelDescription(m).toLowerCase().includes(q)
+  );
+});
+
+const selectModelFromModal = (modelId: string) => {
+  selectedLocalModel.value = modelId;
+  handleModelChange();
+  isModelModalOpen.value = false;
+};
 
 const localHoverReveal = computed({
   get: () => quickPracticeHoverReveal.value,
@@ -305,7 +410,7 @@ const handleImport = async (event: Event) => {
   }
 };
 
-const promptType = ref('language');
+const promptType = ref<'language' | 'general'>('language');
 const promptTopic = ref('');
 const promptDescription = ref('');
 const promptCount = ref(10);
@@ -410,19 +515,19 @@ const copyPrompt = async () => {
   }
 };
 
-const isGeneratingTopic = ref(false);
 const generateTopic = async () => {
   if (aiMode.value === 'cloud' && !geminiApiKey.value) {
     alert('Please configure your Gemini API Key first.');
     return;
   }
   
-  if (promptCount.value > 30) {
+  if (promptCount.value > 20) {
     const proceed = confirm(`You requested ${promptCount.value} cards. Generating a large number of cards can take a very long time and the AI may hit output limits, resulting in errors. It is recommended to generate 10-20 cards at a time. Do you want to proceed anyway?`);
     if (!proceed) return;
   }
   
-  isGeneratingTopic.value = true;
+  isGlobalGenerating.value = true;
+  globalGeneratingText.value = 'Generating flashcards...';
   try {
     const generatedTopics = await generateTopicJSON(aiPromptText.value);
     
@@ -439,7 +544,7 @@ const generateTopic = async () => {
     console.error(err);
     alert('Failed to generate topic: ' + err.message);
   } finally {
-    isGeneratingTopic.value = false;
+    isGlobalGenerating.value = false;
   }
 };
 
@@ -448,29 +553,25 @@ const saveGeminiKey = () => {
   setGeminiApiKey(localGeminiKey.value);
 };
 
-
-
 const selectedLocalModel = ref(localModelId.value);
 const handleModelChange = () => {
   setLocalModelId(selectedLocalModel.value);
-  localAiProgress.value = 0; // reset progress bar when switching
 };
 
 const isCurrentModelDownloaded = computed(() => {
   return downloadedModels.value.includes(localModelId.value);
 });
 
-const localAiProgress = ref(0);
-setLocalAiProgressCallback((p) => {
-  localAiProgress.value = p;
-});
+const isDownloadingModel = isGlobalDownloadingModel;
 
 const startLocalAiDownload = async () => {
+  isDownloadingModel.value = true;
   try {
     await initLocalAiEngine();
   } catch (err: any) {
-    alert("Download failed: " + err.message);
-    localAiProgress.value = 0;
+    if (err.message !== 'ALREADY_DOWNLOADING') {
+      alert("Download failed: " + err.message);
+    }
   }
 };
 
@@ -762,36 +863,6 @@ const handleReset = async () => {
   font-size: 0.85rem;
   color: var(--text-secondary);
   margin-top: 4px;
-}
-
-.progress-bar-container {
-  height: 24px;
-  background: var(--input-bg);
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.progress-bar-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  background: var(--primary-color);
-  transition: width 0.3s ease;
-  z-index: 1;
-}
-
-.progress-bar-container span {
-  position: relative;
-  z-index: 2;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 .card-type-toggle {

@@ -207,8 +207,8 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   </button>
                 </div>
-                <button class="ai-gen-btn" @click.stop="generateAiExample(lang)" :disabled="isGeneratingAi[lang]">
-                  <span v-if="isGeneratingAi[lang]" class="spinner-small"></span>
+                <button class="ai-gen-btn" @click.stop="generateAiExample(lang)" :disabled="isGlobalGenerating">
+                  <span v-if="isGlobalGenerating" class="spinner-small"></span>
                   <span v-else>✨ Give me another example</span>
                 </button>
               </div>
@@ -293,6 +293,8 @@ import { availableLanguages, frontLanguage, backLanguages, isDarkMode, aiMode, g
 import { isDbReady, loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } from '@/store/database';
 import { updateStreak } from '@/store/stats';
 import { generateExampleSentence } from '@/services/ai';
+import { isGlobalGenerating, globalGeneratingText } from '@/store/ui';
+import { TrashIcon, ShareIcon, SparklesIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { registerPlugin } from '@capacitor/core';
 
 const TranslateIntent = registerPlugin<any>('TranslateIntent');
@@ -468,16 +470,17 @@ const topicId = computed(() => route.params.id as string);
 const showFilterMenu = ref(false);
 const showSortMenu = ref(false);
 
-const isGeneratingAi = ref<Record<string, boolean>>({});
+// const isGeneratingAi = ref<Record<string, boolean>>({}); // removed for global state
 
 const generateAiExample = async (lang: string) => {
   if (aiMode.value === 'cloud' && !geminiApiKey.value) {
     alert("Please set your Gemini API Key in Settings first.");
     return;
   }
-  
+  if (isGlobalGenerating.value) return;
   try {
-    isGeneratingAi.value[lang] = true;
+    isGlobalGenerating.value = true;
+    globalGeneratingText.value = 'Generating example...';
     const word = currentCard.value.words[lang];
     const oldExample = currentCard.value.examples?.[lang] || '';
     
@@ -493,7 +496,7 @@ const generateAiExample = async (lang: string) => {
   } catch (err: any) {
     alert("Failed to generate example: " + err.message);
   } finally {
-    isGeneratingAi.value[lang] = false;
+    isGlobalGenerating.value = false;
   }
 };
 
