@@ -101,6 +101,7 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
             ComponentName thisWidget = new ComponentName(context, VocabularyWidgetProvider.class);
             int[] appWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget);
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.widget_definition_list);
             onUpdate(context, appWidgetManager, appWidgetIds);
         }
     }
@@ -118,7 +119,12 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
         // Construct the RemoteViews object
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_vocabulary);
         views.setTextViewText(R.id.widget_word_text, word);
-        views.setTextViewText(R.id.widget_definition_text, definition);
+        views.setTextViewText(R.id.widget_view_count, viewsStr);
+
+        // Set up the intent that starts the VocabularyWidgetService, which will
+        // provide the views for this collection.
+        Intent intent = new Intent(context, VocabularyWidgetService.class);
+        views.setRemoteAdapter(R.id.widget_definition_list, intent);
         views.setTextViewText(R.id.widget_view_count, viewsStr);
 
         // Toggle visibility based on reveal state

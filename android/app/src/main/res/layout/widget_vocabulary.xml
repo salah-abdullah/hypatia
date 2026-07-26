@@ -86,15 +86,13 @@
             android:gravity="center"
             android:padding="16dp"
             android:visibility="gone">
-            <TextView
-                android:id="@+id/widget_definition_text"
+            <ListView
+                android:id="@+id/widget_definition_list"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Open the app to start learning!"
-                android:textSize="13sp"
-                android:textColor="@color/widget_text_secondary"
-                android:textStyle="bold"
-                android:gravity="center" />
+                android:layout_height="match_parent"
+                android:divider="@null"
+                android:dividerHeight="0dp"
+                android:layout_marginBottom="48dp" />
         </LinearLayout>
 
         <!-- The "Tap to Reveal" overlay -->

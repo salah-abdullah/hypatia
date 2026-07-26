@@ -44,6 +44,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_vocabulary_info" />
         </receiver>
+
+        <service android:name=".VocabularyWidgetService"
+                 android:permission="android.permission.BIND_REMOTEVIEWS"
+                 android:exported="true" />
     </application>
 
     <!-- Permissions -->
