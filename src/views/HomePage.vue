@@ -1,10 +1,10 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="light">
-      <div class="flex flex-col p-10 pb-[100px] min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
         
         <!-- Header -->
-        <div class="flex items-center justify-between mb-10">
+        <div class="flex items-center justify-between mb-10 max-w-4xl mx-auto w-full">
           <div class="flex items-center gap-3">
             <img src="/pwa-icon.svg" class="w-8 h-8 rounded-lg" alt="Hypatia Logo" />
             <h1 class="text-[1.75rem] font-extrabold m-0 bg-gradient-to-br from-slate-800 to-blue-500 bg-clip-text text-transparent tracking-tight dark:from-slate-200 dark:to-blue-400">Hypatia</h1>
@@ -15,7 +15,7 @@
           </button>
         </div>
 
-        <ion-reorder-group :disabled="!isEditMode" @ionItemReorder="handleReorder($event)">
+        <ion-reorder-group :disabled="!isEditMode" @ionItemReorder="handleReorder($event)" class="max-w-4xl mx-auto w-full">
           <template v-for="widget in dashboardLayout" :key="widget">
             <ion-item class="m-0 w-full" style="--background: transparent; --padding-start: 0; --inner-padding-end: 0;" lines="none" v-if="isDbReady">
               
@@ -31,7 +31,7 @@
 
               <!-- Hero Stats Row -->
               <div class="relative w-full" v-if="widget === 'hero-stats'">
-                <div class="flex gap-4 mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                   <div class="bg-white dark:bg-slate-800 rounded-[20px] p-4 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.2)] grow">
                     <div class="relative w-16 h-16">
                       <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
@@ -111,7 +111,7 @@
         </ion-reorder-group>
 
         <!-- Loading State -->
-        <div v-if="!isDbReady" class="flex flex-col items-center justify-center py-[60px] text-slate-500 dark:text-slate-400">
+        <div v-if="!isDbReady" class="flex flex-col items-center justify-center py-[60px] text-slate-500 dark:text-slate-400 max-w-4xl mx-auto w-full">
           <div class="w-10 h-10 border-4 border-slate-200 dark:border-slate-700 border-t-indigo-500 dark:border-t-indigo-400 rounded-full animate-spin mb-4"></div>
           <p>Loading Dashboard...</p>
         </div>

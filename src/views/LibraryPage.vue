@@ -1,7 +1,7 @@
 <template>
   <ion-page class="library-page" :class="{ dark: isDarkMode }">  
     <ion-content>
-      <div class="px-5 pt-6 pb-24">
+      <div class="px-4 pt-6 pb-24 md:px-10 max-w-4xl mx-auto w-full">
         <div class="mb-8">
           <div class="flex items-center justify-between mb-4">
             <h1 class="text-[2.5rem] font-extrabold text-slate-900 dark:text-white m-0 tracking-tight">Library</h1>          
@@ -19,7 +19,7 @@
         </div>
 
         <!-- Topics List -->
-        <div class="flex flex-col gap-4" v-else>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" v-else>
           <div v-if="filteredTopics.length === 0" class="col-span-full text-center py-10 px-5 text-slate-500 dark:text-slate-400 text-base bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
             <p>No topics found matching "{{ searchQuery }}"</p>
           </div>
@@ -53,7 +53,7 @@
           </div>
         </div>
 
-        <button class="fixed bottom-6 right-6 w-16 h-16 rounded-full bg-indigo-600 text-white border-none shadow-[0_10px_25px_rgba(79,70,229,0.4)] flex items-center justify-center cursor-pointer transition-transform duration-200 active:scale-95 z-10" @click="openNewTopicModal" title="Create New Topic">
+        <button class="fixed bottom-6 right-6 md:bottom-6 md:right-6 w-16 h-16 rounded-full bg-indigo-600 text-white border-none shadow-[0_10px_25px_rgba(79,70,229,0.4)] flex items-center justify-center cursor-pointer transition-transform duration-200 active:scale-95 z-10" @click="openNewTopicModal" title="Create New Topic">
           <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 5v14M5 12h14"/>
           </svg>

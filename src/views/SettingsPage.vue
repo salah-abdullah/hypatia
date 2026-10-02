@@ -1,15 +1,18 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="none">
-      <div class="flex flex-col p-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
         
         <!-- Header -->
-        <div class="flex flex-col items-start mb-10">
+        <div class="flex flex-col items-start mb-10 max-w-5xl mx-auto w-full">
           <h1 class="text-[2.5rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Settings</h1>
         </div>
 
+        <!-- Responsive settings grid wrapper -->
+        <div class="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+
         <!-- Appearance -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Appearance</h2>
           <div class="flex items-center gap-5">
             <span class="text-[0.85rem] font-bold uppercase tracking-wider" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Theme</span>
@@ -40,7 +43,7 @@
         </div>
 
         <!-- Language Settings -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Languages</h2>
           
           <div class="flex flex-col gap-2 mb-2">
@@ -71,7 +74,7 @@
         </div>
 
         <!-- Display & Preferences -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Display & Preferences</h2>
           <div class="flex flex-col gap-2 mb-2">
             <div class="flex justify-between items-center w-full">
@@ -85,7 +88,7 @@
         </div>
 
         <!-- AI Configuration -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Engine Configuration</h2>
           
           <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
@@ -190,7 +193,7 @@
         </div>
 
         <!-- AI Topic Generator -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Topic Generator</h2>
           <p class="text-[0.85rem] mb-4 mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
             Customize your deck generation below. You can automatically generate the topic using your configured AI engine, or copy the prompt to use externally.
@@ -239,7 +242,7 @@
         </div>
 
         <!-- Data Management -->
-        <div class="flex flex-col gap-6 p-8 rounded-3xl mb-8 transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
+        <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Data Management</h2>
           <div class="flex flex-col gap-3">
             <button class="flex items-center justify-center gap-2 py-3.5 px-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-700" @click="handleExport">
@@ -259,6 +262,8 @@
             </button>
           </div>
         </div>
+
+        </div><!-- end responsive grid wrapper -->
 
       </div>
     </ion-content>
