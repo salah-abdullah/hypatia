@@ -1,9 +1,13 @@
 <template>
   <ion-page>
 
+    <!-- ===== GLOBAL HEADER TOOLBAR ===== -->
+    <AppHeader />
+
     <!-- ===== SIDEBAR — fixed, desktop only ===== -->
     <aside class="sidebar"
-           :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200']">
+           :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200']"
+           style="top: 60px; height: calc(100% - 60px);">
 
       <!-- Logo + single toggle button -->
       <div class="flex items-center border-b shrink-0 h-[68px] px-4 overflow-hidden"
@@ -92,8 +96,8 @@
       </div>
     </aside>
 
-    <!-- ===== CONTENT — offset by sidebar width ===== -->
-    <div class="content-wrap" :class="sidebarOpen ? 'content-wrap--open' : 'content-wrap--mini'">
+    <!-- ===== CONTENT — offset by sidebar width + header height ===== -->
+    <div class="content-wrap" :class="sidebarOpen ? 'content-wrap--open' : 'content-wrap--mini'" style="top: 60px;">
 
       <!-- Single ion-tabs — keeps Ionic routing intact -->
       <ion-tabs>
@@ -126,6 +130,7 @@
 import { ref, watch } from 'vue';
 import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouterOutlet } from '@ionic/vue';
 import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline } from 'ionicons/icons';
+import AppHeader from '@/components/AppHeader.vue';
 import { isDarkMode } from '@/store/settings';
 
 const saved = localStorage.getItem('hypatia-sidebar-open');
@@ -137,9 +142,9 @@ watch(sidebarOpen, (val) => localStorage.setItem('hypatia-sidebar-open', String(
 /* ── Sidebar ─────────────────────────────────────── */
 .sidebar {
   position: fixed;
-  top: 0;
+  top: 60px;
   left: 0;
-  height: 100%;
+  height: calc(100% - 60px);
   z-index: 200;
   border-right-width: 1px;
   border-right-style: solid;
@@ -158,7 +163,7 @@ watch(sidebarOpen, (val) => localStorage.setItem('hypatia-sidebar-open', String(
 /* ── Content offset ──────────────────────────────── */
 .content-wrap {
   position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
+  top: 60px; right: 0; bottom: 0; left: 0;
   display: flex;
   flex-direction: column;
   transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
