@@ -1,78 +1,189 @@
 <div align="center">
-  <img src="public/pwa-icon.svg" alt="Hypatia Logo" width="120" height="120">
+  <img src="public/pwa-icon.svg" alt="Hypatia Logo" width="110" height="110">
   <h1>Hypatia Vocabulary</h1>
-  <p><strong>A sleek, modern, offline-first vocabulary flashcard application built with Vue, Ionic, and Capacitor.</strong></p>
+  <p><strong>Offline-First Cross-Platform Vocabulary App with Local WebGPU AI, Spaced Repetition (SM-2), and Native Android Widgets.</strong></p>
+
+  <p>
+    <a href="https://github.com/salah-abdullah/hypatia/actions"><img src="https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square&logo=githubactions" alt="CI Status"></a>
+    <img src="https://img.shields.io/badge/Vue.js-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3">
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+    <img src="https://img.shields.io/badge/Ionic_Framework-8.0-3880FF?style=flat-square&logo=ionic&logoColor=white" alt="Ionic">
+    <img src="https://img.shields.io/badge/Capacitor-8.4-119EFF?style=flat-square&logo=capacitor&logoColor=white" alt="Capacitor">
+    <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+    <img src="https://img.shields.io/badge/Vitest-Unit_Tests-729B1B?style=flat-square&logo=vitest&logoColor=white" alt="Vitest">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License">
+  </p>
 </div>
 
 <hr>
 
 ## 📖 Overview
 
-Hypatia is a premium vocabulary learning application designed to help users master new words using advanced **Spaced Repetition System (SRS)** algorithms. Whether you are using it seamlessly in your desktop browser, installing it as a true offline Progressive Web App (PWA), or deploying it to your Android device to utilize native Home Screen Widgets, Hypatia provides a fluid and visually stunning learning experience.
+**Hypatia** is an engineering-driven, offline-first vocabulary and language mastery application. Built with **Vue 3 (Composition API)**, **TypeScript**, **Ionic 8**, and **Capacitor**, it bridges the gap between high-performance web applications and native mobile capabilities.
 
-## ✨ Features
+The project implements the proven **SuperMemo-2 (SM-2) Spaced Repetition algorithm** for active recall retention, a **multi-provider AI engine** (In-Browser WebGPU Local LLM inference via MLC-LLM, Chrome Prompt API, and Google Gemini Cloud), offline data persistence via **IndexedDB (LocalForage)**, and a **custom Android Native Widget** (`AppWidgetProvider`) with background preference synchronization.
 
-- **Spaced Repetition (SRS):** An intelligent, Anki-inspired grading system (`Fail`, `Hard`, `Good`, `Easy`) that calculates optimal review intervals to guarantee long-term retention.
-- **Tinder-Style Swiping:** A smooth, gesture-based flashcard interface with beautiful physics and micro-animations.
-- **Progressive Web App (PWA):** Fully installable from Chrome/Safari with comprehensive offline support via Service Workers.
-- **Native Android Widget:** A custom-built Android Home Screen Widget (`AppWidgetProvider`) that automatically pulls your "Word of the Day" directly from your app's native storage.
-- **Offline-First Data Storage:** All vocabulary decks, progress, and mastery statistics are stored securely on your device using `IndexedDB` (`localforage`).
-- **Premium Aesthetics:** A carefully crafted UI featuring glassmorphism, responsive typography, and a curated dark mode aesthetic.
+---
+
+## 🏗️ Architecture & System Design
+
+```mermaid
+graph TD
+    subgraph UI ["Presentation Layer (Vue 3 + Ionic 8)"]
+        A[Dashboard / HomePage]
+        B[Flashcard Engine / Swipe Physics]
+        C[Library & Custom Decks]
+        D[AI Chat Tutor & Deck Generator]
+        E[Settings & Model Manager]
+    end
+
+    subgraph State ["Reactive State & Persistence Layer"]
+        F[Database Store]
+        G[SRS Scheduling Engine SM-2]
+        H[LocalForage / IndexedDB]
+        I[Capacitor Preferences Storage]
+    end
+
+    subgraph AI ["Hybrid AI Orchestration Service"]
+        J[AI Multi-Engine Adapter]
+        K["Local WebGPU Engine (@mlc-ai/web-llm)"]
+        L["Chrome Built-in AI (window.ai)"]
+        M["Cloud Provider (Google Gemini 1.5 Flash)"]
+    end
+
+    subgraph Native ["Native Mobile Bridge (Android)"]
+        N[Capacitor Android Runtime]
+        O["Native AppWidgetProvider (Java)"]
+        P[Android Home Screen Widget]
+    end
+
+    UI --> State
+    UI --> AI
+    State --> H
+    State --> I
+    I --> N
+    N --> O
+    O --> P
+    AI --> J
+    J --> K
+    J --> L
+    J --> M
+    G --> F
+```
+
+---
+
+## ✨ Key Features & Technical Highlights
+
+### 🧠 1. Spaced Repetition System (SuperMemo-2)
+- Implements the mathematical SM-2 interval scheduling algorithm (`interval = interval * easeFactor`).
+- Dynamic ease-factor adjustments with minimum boundary protection ($EF \ge 1.3$) to prevent ease hell.
+- Lapse tracking resetting review intervals to day 1 upon failed retrieval.
+
+### 🤖 2. Hybrid Multi-Engine AI Architecture
+- **Local In-Browser LLM (WebGPU):** Uses `@mlc-ai/web-llm` to execute quantized open-weights models (such as Llama 3, Phi-3, Gemma) entirely inside the user's browser GPU via WebGPU without sending user data over the network.
+- **Chrome Prompt API:** Native on-device Gemini Nano integration via `window.ai`.
+- **Cloud Fallback:** High-speed streaming synthesis via Google Gemini 1.5 Flash (`@google/generative-ai`).
+- **Resilient Output Sanitization:** Custom parsing engine that strips markdown code fences, inline comments, and syntax quirks to reliably extract JSON payloads from LLM generations.
+
+### 📱 3. Native Android Widget & Bridge
+- Two-way background data exchange between web storage and native Android `SharedPreferences`.
+- Custom Java `AppWidgetProvider` rendering a "Word of the Day" flashcard on the Android home screen that increments progress even when the main app is closed.
+
+### 📦 4. Offline-First PWA Architecture
+- Fully functional offline via Service Worker caching (`vite-plugin-pwa` and Workbox).
+- All vocabulary decks, custom definitions, and mastery progress reside on-device in `IndexedDB`.
+- Full JSON backup export and import for user data sovereignty.
+
+---
 
 ## 🛠 Tech Stack
 
-- **Framework:** Vue 3 (Composition API) + Ionic Framework
-- **Build Tool:** Vite + `vite-plugin-pwa`
-- **Native Bridge:** Capacitor (Core, Android, Preferences)
-- **Language:** TypeScript
-- **Storage:** LocalForage (IndexedDB)
-- **Styling:** Vanilla CSS (CSS Variables, Flexbox, CSS Grid)
+| Domain | Technologies |
+| :--- | :--- |
+| **Frontend Framework** | [Vue 3](https://vuejs.org/) (Composition API, `<script setup lang="ts">`), [Ionic Vue 8](https://ionicframework.com/) |
+| **Language & Tooling** | [TypeScript 5.9](https://www.typescriptlang.org/), [Vite 5.4](https://vitejs.dev/), [vue-tsc](https://github.com/vuejs/language-tools) |
+| **Native Integration** | [Capacitor 8](https://capacitorjs.com/) (Core, Android, Preferences, Haptics, Status Bar) |
+| **AI & LLM Inference** | [MLC Web-LLM](https://webllm.mlc.ai/) (WebGPU), [Google Generative AI SDK](https://ai.google.dev/), Chrome `window.ai` |
+| **Storage & Offline** | [LocalForage](https://localforage.github.io/localForage/) (IndexedDB), [Capacitor Preferences](https://capacitorjs.com/docs/apis/preferences) |
+| **Quality & Testing** | [Vitest](https://vitest.dev/), [Vue Test Utils](https://test-utils.vuejs.org/), [Cypress](https://www.cypress.io/), [ESLint](https://eslint.org/) |
+| **CI / CD** | GitHub Actions Pipeline (Automated Linting, Typecheck, Unit Tests, Production Build) |
+
+---
+
+## 📂 Project Structure
+
+```
+hypatia/
+├── .github/workflows/       # GitHub Actions CI/CD workflows
+├── android/                 # Native Android Capacitor project (Java & XML)
+│   └── app/src/main/java/   # Includes HypatiaWidgetProvider.java
+├── public/                  # Static assets and PWA icons
+├── src/
+│   ├── components/          # Reusable Vue components (Flashcard, QuickPracticeWidget)
+│   ├── data/topics/         # Pre-seeded topic decks (JSON)
+│   ├── router/              # Ionic Vue Router route definitions
+│   ├── services/            # Business & external services (AI multi-engine adapter)
+│   ├── store/               # Reactive stores (database, settings, stats, ui)
+│   ├── theme/               # Global CSS tokens, dark mode variables, and animations
+│   ├── views/               # Screen views (Dashboard, Library, Chat, Settings, Add/Edit)
+│   ├── App.vue              # Root application component
+│   └── main.ts              # App bootstrapping and plugin registrations
+├── tests/
+│   ├── e2e/                 # Cypress end-to-end integration tests
+│   └── unit/                # Vitest unit test suite (SM-2 algorithm, AI parser, Settings)
+├── capacitor.config.ts      # Native runtime configuration
+├── vite.config.ts           # Build pipeline and PWA service worker config
+└── tsconfig.json            # Strict TypeScript configuration
+```
+
+---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) (v18+) installed.
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+- `npm` (v9+)
+- *(Optional for native Android builds)*: Android Studio & Android SDK
 
 ### 1. Installation
-Clone the repository and install the dependencies:
 ```bash
-git clone https://github.com/your-username/hypatia.git
+git clone https://github.com/salah-abdullah/hypatia.git
 cd hypatia
 npm install
 ```
 
-### 2. Web / PWA Development
-To run the local development server (with the PWA plugin enabled):
+### 2. Development Server
 ```bash
 npm run dev
 ```
-To test PWA installation on a mobile device, expose your local network IP:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+### 3. Run Quality Checks & Tests
 ```bash
-npm run dev -- --host
+# Static analysis
+npm run lint
+
+# TypeScript verification & production bundle
+npm run build
+
+# Unit test suite (SM-2, AI, Settings)
+npm run test:unit -- --run
 ```
-*(Note: To install the PWA on an Android device via Chrome, ensure you access the app over a secure context like `localhost` via USB Port Forwarding or deploy it to a live HTTPS server).*
 
-### 3. Native Android Build
-To compile the application into a native Android APK (requires Android Studio):
+### 4. Native Android Build
+```bash
+# 1. Compile web assets
+npm run build
 
-1. Build the web assets:
-   ```bash
-   npm run build
-   ```
-2. Sync the assets to the Capacitor Android project:
-   ```bash
-   npx cap sync android
-   ```
-3. Open Android Studio to run the app on an emulator or physical device:
-   ```bash
-   npx cap open android
-   ```
+# 2. Sync to Capacitor Android project
+npx cap sync android
 
-## 📱 Native Android Widget
-Hypatia comes bundled with a native Android Home Screen widget written in Java/XML. 
-1. Build and install the app via Android Studio.
-2. Open the app once to initialize the vocabulary database.
-3. Long-press your Android home screen, navigate to Widgets, and drag the **Hypatia Vocabulary** widget onto your screen to get quick daily words! The widget updates automatically on unlock.
+# 3. Open in Android Studio
+npx cap open android
+```
 
-## 📝 License
-This project is licensed under the MIT License.
+---
+
+## 📄 License
+This project is licensed under the [MIT License](LICENSE).

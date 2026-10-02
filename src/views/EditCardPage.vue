@@ -208,7 +208,7 @@ const saveCard = async () => {
   const existingCard = topic.cards.find((c: any) => String(c.id) === cardId.value);
   if (!existingCard) return;
 
-  let cardData = { ...existingCard };
+  const cardData = { ...existingCard };
 
   if (cardType.value === 'language') {
     cardData.type = 'language';

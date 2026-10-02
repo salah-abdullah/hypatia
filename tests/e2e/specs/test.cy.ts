@@ -1,6 +1,7 @@
-describe('My First Test', () => {
-  it('Visits the app root url', () => {
-    cy.visit('/')
-    cy.contains('#container', 'Ready to create an app?')
-  })
-})
+describe('Hypatia Vocabulary App E2E', () => {
+  it('Loads the dashboard and navigates appropriately', () => {
+    cy.visit('/');
+    cy.url().should('include', '/tabs/dashboard');
+    cy.contains('Hypatia').should('exist');
+  });
+});

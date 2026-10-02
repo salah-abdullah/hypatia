@@ -122,15 +122,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref, watch } from 'vue';
+import { onMounted, computed, ref } from 'vue';
 import { IonContent, IonPage, IonReorderGroup, IonItem, IonReorder } from '@ionic/vue';
-import { useRouter } from 'vue-router';
 import { isDarkMode, dashboardLayout } from '@/store/settings';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
 import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
-
-const router = useRouter();
 
 const isEditMode = ref(false);
 
@@ -228,14 +225,6 @@ onMounted(() => {
     loadDatabase();
   }
 });
-
-const goToSettings = () => {
-  router.push('/settings');
-};
-
-const openTopic = (id: string) => {
-  router.push(`/topic/${id}`);
-};
 </script>
 
 <style scoped>

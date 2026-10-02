@@ -146,7 +146,7 @@ const isFormValid = computed(() => {
 const saveCard = async () => {
   if (!isFormValid.value) return;
 
-  let cardData: any = {
+  const cardData: any = {
     id: 'custom_' + Date.now(),
     learnedCount: 0
   };

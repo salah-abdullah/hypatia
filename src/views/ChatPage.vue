@@ -135,7 +135,7 @@
 import { ref, nextTick, computed } from 'vue';
 import { 
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
-  IonFooter, IonIcon, IonButtons, IonButton, IonSelect, IonSelectOption 
+  IonFooter, IonIcon, IonButtons, IonButton 
 } from '@ionic/vue';
 import { sendOutline, chatbubblesOutline, trashOutline } from 'ionicons/icons';
 import { chatAIStream, ChatMessage } from '@/services/ai';

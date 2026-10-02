@@ -136,7 +136,9 @@ const loadPersistedSettings = () => {
   if (savedBackLangs) {
     try {
       backLanguages.value = JSON.parse(savedBackLangs);
-    } catch(e) {}
+    } catch (_e) {
+      // ignore parse error
+    }
   }
 
   const savedTheme = localStorage.getItem('themeMode');
@@ -160,8 +162,6 @@ const loadPersistedSettings = () => {
     }
   }
 
-
-
   const savedFilter = localStorage.getItem('globalCardFilter');
   if (savedFilter && ['all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'].includes(savedFilter)) {
     globalCardFilter.value = savedFilter;
@@ -181,7 +181,9 @@ const loadPersistedSettings = () => {
   if (savedQRT) {
     try {
       quickReviewTopics.value = JSON.parse(savedQRT);
-    } catch(e) {}
+    } catch (_e) {
+      // ignore parse error
+    }
   }
 
   const savedLayout = localStorage.getItem('dashboardLayout');
@@ -191,7 +193,9 @@ const loadPersistedSettings = () => {
       if (Array.isArray(parsed) && parsed.length === 5) {
         dashboardLayout.value = parsed;
       }
-    } catch(e) {}
+    } catch (_e) {
+      // ignore parse error
+    }
   }
 };
 loadPersistedSettings();

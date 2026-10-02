@@ -109,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonModal, IonButtons } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonModal } from '@ionic/vue';
 import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { topics, isDbReady, loadDatabase, addTopic } from '@/store/database';

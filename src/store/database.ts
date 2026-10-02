@@ -384,7 +384,7 @@ export const updateNativeWidget = async (specificCard?: any) => {
   };
 
   const getBack = (card: any) => {
-    let result: string[] = [];
+    const result: string[] = [];
     if (card.back) {
       result.push(Array.isArray(card.back) ? card.back.join('\n') : card.back);
     } else if (card.words) {

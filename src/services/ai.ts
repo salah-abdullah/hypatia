@@ -207,13 +207,9 @@ CRITICAL INSTRUCTION: You must output ONLY the raw sentence itself. Do not inclu
   return askAI(prompt);
 };
 
-export const generateTopicJSON = async (prompt: string): Promise<any[]> => {
-  const fullPrompt = prompt + `\n\nCRITICAL INSTRUCTION: You must output ONLY valid JSON. Do not include markdown formatting (like \`\`\`json), explanations, or any conversational filler. Just the raw JSON array containing the topic object.`;
-  
-  const result = await askAI(fullPrompt);
-  
+export const cleanAndParseTopicJSON = (rawOutput: string): any[] => {
   // Clean up any potential markdown code blocks the AI might have still included
-  let cleaned = result.trim();
+  let cleaned = rawOutput.trim();
   
   // Robustly extract the JSON array from the output
   const startIndex = cleaned.indexOf('[');
@@ -223,11 +219,15 @@ export const generateTopicJSON = async (prompt: string): Promise<any[]> => {
   }
   
   // Fix common LLM JSON mistakes
-  cleaned = cleaned.replace(/,\s*([\]}])/g, '$1'); // Trailing commas
-  cleaned = cleaned.replace(/(?<!["':])\/\/[^\n]*/g, ''); // Inline // comments (ignoring http://)
-  
-  // Also try to fix unescaped quotes inside strings if possible, though that's harder.
-  // We'll rely on the model for that.
+  cleaned = cleaned.replace(/(?<!["':])\/\/[^\n]*/g, ''); // Inline // comments first
+  cleaned = cleaned.replace(/,\s*([\]}])/g, '$1'); // Trailing commas second
   
   return JSON.parse(cleaned);
+};
+
+export const generateTopicJSON = async (prompt: string): Promise<any[]> => {
+  const fullPrompt = prompt + `\n\nCRITICAL INSTRUCTION: You must output ONLY valid JSON. Do not include markdown formatting (like \`\`\`json), explanations, or any conversational filler. Just the raw JSON array containing the topic object.`;
+  
+  const result = await askAI(fullPrompt);
+  return cleanAndParseTopicJSON(result);
 };

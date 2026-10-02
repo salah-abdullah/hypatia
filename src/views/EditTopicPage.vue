@@ -100,7 +100,7 @@ import { computed, ref } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 import { isDarkMode, frontLanguage } from '@/store/settings';
-import { topics, deleteTopic, deleteCard, updateTopic, updateCard } from '@/store/database';
+import { topics, deleteTopic, deleteCard, updateTopic } from '@/store/database';
 
 const route = useRoute();
 const router = useRouter();

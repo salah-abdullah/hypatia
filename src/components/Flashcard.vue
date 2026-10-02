@@ -289,9 +289,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { availableLanguages, frontLanguage, backLanguages, isDarkMode, aiMode, geminiApiKey, globalCardFilter, setGlobalCardFilter, globalCardSort, setGlobalCardSort } from '@/store/settings';
+import { availableLanguages, frontLanguage, backLanguages, isDarkMode, aiMode, geminiApiKey, globalCardFilter, globalCardSort, setGlobalCardSort } from '@/store/settings';
 import { isDbReady, loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } from '@/store/database';
-import { updateStreak } from '@/store/stats';
 import { generateExampleSentence } from '@/services/ai';
 import { isGlobalGenerating, globalGeneratingText } from '@/store/ui';
 import { registerPlugin } from '@capacitor/core';
@@ -499,10 +498,6 @@ const generateAiExample = async (lang: string) => {
   }
 };
 
-const setFilterMode = (mode: string) => {
-  setGlobalCardFilter(mode);
-};
-
 const setSortMode = (mode: string) => {
   setGlobalCardSort(mode);
   showSortMenu.value = false;
@@ -556,7 +551,9 @@ const safeParseLocal = (key: string, fallback: string[]) => {
     try {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
-    } catch (e) {}
+    } catch (_e) {
+      // ignore parse error
+    }
   }
   return fallback;
 };
@@ -724,15 +721,6 @@ const handleDeleteCard = async () => {
   }
 };
 
-const markAsLearned = async () => {
-  if (currentCard.value) {
-    const updatedCard = { ...currentCard.value };
-    updatedCard.learnedCount = (updatedCard.learnedCount || 0) + 1;
-    await updateCard(topicId.value, updatedCard);
-    updateStreak();
-  }
-};
-
 const resetLearned = async () => {
   if (currentCard.value) {
     const updatedCard = { ...currentCard.value };
@@ -740,7 +728,6 @@ const resetLearned = async () => {
     await updateCard(topicId.value, updatedCard);
   }
 };
-
 
 const goHome = () => {
   router.push('/home');

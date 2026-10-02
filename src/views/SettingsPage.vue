@@ -277,8 +277,8 @@ import {
   aiMode, setAiMode, geminiApiKey, setGeminiApiKey,
   localModelId, setLocalModelId, downloadedModels
 } from '@/store/settings';
-import { exportDatabase, importDatabase, resetDatabase, topics, saveRawTopic } from '@/store/database';
-import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, getIsLocalEngineLoading, cancelLocalAiDownload } from '@/services/ai';
+import { exportDatabase, importDatabase, resetDatabase, saveRawTopic } from '@/store/database';
+import { initLocalAiEngine, generateTopicJSON, deleteLocalModel } from '@/services/ai';
 import { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } from '@/store/ui';
 import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
@@ -288,7 +288,7 @@ const availableLocalModels = computed(() => {
 
 const formatModelLabel = (id: string) => {
   const match = id.match(/(\d+(?:\.\d+)?)[bB]/);
-  let params = match ? parseFloat(match[1]) : 0;
+  const params = match ? parseFloat(match[1]) : 0;
   let speedInfo = '';
   
   if (params > 0) {
@@ -381,10 +381,6 @@ const sortedBackLanguages = computed(() => {
 });
 
 const router = useRouter();
-
-const goBack = () => {
-  router.back();
-};
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
