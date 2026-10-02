@@ -5,95 +5,103 @@
     <AppHeader />
 
     <!-- ===== SIDEBAR — fixed, desktop only ===== -->
-    <aside class="sidebar"
-           :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200']"
-           style="top: 60px; height: calc(100% - 60px);">
+    <aside
+      class="sidebar"
+      :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200']"
+      style="top: 60px; height: calc(100% - 60px);"
+    >
 
-      <!-- Logo + single toggle button -->
-      <div class="flex items-center border-b shrink-0 h-[68px] px-4 overflow-hidden"
-           :class="[sidebarOpen ? 'justify-between' : 'justify-center', isDarkMode ? 'border-slate-800' : 'border-slate-100']">
-        <div class="flex items-center gap-3 overflow-hidden" v-if="sidebarOpen">
-          <img src="/pwa-icon.svg" class="w-8 h-8 rounded-xl shrink-0" alt="Hypatia" />
-          <span class="text-lg font-extrabold tracking-tight truncate"
-                :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Hypatia</span>
-        </div>
-
-        <!-- Single toggle button — always visible in header -->
-        <button @click="sidebarOpen = !sidebarOpen"
-                class="sidebar-icon-btn shrink-0"
-                :class="isDarkMode ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-300' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'"
-                :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Nav links -->
-      <nav class="flex flex-col gap-1 py-4 flex-1 overflow-y-auto"
-           :class="sidebarOpen ? 'px-3' : 'px-2 items-center'">
-
+      <!-- ── Nav links ── -->
+      <nav
+        class="flex flex-col gap-1 pt-12 pb-5 flex-1 overflow-y-auto overflow-x-hidden"
+        :class="sidebarOpen ? 'px-3' : 'px-2 items-center'"
+      >
         <router-link to="/tabs/dashboard" custom v-slot="{ isActive, navigate }">
-          <button @click="navigate"
+          <button
+            @click="navigate"
             class="nav-btn"
-            :class="[
-              sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon',
-              isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')
-            ]"
-            :title="sidebarOpen ? '' : 'Dashboard'">
-            <ion-icon :icon="homeOutline" class="text-[1.3rem] shrink-0" />
+            :class="[sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon', isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')]"
+            :title="sidebarOpen ? '' : 'Dashboard'"
+          >
+            <ion-icon :icon="homeOutline" class="text-[1.25rem] shrink-0" />
             <span v-if="sidebarOpen" class="truncate">Dashboard</span>
           </button>
         </router-link>
 
         <router-link to="/tabs/library" custom v-slot="{ isActive, navigate }">
-          <button @click="navigate"
+          <button
+            @click="navigate"
             class="nav-btn"
-            :class="[
-              sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon',
-              isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')
-            ]"
-            :title="sidebarOpen ? '' : 'Library'">
-            <ion-icon :icon="libraryOutline" class="text-[1.3rem] shrink-0" />
+            :class="[sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon', isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')]"
+            :title="sidebarOpen ? '' : 'Library'"
+          >
+            <ion-icon :icon="libraryOutline" class="text-[1.25rem] shrink-0" />
             <span v-if="sidebarOpen" class="truncate">Library</span>
           </button>
         </router-link>
 
         <router-link to="/tabs/chat" custom v-slot="{ isActive, navigate }">
-          <button @click="navigate"
+          <button
+            @click="navigate"
             class="nav-btn"
-            :class="[
-              sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon',
-              isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')
-            ]"
-            :title="sidebarOpen ? '' : 'Chat'">
-            <ion-icon :icon="chatbubblesOutline" class="text-[1.3rem] shrink-0" />
+            :class="[sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon', isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')]"
+            :title="sidebarOpen ? '' : 'Chat'"
+          >
+            <ion-icon :icon="chatbubblesOutline" class="text-[1.25rem] shrink-0" />
             <span v-if="sidebarOpen" class="truncate">Chat</span>
           </button>
         </router-link>
 
         <router-link to="/tabs/settings" custom v-slot="{ isActive, navigate }">
-          <button @click="navigate"
+          <button
+            @click="navigate"
             class="nav-btn"
-            :class="[
-              sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon',
-              isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')
-            ]"
-            :title="sidebarOpen ? '' : 'Settings'">
-            <ion-icon :icon="settingsOutline" class="text-[1.3rem] shrink-0" />
+            :class="[sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon', isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')]"
+            :title="sidebarOpen ? '' : 'Settings'"
+          >
+            <ion-icon :icon="settingsOutline" class="text-[1.25rem] shrink-0" />
             <span v-if="sidebarOpen" class="truncate">Settings</span>
           </button>
         </router-link>
       </nav>
 
-      <!-- Footer -->
-      <div class="border-t shrink-0 px-6 py-4"
-           :class="isDarkMode ? 'border-slate-800' : 'border-slate-100'">
-        <span v-if="sidebarOpen" class="text-[0.75rem] font-medium"
-              :class="isDarkMode ? 'text-slate-600' : 'text-slate-400'">
-          Hypatia · Flashcard App
-        </span>
+      <!-- ── Footer ── -->
+      <div
+        class="border-t shrink-0 py-3 flex items-center"
+        :class="[isDarkMode ? 'border-slate-800' : 'border-slate-100', sidebarOpen ? 'px-5' : 'px-2 justify-center']"
+      >
+        <span
+          v-if="sidebarOpen"
+          class="text-[0.72rem] font-semibold tracking-wide"
+          :class="isDarkMode ? 'text-slate-600' : 'text-slate-400'"
+        >Hypatia · v1.0</span>
+        <div v-else class="w-7 h-1 rounded-full" :class="isDarkMode ? 'bg-slate-800' : 'bg-slate-200'"></div>
       </div>
+
+      <!-- ── Floating edge toggle button ── -->
+      <button
+        class="sidebar-toggle"
+        :class="isDarkMode ? 'sidebar-toggle--dark' : 'sidebar-toggle--light'"
+        @click="sidebarOpen = !sidebarOpen"
+        :title="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'"
+        aria-label="Toggle sidebar"
+      >
+        <!-- Animated chevron -->
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="toggle-chevron"
+          :class="sidebarOpen ? 'toggle-chevron--open' : ''"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
     </aside>
 
     <!-- ===== CONTENT — offset by sidebar width + header height ===== -->
@@ -148,10 +156,10 @@ watch(sidebarOpen, (val) => localStorage.setItem('hypatia-sidebar-open', String(
   z-index: 200;
   border-right-width: 1px;
   border-right-style: solid;
-  display: none; /* hidden on mobile */
+  display: none;
   flex-direction: column;
   transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  overflow: visible; /* allow the toggle tab to overflow */
 }
 
 @media (min-width: 768px) {
@@ -182,22 +190,18 @@ watch(sidebarOpen, (val) => localStorage.setItem('hypatia-sidebar-open', String(
   cursor: pointer;
   font-family: inherit;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   transition: all 0.15s ease;
   background: transparent;
 }
-
-/* Full mode */
 .nav-btn--full {
   width: 100%;
-  gap: 14px;
-  padding: 11px 16px;
+  gap: 13px;
+  padding: 10px 14px;
   border-radius: 12px;
   justify-content: flex-start;
   white-space: nowrap;
 }
-
-/* Icon-only mode */
 .nav-btn--icon {
   width: 44px;
   height: 44px;
@@ -205,26 +209,74 @@ watch(sidebarOpen, (val) => localStorage.setItem('hypatia-sidebar-open', String(
   border-radius: 12px;
   justify-content: center;
 }
-
 .nav-btn--active { background: rgba(99, 102, 241, 0.12); color: #6366f1; }
 .nav-btn--light  { color: #64748b; }
 .nav-btn--light:hover { background: #f8fafc; color: #0f172a; }
 .nav-btn--dark   { color: #94a3b8; }
 .nav-btn--dark:hover  { background: #1e293b; color: #f1f5f9; }
 
-/* ── Icon button ─────────────────────────────────── */
-.sidebar-icon-btn {
+/* ── Floating edge toggle ────────────────────────── */
+.sidebar-toggle {
+  /* Positioned on the right edge of the sidebar, near the top */
+  position: absolute;
+  right: -11px;
+  top: 24px;
+  z-index: 210;
+
+  /* Round small shape */
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  flex-shrink: 0;
-  background: transparent;
-  transition: all 0.15s ease;
+
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Hover: scale slightly */
+.sidebar-toggle:hover {
+  transform: scale(1.1);
+}
+
+.sidebar-toggle:active {
+  transform: scale(0.94);
+}
+
+.sidebar-toggle--light {
+  background: #e2e8f0;
+  color: #64748b;
+  box-shadow: 3px 0 12px rgba(0, 0, 0, 0.08), inset -1px 0 0 rgba(255,255,255,0.6);
+}
+.sidebar-toggle--light:hover {
+  background: #6366f1;
+  color: #fff;
+  box-shadow: 3px 0 18px rgba(99, 102, 241, 0.35);
+}
+
+.sidebar-toggle--dark {
+  background: #1e293b;
+  color: #64748b;
+  box-shadow: 3px 0 12px rgba(0, 0, 0, 0.3), inset -1px 0 0 rgba(255,255,255,0.04);
+}
+.sidebar-toggle--dark:hover {
+  background: #6366f1;
+  color: #fff;
+  box-shadow: 3px 0 18px rgba(99, 102, 241, 0.4);
+}
+
+/* ── Chevron icon rotation ───────────────────────── */
+.toggle-chevron {
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Default (mini/collapsed): chevron points RIGHT → expand */
+  transform: rotate(0deg);
+}
+.toggle-chevron--open {
+  /* Open: chevron points LEFT → collapse */
+  transform: rotate(180deg);
 }
 
 /* ── Tab bar: desktop hidden ─────────────────────── */

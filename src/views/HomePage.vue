@@ -4,11 +4,7 @@
       <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
         
         <!-- Header -->
-        <div class="flex items-center justify-between mb-10 max-w-4xl mx-auto w-full">
-          <div class="flex items-center gap-3">
-            <img src="/pwa-icon.svg" class="w-8 h-8 rounded-lg" alt="Hypatia Logo" />
-            <h1 class="text-[1.75rem] font-extrabold m-0 bg-gradient-to-br from-slate-800 to-blue-500 bg-clip-text text-transparent tracking-tight dark:from-slate-200 dark:to-blue-400">Hypatia</h1>
-          </div>
+        <div class="flex items-center justify-end mb-10 max-w-4xl mx-auto w-full">
           <button class="flex items-center justify-center p-2 rounded-full cursor-pointer transition-all duration-200 bg-transparent border-none text-slate-500 hover:bg-black/5 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-slate-100" @click="isEditMode = !isEditMode">
             <svg v-if="!isEditMode" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             <span v-else class="text-[0.9rem] font-bold text-blue-500">Done</span>
