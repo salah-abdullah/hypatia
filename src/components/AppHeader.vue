@@ -7,39 +7,40 @@
       : 'bg-white/88 border-black/[0.06] shadow-[0_1px_24px_rgba(0,0,0,0.06)] backdrop-blur-xl'"
     style="backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);"
   >
-    <div class="flex items-center h-full px-5 gap-3 max-w-[1600px] mx-auto">
+    <div class="flex items-center h-full px-3 md:px-5 gap-2 md:gap-3 max-w-[1600px] mx-auto">
 
       <!-- ── LEFT: Brand + XP bar ── -->
-      <div class="flex items-center gap-4 shrink-0">
+      <div class="flex items-center gap-2 md:gap-4 shrink-0">
 
-        <!-- Brand (hidden below 1100px) -->
-        <div class="hidden xl:flex items-center gap-2">
-          <img src="/pwa-icon.svg" alt="Hypatia" class="w-7 h-7 rounded-lg" />
-          <span class="text-base font-extrabold tracking-tight bg-gradient-to-br from-indigo-500 to-indigo-400 bg-clip-text text-transparent">
+        <!-- Brand -->
+        <div class="flex items-center gap-2">
+          <img src="/pwa-icon.svg" alt="Hypatia" class="w-7 h-7 rounded-lg shrink-0" />
+          <span class="hidden md:block text-base font-extrabold tracking-tight bg-gradient-to-br from-indigo-500 to-indigo-400 bg-clip-text text-transparent">
             Hypatia
           </span>
         </div>
 
         <!-- XP Progress bar -->
         <div
-          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full cursor-default"
+          class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full cursor-default"
           :class="isDarkMode ? 'bg-indigo-500/[0.13]' : 'bg-indigo-500/[0.08]'"
           title="Your overall progress"
         >
           <span class="text-sm leading-none">⚡</span>
-          <div class="w-20 sm:w-[80px] h-1.5 rounded-full bg-indigo-500/20 overflow-hidden">
+          <!-- Hidden on mobile, bigger on large screens -->
+          <div class="hidden sm:block w-[80px] lg:w-[140px] h-1.5 rounded-full bg-indigo-500/20 overflow-hidden">
             <div
               class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400 xp-fill"
               :style="{ width: progressPct + '%' }"
             ></div>
           </div>
-          <span class="text-[0.74rem] font-bold text-indigo-500 min-w-[28px] text-right">{{ progressPct }}%</span>
+          <span class="text-[0.74rem] font-bold text-indigo-500 sm:min-w-[28px] text-right">{{ progressPct }}%</span>
         </div>
       </div>
 
       <!-- ── CENTER: Search bar ── -->
       <div
-        class="flex-1 max-w-[440px] relative flex items-center gap-2 h-[38px] rounded-xl border-[1.5px] px-2.5 transition-all duration-200"
+        class="flex-1 max-w-[440px] relative flex items-center gap-2 h-[38px] rounded-xl border-[1.5px] px-2.5 transition-all duration-200 min-w-0"
         :class="[
           searchFocused
             ? 'border-indigo-500/50 shadow-[0_0_0_3px_rgba(99,102,241,0.10)] ' + (isDarkMode ? 'bg-slate-950' : 'bg-white')
@@ -54,13 +55,13 @@
         <input
           id="header-search"
           type="text"
-          placeholder="Search cards, topics…"
+          placeholder="Search..."
           autocomplete="off"
           v-model="searchQuery"
           @focus="searchFocused = true"
           @blur="onSearchBlur"
           @keydown.esc="clearSearch"
-          class="flex-1 bg-transparent border-none outline-none text-sm font-medium placeholder:text-slate-400"
+          class="flex-1 bg-transparent border-none outline-none text-sm font-medium placeholder:text-slate-400 min-w-0"
           :class="isDarkMode ? 'text-slate-100 placeholder:text-slate-500' : 'text-slate-900'"
         />
 
@@ -106,7 +107,7 @@
       </div>
 
       <!-- ── RIGHT: Action buttons ── -->
-      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+      <div class="flex items-center gap-1 md:gap-1.5 shrink-0 ml-auto">
 
         <!-- Today session chip (hidden on mobile) -->
         <div
@@ -120,64 +121,10 @@
           <span class="text-[0.76rem] opacity-85">{{ dueToday }} due</span>
         </div>
 
-        <!-- ── Calendar button ── -->
-        <div class="relative">
-          <button
-            id="header-calendar-btn"
-            class="relative flex items-center justify-center w-[38px] h-[38px] rounded-xl border-none cursor-pointer bg-transparent transition-all duration-150 hover:scale-105 active:scale-95"
-            :class="isDarkMode ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
-            title="Study Schedule"
-            @click.stop="togglePopover('calendar')"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-          </button>
 
-          <!-- Calendar popover -->
-          <transition name="dropdown">
-            <div
-              v-if="showCalendar"
-              class="absolute top-[calc(100%+10px)] right-0 min-w-[260px] rounded-2xl border overflow-hidden z-[9999] shadow-[0_20px_60px_rgba(0,0,0,0.16),0_4px_16px_rgba(0,0,0,0.08)]"
-              :class="isDarkMode ? 'bg-slate-800 border-white/[0.07]' : 'bg-white border-black/[0.07]'"
-              @click.stop
-            >
-              <!-- Header -->
-              <div class="flex items-center justify-between px-4 py-3 text-[0.76rem] font-bold uppercase tracking-wide text-slate-400">
-                <span>{{ calendarMonthLabel }}</span>
-                <div class="flex gap-1">
-                  <button
-                    @click="calOffset--"
-                    class="border-none bg-transparent cursor-pointer text-base px-1.5 py-0.5 rounded-md text-slate-400 hover:bg-indigo-500/10 hover:text-indigo-500 transition-colors font-sans"
-                  >‹</button>
-                  <button
-                    @click="calOffset++"
-                    class="border-none bg-transparent cursor-pointer text-base px-1.5 py-0.5 rounded-md text-slate-400 hover:bg-indigo-500/10 hover:text-indigo-500 transition-colors font-sans"
-                  >›</button>
-                </div>
-              </div>
-              <!-- Grid -->
-              <div class="grid grid-cols-7 gap-0.5 px-3 pb-3.5">
-                <span v-for="d in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="d"
-                  class="text-center text-[0.63rem] font-bold text-slate-400 uppercase py-0.5">{{ d }}</span>
-                <span
-                  v-for="(day, i) in calendarDays"
-                  :key="i"
-                  class="text-center text-[0.77rem] font-medium py-1 rounded-lg cursor-default transition-colors"
-                  :class="[
-                    !day.date ? 'invisible' : '',
-                    day.isToday ? 'bg-gradient-to-br from-indigo-500 to-violet-500 text-white font-extrabold rounded-xl shadow-[0_2px_8px_rgba(99,102,241,0.4)]' : '',
-                    day.hasActivity && !day.isToday ? 'bg-indigo-500/10 text-indigo-500 font-bold' : '',
-                    !day.isToday && !day.hasActivity && day.date ? (isDarkMode ? 'text-slate-400' : 'text-slate-500') : ''
-                  ]"
-                >{{ day.label }}</span>
-              </div>
-            </div>
-          </transition>
-        </div>
 
         <!-- ── Quick Actions button ── -->
-        <div class="relative">
+        <div class="relative hidden md:block">
           <button
             id="header-quick-actions-btn"
             class="relative flex items-center justify-center w-[38px] h-[38px] rounded-xl border-none cursor-pointer text-white bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_4px_14px_rgba(99,102,241,0.4)] transition-all duration-150 hover:from-indigo-600 hover:to-violet-600 hover:scale-[1.06] hover:shadow-[0_6px_20px_rgba(99,102,241,0.5)] active:scale-95"
