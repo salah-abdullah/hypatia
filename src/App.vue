@@ -3,13 +3,13 @@
     <ion-router-outlet />
 
     <!-- PWA Install Prompt -->
-    <div v-if="deferredPrompt" class="pwa-install-banner">
-      <div class="pwa-info">
-        <strong>Install Hypatia</strong>
-        <span>Add to your home screen for quick access</span>
+    <div v-if="deferredPrompt" class="fixed bottom-5 left-5 right-5 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-3 z-[9999] dark:bg-slate-800">
+      <div class="flex-1 flex flex-col">
+        <strong class="text-base text-slate-900 dark:text-white">Install Hypatia</strong>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Add to your home screen for quick access</span>
       </div>
-      <button class="pwa-install-btn" @click="installPWA">Install</button>
-      <button class="pwa-close-btn" @click="dismissPrompt">✕</button>
+      <button class="bg-indigo-600 hover:bg-indigo-700 text-white border-none py-2 px-4 rounded-lg font-bold cursor-pointer transition-colors" @click="installPWA">Install</button>
+      <button class="bg-transparent border-none text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl cursor-pointer p-1 transition-colors" @click="dismissPrompt">✕</button>
     </div>
 
     <!-- Global Progress Alert Overlay -->
@@ -52,55 +52,3 @@ const dismissPrompt = () => {
   deferredPrompt.value = null;
 };
 </script>
-
-<style scoped>
-.pwa-install-banner {
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  background: white;
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  z-index: 9999;
-}
-
-.pwa-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.pwa-info strong {
-  font-size: 1rem;
-  color: #1e293b;
-}
-
-.pwa-info span {
-  font-size: 0.8rem;
-  color: #64748b;
-}
-
-.pwa-install-btn {
-  background: #4f46e5;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.pwa-close-btn {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 4px;
-}
-</style>

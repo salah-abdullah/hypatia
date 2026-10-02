@@ -2,7 +2,7 @@
   <ion-page>
     <ion-tabs>
       <ion-router-outlet></ion-router-outlet>
-      <ion-tab-bar slot="bottom">
+      <ion-tab-bar slot="bottom" class="border-t border-slate-200 dark:border-slate-800">
         <ion-tab-button tab="dashboard" href="/tabs/dashboard">
           <ion-icon aria-hidden="true" :icon="homeOutline" />
           <ion-label>Dashboard</ion-label>
@@ -35,7 +35,6 @@ import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline } from
 <style scoped>
 ion-tab-bar {
   --background: var(--surface-color, #ffffff);
-  border-top: 1px solid var(--border-color, #e2e8f0);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -43,5 +42,16 @@ ion-tab-button {
   --color: var(--text-secondary, #64748b);
   --color-selected: #4f46e5;
   background: var(--surface-color, #ffffff);
+}
+
+@media (prefers-color-scheme: dark) {
+  ion-tab-bar {
+    --background: var(--surface-color, #1e293b);
+  }
+  ion-tab-button {
+    --color: var(--text-secondary, #94a3b8);
+    --color-selected: #818cf8;
+    background: var(--surface-color, #1e293b);
+  }
 }
 </style>

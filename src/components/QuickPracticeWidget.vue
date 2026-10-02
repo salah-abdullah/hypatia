@@ -1,81 +1,82 @@
 <template>
-  <div class="qr-widget" v-if="isDbReady">
-    <div class="qr-header">
-      <div class="qr-title-group">
-        <div class="qr-icon-wrap">⚡</div>
-        <h2 class="qr-title">Quick Practice</h2>
+  <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 mb-6 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08),0_0_20px_rgba(59,130,246,0.05)] border border-black/5 dark:border-white/5 relative flex flex-col gap-5 overflow-hidden" v-if="isDbReady">
+    <div class="absolute -top-1/2 -right-1/2 w-[200%] h-[200%] bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.03)_0%,transparent_50%)] pointer-events-none z-0"></div>
+    <div class="flex justify-between items-center relative z-10 pb-4 border-b border-black/5 dark:border-white/5 mb-1">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl text-xl shadow-[0_4px_12px_rgba(16,185,129,0.3)] animate-[pulse_2s_infinite]">⚡</div>
+        <h2 class="m-0 text-[1.4rem] font-extrabold text-slate-900 dark:text-white tracking-tight">Quick Practice</h2>
       </div>
-      <div class="qr-controls">
-        <button class="qr-filter-btn" @click="isTopicModalOpen = true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex items-center gap-3">
+        <button class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full py-2 px-4 border border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 hover:border-blue-500" @click="isTopicModalOpen = true">
+          <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
-          <span class="filter-text">Topics</span>
-          <span v-if="quickReviewTopics.length > 0 && quickReviewTopics.length < topics.length" class="filter-badge">{{ quickReviewTopics.length }}</span>
+          <span class="text-[0.85rem] font-bold text-blue-500">Topics</span>
+          <span v-if="quickReviewTopics.length > 0 && quickReviewTopics.length < topics.length" class="bg-blue-500 text-white text-[0.7rem] font-extrabold px-1.5 py-0.5 rounded-lg ml-1">{{ quickReviewTopics.length }}</span>
         </button>
       </div>
     </div>
     
-    <div v-if="!quickReviewCard" class="qr-empty-state">
-      <div class="empty-icon">📚</div>
+    <div v-if="!quickReviewCard" class="py-10 text-center text-slate-500 dark:text-slate-400 text-[1.1rem] font-medium bg-slate-50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center gap-3">
+      <div class="text-5xl opacity-50">📚</div>
       <p>No cards available for selected topics.</p>
     </div>
     
-    <div v-else class="qr-flashcard-container">
+    <div v-else class="flex flex-col items-stretch justify-center gap-4 min-h-[200px] relative z-10">
       <transition name="card-transition" mode="out-in">
-        <div class="qr-card-inner" :key="quickReviewCard.id || currentCardIndex">
-          <div class="qr-progress" v-if="shuffledCards.length > 0">
+        <div class="flex-1 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-[inset_0_2px_10px_rgba(0,0,0,0.02)] p-6 flex flex-col justify-center items-center text-center gap-5" :key="quickReviewCard.id || currentCardIndex">
+          <div class="text-[0.75rem] font-extrabold text-blue-500 bg-blue-500/10 px-3 py-1.5 rounded-full uppercase tracking-wider mb-2 flex items-center justify-between w-full max-w-[300px]" v-if="shuffledCards.length > 0">
             Card {{ currentCardIndex + 1 }} of {{ shuffledCards.length }}
-            <div class="qr-view-stats" v-if="quickReviewCard">
-              <span class="qr-view-count">👁 {{ quickReviewCard.learnedCount || 0 }} Views</span>
-              <div class="qr-tiny-chart">
-                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 1 }"></div>
-                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 2 }"></div>
-                <div class="tin-bar" :class="{ active: (quickReviewCard.learnedCount || 0) >= 3 }"></div>
+            <div class="flex items-center gap-2" v-if="quickReviewCard">
+              <span class="bg-purple-500/15 text-purple-500 px-2 py-0.5 rounded-lg font-extrabold flex items-center gap-1">👁 {{ quickReviewCard.learnedCount || 0 }} Views</span>
+              <div class="flex gap-[3px] h-[14px] items-end">
+                <div class="w-[6px] h-[6px] rounded-sm transition-all duration-300" :class="(quickReviewCard.learnedCount || 0) >= 1 ? 'bg-purple-500' : 'bg-purple-500/20'"></div>
+                <div class="w-[6px] h-[10px] rounded-sm transition-all duration-300" :class="(quickReviewCard.learnedCount || 0) >= 2 ? 'bg-purple-500' : 'bg-purple-500/20'"></div>
+                <div class="w-[6px] h-[14px] rounded-sm transition-all duration-300" :class="(quickReviewCard.learnedCount || 0) >= 3 ? 'bg-purple-500' : 'bg-purple-500/20'"></div>
               </div>
             </div>
           </div>
           
-          <div class="qr-word-container">
-            <h2 class="qr-word">{{ getCardFront(quickReviewCard) }}</h2>
+          <div class="w-full">
+            <h2 class="text-[1.1rem] font-extrabold text-slate-900 dark:text-white m-0 leading-tight tracking-tight break-words px-2.5">{{ getCardFront(quickReviewCard) }}</h2>
           </div>
           
-          <div class="qr-def-container" :class="{ 'hover-reveal-enabled': isHoverRevealEnabled }">
-            <div v-if="isHoverRevealEnabled" class="qr-def-hint">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-full relative rounded-2xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all duration-300 group" :class="{ 'hover:border-blue-500 hover:shadow-[0_10px_25px_rgba(59,130,246,0.15)]': isHoverRevealEnabled }">
+            <div v-if="isHoverRevealEnabled" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 text-[0.9rem] font-bold text-blue-500 bg-blue-500/10 px-4 py-2 rounded-full transition-all duration-300 pointer-events-none group-hover:opacity-0 group-hover:-translate-y-[60%] group-hover:scale-90 z-20">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
               Reveal
             </div>
-            <div class="qr-def-list">
-              <div v-for="(item, index) in getCardBacks(quickReviewCard)" :key="index" class="qr-def-item">
-                <span v-if="item.lang" class="qr-def-lang">{{ item.lang }}</span>
-                <span class="qr-def-text">{{ item.text }}</span>
-                <p v-if="item.example" class="qr-example-text">"{{ item.example }}"</p>
+            <div class="flex flex-col gap-3 max-h-[180px] overflow-y-auto pr-1.5 transition-all duration-400 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] custom-scrollbar" :class="{ 'blur-md opacity-10 scale-95 group-hover:blur-none group-hover:opacity-100 group-hover:scale-100': isHoverRevealEnabled }">
+              <div v-for="(item, index) in getCardBacks(quickReviewCard)" :key="index" class="flex flex-col items-center w-full pb-3 border-b border-black/5 dark:border-white/5 last:pb-0 last:border-none">
+                <span v-if="item.lang" class="text-[0.7rem] uppercase tracking-[1.5px] font-extrabold text-purple-500 mb-1">{{ item.lang }}</span>
+                <span class="text-[0.8rem] text-slate-600 dark:text-slate-300 font-semibold leading-relaxed m-0 text-center">{{ item.text }}</span>
+                <p v-if="item.example" class="text-[0.85rem] text-slate-500 italic mt-1 text-center leading-relaxed opacity-90">"{{ item.example }}"</p>
               </div>
             </div>
           </div>
         </div>
       </transition>
       
-      <div class="qr-nav-controls">
-        <button class="qr-nav-arrow left" @click.stop="prevCard" :disabled="shuffledCards.length <= 1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex justify-center items-center gap-6 mt-1">
+        <button class="bg-transparent border-none w-11 rounded-2xl flex items-center justify-center text-slate-400 cursor-pointer transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:bg-slate-100 dark:hover:not-disabled:bg-slate-700 hover:not-disabled:text-blue-500 hover:not-disabled:scale-105" @click.stop="prevCard" :disabled="shuffledCards.length <= 1">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <button class="qr-nav-arrow right" @click.stop="nextCard" :disabled="shuffledCards.length <= 1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <button class="bg-transparent border-none w-11 rounded-2xl flex items-center justify-center text-slate-400 cursor-pointer transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:bg-slate-100 dark:hover:not-disabled:bg-slate-700 hover:not-disabled:text-blue-500 hover:not-disabled:scale-105" @click.stop="nextCard" :disabled="shuffledCards.length <= 1">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
       </div>
     </div>
     
-    <button v-if="quickReviewCard" class="qr-study-btn" @click="openTopic(quickReviewTopicId)">
+    <button v-if="quickReviewCard" class="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none py-3.5 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-300 shadow-[0_4px_15px_rgba(59,130,246,0.3)] hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(59,130,246,0.4)] relative z-10 group" @click="openTopic(quickReviewTopicId)">
       <span>Study Full Topic</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12h14"></path>
         <path d="M12 5l7 7-7 7"></path>
       </svg>
@@ -83,24 +84,24 @@
 
     <!-- Custom Topic Selection Modal -->
     <ion-modal :is-open="isTopicModalOpen" @didDismiss="isTopicModalOpen = false" :initial-breakpoint="0.65" :breakpoints="[0, 0.65, 0.9]" class="topic-modal">
-      <div class="topic-modal-content">
-        <div class="modal-header">
-          <h3>Filter by Topics</h3>
-          <button class="modal-close-btn" @click="isTopicModalOpen = false">Done</button>
+      <div class="flex flex-col h-full p-5 bg-slate-50 dark:bg-slate-900">
+        <div class="flex justify-between items-center mb-5">
+          <h3 class="m-0 text-[1.4rem] font-extrabold text-slate-900 dark:text-white">Filter by Topics</h3>
+          <button class="bg-blue-500/10 text-blue-500 border-none py-2 px-4 rounded-full font-bold text-[0.95rem] cursor-pointer" @click="isTopicModalOpen = false">Done</button>
         </div>
         
-        <div class="modal-scroll-area">
-          <div class="topic-select-list">
+        <div class="flex-1 overflow-y-auto">
+          <div class="flex flex-col gap-3 pb-10">
             <div 
-              class="topic-select-card" 
-              :class="{ 'is-selected': quickReviewTopics.length === 0 || quickReviewTopics.length === topics.length }"
+              class="flex items-center bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-[0_4px_15px_rgba(0,0,0,0.03)] border-2 cursor-pointer transition-all duration-200" 
+              :class="(quickReviewTopics.length === 0 || quickReviewTopics.length === topics.length) ? 'border-blue-500 bg-blue-500/5' : 'border-transparent'"
               @click="selectAllTopics()"
             >
-              <div class="topic-select-icon">📚</div>
-              <div class="topic-select-info">
-                <h4>All Topics</h4>
+              <div class="text-[1.8rem] mr-4">📚</div>
+              <div class="flex-1">
+                <h4 class="m-0 text-[1.1rem] font-bold text-slate-900 dark:text-white">All Topics</h4>
               </div>
-              <div class="topic-check">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-blue-500">
                 <svg v-if="quickReviewTopics.length === 0 || quickReviewTopics.length === topics.length" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
             </div>
@@ -108,15 +109,15 @@
             <div 
               v-for="topic in topics" 
               :key="topic.id" 
-              class="topic-select-card"
-              :class="{ 'is-selected': quickReviewTopics.includes(topic.id) && quickReviewTopics.length !== topics.length && quickReviewTopics.length > 0 }"
+              class="flex items-center bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-[0_4px_15px_rgba(0,0,0,0.03)] border-2 cursor-pointer transition-all duration-200"
+              :class="(quickReviewTopics.includes(topic.id) && quickReviewTopics.length !== topics.length && quickReviewTopics.length > 0) ? 'border-blue-500 bg-blue-500/5' : 'border-transparent'"
               @click="toggleTopic(topic.id)"
             >
-              <div class="topic-select-icon">{{ topic.icon }}</div>
-              <div class="topic-select-info">
-                <h4>{{ topic.title }}</h4>
+              <div class="text-[1.8rem] mr-4">{{ topic.icon }}</div>
+              <div class="flex-1">
+                <h4 class="m-0 text-[1.1rem] font-bold text-slate-900 dark:text-white">{{ topic.title }}</h4>
               </div>
-              <div class="topic-check">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-blue-500">
                 <svg v-if="quickReviewTopics.includes(topic.id) && quickReviewTopics.length !== topics.length && quickReviewTopics.length > 0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
             </div>
@@ -317,329 +318,19 @@ watch(quickReviewTopics, () => {
 </script>
 
 <style scoped>
-.qr-widget {
-  background: var(--surface-color, #ffffff);
-  border-radius: 24px;
-  padding: 24px;
-  margin-bottom: 24px;
-  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08), 0 0 20px rgba(59, 130, 246, 0.05);
-  border: 1px solid var(--border-color, rgba(0,0,0,0.04));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  overflow: hidden;
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
 }
-
-.qr-widget::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.03) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.qr-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-  z-index: 1;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.05));
-  margin-bottom: 4px;
-}
-
-.qr-title-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.qr-icon-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #10b981, #059669);
-  border-radius: 12px;
-  font-size: 1.2rem;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-  animation: pulse 2s infinite;
-}
-
-.qr-title {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--text-primary, #0f172a);
-  letter-spacing: -0.5px;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.1); opacity: 0.85; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.qr-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.qr-progress {
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: #3b82f6;
-  background: rgba(59, 130, 246, 0.1);
-  padding: 6px 12px;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.qr-view-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.qr-view-count {
-  background: rgba(139, 92, 246, 0.15);
-  color: #8b5cf6;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.qr-tiny-chart {
-  display: flex;
-  gap: 3px;
-  height: 14px;
-  align-items: flex-end;
-}
-
-.tin-bar {
-  width: 6px;
-  background: rgba(139, 92, 246, 0.2);
-  border-radius: 2px;
-  transition: all 0.3s ease;
-}
-
-.tin-bar:nth-child(1) { height: 6px; }
-.tin-bar:nth-child(2) { height: 10px; }
-.tin-bar:nth-child(3) { height: 14px; }
-
-.tin-bar.active {
-  background: #8b5cf6;
-}
-
-.qr-filter-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg-color, #f1f5f9);
-  border-radius: 20px;
-  padding: 8px 16px;
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.qr-filter-btn svg {
-  width: 16px;
-  height: 16px;
-  color: #3b82f6;
-}
-
-.qr-filter-btn .filter-text {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #3b82f6;
-}
-
-.filter-badge {
-  background: #3b82f6;
-  color: white;
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 10px;
-  margin-left: 4px;
-}
-
-.qr-filter-btn:hover {
-  background: rgba(59, 130, 246, 0.1);
-  border-color: #3b82f6;
-}
-
-/* Modal Styles */
-.topic-modal {
-  --background: var(--bg-color, #f8fafc);
-  --border-radius: 24px 24px 0 0;
-}
-
-.topic-modal-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 20px;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.modal-header h3 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--text-primary, #0f172a);
-}
-
-.modal-close-btn {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.modal-scroll-area {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.topic-select-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 40px;
-}
-
-.topic-select-card {
-  display: flex;
-  align-items: center;
-  background: var(--surface-color, #ffffff);
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.topic-select-card.is-selected {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.05);
-}
-
-.topic-select-icon {
-  font-size: 1.8rem;
-  margin-right: 16px;
-}
-
-.topic-select-info {
-  flex: 1;
-}
-
-.topic-select-info h4 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-primary, #0f172a);
-}
-
-.topic-check {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #3b82f6;
-}
-
-.qr-flashcard-container {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 16px;
-  min-height: 200px;
-  position: relative;
-  z-index: 1;
-}
-
-.qr-nav-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 24px;
-  margin-top: 4px;
-}
-
-.qr-nav-arrow {
+.custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
-  border: none;
-  width: 44px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary, #94a3b8);
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 4px;
 }
 
-.qr-nav-arrow:not(:disabled):hover {
-  background: var(--bg-color, #f1f5f9);
-  color: #3b82f6;
-  transform: scale(1.05);
-}
-
-.qr-nav-arrow:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.qr-nav-arrow svg {
-  width: 28px;
-  height: 28px;
-}
-
-.qr-card-inner {
-  flex: 1;
-  background: var(--bg-color, #f8fafc);
-  border-radius: 20px;
-  border: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: 20px;
+.topic-modal {
+  --border-radius: 24px 24px 0 0;
 }
 
 /* Card Transitions */
@@ -647,205 +338,12 @@ watch(quickReviewTopics, () => {
 .card-transition-leave-active {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
 .card-transition-enter-from {
   opacity: 0;
   transform: translateX(20px) scale(0.98);
 }
-
 .card-transition-leave-to {
   opacity: 0;
   transform: translateX(-20px) scale(0.98);
-}
-
-.qr-word {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--text-primary, #0f172a);
-  margin: 0;
-  line-height: 1.3;
-  letter-spacing: -0.5px;
-  word-wrap: break-word;
-  word-break: break-word;
-  padding: 0 10px;
-}
-
-.qr-def-container {
-  width: 100%;
-  position: relative;
-  border-radius: 16px;
-  padding: 16px;
-  background: var(--surface-color, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  transition: all 0.3s ease;
-}
-
-.qr-def-hint {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #3b82f6;
-  opacity: 1;
-  transition: all 0.3s ease;
-  pointer-events: none;
-  background: rgba(59, 130, 246, 0.1);
-  padding: 8px 16px;
-  border-radius: 20px;
-}
-
-.qr-def-hint svg {
-  width: 18px;
-  height: 18px;
-}
-
-.qr-def-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 180px;
-  overflow-y: auto;
-  padding-right: 6px;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.qr-def-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.qr-def-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.qr-def-list::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
-  border-radius: 4px;
-}
-
-.hover-reveal-enabled .qr-def-list {
-  filter: blur(12px);
-  opacity: 0.1;
-  transform: scale(0.95);
-}
-
-.qr-def-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06));
-}
-
-.qr-def-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.qr-def-lang {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  font-weight: 800;
-  color: #8b5cf6;
-  margin-bottom: 4px;
-}
-
-.qr-def-text {
-  font-size: 0.8rem;
-  color: var(--text-secondary, #475569);
-  font-weight: 600;
-  line-height: 1.4;
-  margin: 0;
-  text-align: center;
-}
-
-.qr-example-text {
-  font-size: 0.85rem;
-  color: #64748b;
-  font-style: italic;
-  margin: 4px 0 0 0;
-  text-align: center;
-  line-height: 1.4;
-  opacity: 0.9;
-}
-
-.hover-reveal-enabled.qr-def-container:hover,
-.hover-reveal-enabled.qr-def-container:active {
-  background: var(--surface-color, #ffffff);
-  border-color: #3b82f6;
-  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
-}
-
-.hover-reveal-enabled.qr-def-container:hover .qr-def-hint,
-.hover-reveal-enabled.qr-def-container:active .qr-def-hint {
-  opacity: 0;
-  transform: translate(-50%, -30%) scale(0.9);
-}
-
-.hover-reveal-enabled.qr-def-container:hover .qr-def-list,
-.hover-reveal-enabled.qr-def-container:active .qr-def-list {
-  filter: blur(0);
-  opacity: 1;
-  transform: scale(1);
-}
-
-.qr-study-btn {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  color: white;
-  border: none;
-  padding: 14px 24px;
-  border-radius: 16px;
-  font-weight: 700;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-  position: relative;
-  z-index: 1;
-}
-
-.qr-study-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
-}
-
-.qr-study-btn svg {
-  width: 20px;
-  height: 20px;
-  transition: transform 0.3s ease;
-}
-
-.qr-study-btn:hover svg {
-  transform: translateX(4px);
-}
-
-.qr-empty-state {
-  padding: 40px 0;
-  text-align: center;
-  color: var(--text-secondary, #64748b);
-  font-size: 1.1rem;
-  font-weight: 500;
-  background: var(--bg-color, #f8fafc);
-  border-radius: 20px;
-  border: 2px dashed var(--border-color, #cbd5e1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.empty-icon {
-  font-size: 3rem;
-  opacity: 0.5;
 }
 </style>
