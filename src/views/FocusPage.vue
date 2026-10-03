@@ -16,9 +16,14 @@
             <p class="m-0 mt-1 text-[0.95rem] font-medium" :class="sub">Deep work sessions, tasks and progress in one place.</p>
           </header>
 
-          <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 md:gap-6 items-start">
-            <!-- ===== LEFT: TIMER ===== -->
-            <section :class="[card, 'lg:col-span-3 p-6 sm:p-8 flex flex-col items-center gap-6']">
+          <EditableLayout
+            page-id="focus"
+            :default-layout="{ left: ['timer'], right: ['stats', 'tasks', 'notes'] }"
+            ratio="minmax(0, 3fr) minmax(0, 2fr)"
+          >
+            <!-- ===== TIMER ===== -->
+            <template #timer>
+            <section :class="[card, 'p-6 sm:p-8 flex flex-col items-center gap-6']">
               <!-- Mode title -->
               <div class="flex flex-col items-center text-center gap-1">
                 <div class="text-[1.9rem] sm:text-[2.1rem] font-black tracking-tight leading-tight bg-clip-text text-transparent transition-all duration-500"
@@ -148,10 +153,10 @@
                 </transition>
               </div>
             </section>
+            </template>
 
-            <!-- ===== RIGHT COLUMN ===== -->
-            <div class="lg:col-span-2 flex flex-col gap-5 md:gap-6">
-              <!-- Today stats -->
+            <!-- ===== STATS ===== -->
+            <template #stats>
               <section :class="[card, 'p-5 sm:p-6']">
                 <div class="flex items-center justify-between mb-4">
                   <h2 class="m-0 text-[1.05rem] font-extrabold" :class="txt">Today</h2>
@@ -198,8 +203,10 @@
                   </div>
                 </div>
               </section>
+            </template>
 
-              <!-- Tasks -->
+            <!-- ===== TASKS ===== -->
+            <template #tasks>
               <section :class="[card, 'p-5 sm:p-6']">
                 <h2 class="m-0 mb-4 text-[1.05rem] font-extrabold" :class="txt">Tasks</h2>
                 <form class="flex gap-2 mb-3" @submit.prevent="addTask">
@@ -231,8 +238,10 @@
                 </ul>
                 <p v-else class="m-0 text-[0.85rem] font-medium text-center py-4" :class="sub">No tasks yet. Add one and select it to link your sessions.</p>
               </section>
+            </template>
 
-              <!-- Brain dump -->
+            <!-- ===== BRAIN DUMP ===== -->
+            <template #notes>
               <section :class="[card, 'p-5 sm:p-6']">
                 <div class="flex items-center justify-between mb-1">
                   <h2 class="m-0 text-[1.05rem] font-extrabold" :class="txt">Brain dump</h2>
@@ -257,8 +266,8 @@
                   </li>
                 </ul>
               </section>
-            </div>
-          </div>
+            </template>
+          </EditableLayout>
         </div>
       </div>
     </ion-content>
@@ -269,6 +278,7 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { isDarkMode } from '@/store/settings';
+import EditableLayout from '@/components/EditableLayout.vue';
 import {
   durations, autoStart, soundOn, notifyOn, dailyGoal, tasks, notes, activeTaskId,
   today, last7Days, streak, weekTotal, logSession, uid,

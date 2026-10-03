@@ -9,9 +9,14 @@
         </div>
 
         <!-- Responsive settings grid wrapper -->
-        <div class="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <EditableLayout
+          page-id="settings"
+          class="max-w-5xl mx-auto"
+          :default-layout="{ left: ['appearance', 'display', 'generator'], right: ['languages', 'ai', 'data'] }"
+        >
 
         <!-- Appearance -->
+        <template #appearance>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Appearance</h2>
           <div class="flex items-center gap-5">
@@ -41,8 +46,10 @@
             </div>
           </div>
         </div>
+        </template>
 
         <!-- Language Settings -->
+        <template #languages>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Languages</h2>
           
@@ -72,8 +79,10 @@
             </div>
           </div>
         </div>
+        </template>
 
         <!-- Display & Preferences -->
+        <template #display>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Display & Preferences</h2>
           <div class="flex flex-col gap-2 mb-2">
@@ -86,8 +95,10 @@
             </div>
           </div>
         </div>
+        </template>
 
         <!-- AI Configuration -->
+        <template #ai>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Engine Configuration</h2>
           
@@ -191,8 +202,10 @@
             </div>
           </div>
         </div>
+        </template>
 
         <!-- AI Topic Generator -->
+        <template #generator>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Topic Generator</h2>
           <p class="text-[0.85rem] mb-4 mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
@@ -240,8 +253,10 @@
             </div>
           </div>
         </div>
+        </template>
 
         <!-- Data Management -->
+        <template #data>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Data Management</h2>
           <div class="flex flex-col gap-3">
@@ -262,8 +277,9 @@
             </button>
           </div>
         </div>
+        </template>
 
-        </div><!-- end responsive grid wrapper -->
+        </EditableLayout><!-- end draggable layout -->
 
       </div>
     </ion-content>
@@ -274,6 +290,7 @@
 import { ref, computed } from 'vue';
 import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption, IonToggle, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
+import EditableLayout from '@/components/EditableLayout.vue';
 import { 
   themeMode, setThemeMode, isDarkMode,
   frontLanguage, backLanguages, availableLanguages,
