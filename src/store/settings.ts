@@ -121,7 +121,8 @@ export const globalCardFilter = ref('all'); // 'all', 'not_learned', 'learned', 
 export const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn_status', 'most_views', 'easiest'
 export const studyMode = ref<'standard' | 'srs'>('standard');
 export const quickReviewTopics = ref<string[]>([]);
-export const dashboardLayout = ref<string[]>(['quick-practice', 'hero-stats', 'insights', 'topic-mastery', 'pipeline']);
+export const dashboardLayoutLeft = ref<{id: string}[]>([{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
+export const dashboardLayoutRight = ref<{id: string}[]>([{id:'topic-mastery'}]);
 export const quickPracticeHoverReveal = ref(localStorage.getItem('quickPracticeHoverReveal') !== 'false');
 export const setQuickPracticeHoverReveal = (val: boolean) => {
   quickPracticeHoverReveal.value = val;
@@ -186,15 +187,34 @@ const loadPersistedSettings = () => {
     }
   }
 
-  const savedLayout = localStorage.getItem('dashboardLayout');
-  if (savedLayout) {
+  const savedLayoutLeft = localStorage.getItem('dashboardLayoutLeft');
+  const savedLayoutRight = localStorage.getItem('dashboardLayoutRight');
+  
+  if (savedLayoutLeft && savedLayoutRight) {
     try {
-      const parsed = JSON.parse(savedLayout);
-      if (Array.isArray(parsed)) {
-        dashboardLayout.value = parsed;
+      const parsedLeft = JSON.parse(savedLayoutLeft);
+      const parsedRight = JSON.parse(savedLayoutRight);
+      if (Array.isArray(parsedLeft)) {
+        dashboardLayoutLeft.value = parsedLeft.filter(w => w !== 'hero-stats').map(id => typeof id === 'string' ? {id} : id);
       }
-    } catch (_e) {
-      // ignore parse error
+      if (Array.isArray(parsedRight)) {
+        dashboardLayoutRight.value = parsedRight.filter(w => w !== 'hero-stats').map(id => typeof id === 'string' ? {id} : id);
+      }
+    } catch (_e) {}
+  } else {
+    // Migration from old single array
+    const savedLayout = localStorage.getItem('dashboardLayout');
+    if (savedLayout) {
+      try {
+        const parsed = JSON.parse(savedLayout);
+        if (Array.isArray(parsed)) {
+          const filtered = parsed.filter(w => w !== 'hero-stats');
+          // split it roughly in half
+          const half = Math.ceil(filtered.length / 2);
+          dashboardLayoutLeft.value = filtered.slice(0, half).map(id => typeof id === 'string' ? {id} : id);
+          dashboardLayoutRight.value = filtered.slice(half).map(id => typeof id === 'string' ? {id} : id);
+        }
+      } catch (_e) {}
     }
   }
 };
@@ -217,8 +237,12 @@ watch(quickPracticeHoverReveal, (newVal) => {
   localStorage.setItem('quickPracticeHoverReveal', String(newVal));
 });
 
-watch(dashboardLayout, (newVal) => {
-  localStorage.setItem('dashboardLayout', JSON.stringify(newVal));
+watch(dashboardLayoutLeft, (newVal) => {
+  localStorage.setItem('dashboardLayoutLeft', JSON.stringify(newVal.map(w => w.id)));
+}, { deep: true });
+
+watch(dashboardLayoutRight, (newVal) => {
+  localStorage.setItem('dashboardLayoutRight', JSON.stringify(newVal.map(w => w.id)));
 }, { deep: true });
 
 export const setStudyMode = (mode: 'standard' | 'srs') => {
