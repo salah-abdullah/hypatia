@@ -4,7 +4,12 @@
       <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
         
         <!-- Header -->
-        <div class="flex items-center justify-end mb-10 max-w-4xl mx-auto w-full">
+        <div class="flex items-center justify-end mb-10 max-w-4xl mx-auto w-full gap-3">
+          <button v-if="isEditMode" @click="showWidgetModal = true" class="flex items-center justify-center py-2 px-3.5 gap-1.5 rounded-full cursor-pointer transition-all duration-200 bg-blue-50/80 text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20 border-none font-bold text-[0.85rem]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Widget
+          </button>
+          
           <button class="flex items-center justify-center p-2 rounded-full cursor-pointer transition-all duration-200 bg-transparent border-none text-slate-500 hover:bg-black/5 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-slate-100" @click="isEditMode = !isEditMode">
             <svg v-if="!isEditMode" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             <span v-else class="text-[0.9rem] font-bold text-blue-500">Done</span>
@@ -112,6 +117,38 @@
           <p>Loading Dashboard...</p>
         </div>
       </div>
+
+      <!-- Widget Selector Modal -->
+      <div v-if="showWidgetModal" class="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity duration-300" @click.self="showWidgetModal = false">
+        <div class="bg-white dark:bg-slate-800 rounded-[24px] w-full max-w-[400px] shadow-[0_20px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.3)] overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+          <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+            <h2 class="text-[1.15rem] font-extrabold text-slate-900 dark:text-slate-50 m-0 tracking-tight">Add Widgets</h2>
+            <button @click="showWidgetModal = false" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700 transition-colors border-none bg-transparent cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="p-3 sm:p-4 flex flex-col gap-1.5 max-h-[65vh] overflow-y-auto">
+            <div v-for="widget in availableWidgets" :key="widget.id" 
+                 @click="toggleWidget(widget.id)"
+                 class="flex items-center justify-between p-3.5 sm:p-4 rounded-[20px] cursor-pointer transition-all duration-200 border-2 active:scale-[0.98]"
+                 :class="dashboardLayout.includes(widget.id) ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-500/5 dark:border-blue-500' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:border-slate-100 dark:hover:border-slate-700/50'">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-[1.3rem] shadow-sm" :class="widget.bgClass">
+                  {{ widget.icon }}
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-[0.95rem] font-bold text-slate-900 dark:text-slate-50">{{ widget.name }}</span>
+                  <span class="text-[0.75rem] text-slate-500 font-medium line-clamp-1">{{ widget.desc }}</span>
+                </div>
+              </div>
+              <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors shrink-0"
+                   :class="dashboardLayout.includes(widget.id) ? 'bg-blue-500 border-blue-500' : 'border-slate-300 dark:border-slate-600'">
+                <svg v-if="dashboardLayout.includes(widget.id)" class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -125,6 +162,23 @@ import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 
 const isEditMode = ref(false);
+const showWidgetModal = ref(false);
+
+const availableWidgets = [
+  { id: 'quick-practice', name: 'Quick Practice', desc: 'Flashcard practice session', icon: '⚡', bgClass: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400' },
+  { id: 'hero-stats', name: 'Hero Stats', desc: 'Global progress & streaks', icon: '🔥', bgClass: 'bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400' },
+  { id: 'insights', name: 'Smart Insights', desc: 'AI-driven learning tips', icon: '💡', bgClass: 'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400' },
+  { id: 'topic-mastery', name: 'Topic Mastery', desc: 'Progress per topic', icon: '📚', bgClass: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400' },
+  { id: 'pipeline', name: 'Learning Pipeline', desc: 'Overview of cards in learning', icon: '📊', bgClass: 'bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400' }
+];
+
+const toggleWidget = (id: string) => {
+  if (dashboardLayout.value.includes(id)) {
+    dashboardLayout.value = dashboardLayout.value.filter((w: string) => w !== id);
+  } else {
+    dashboardLayout.value.push(id);
+  }
+};
 
 const handleReorder = (event: CustomEvent) => {
   const itemMove = dashboardLayout.value.splice(event.detail.from, 1)[0];

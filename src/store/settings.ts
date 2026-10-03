@@ -190,7 +190,7 @@ const loadPersistedSettings = () => {
   if (savedLayout) {
     try {
       const parsed = JSON.parse(savedLayout);
-      if (Array.isArray(parsed) && parsed.length === 5) {
+      if (Array.isArray(parsed)) {
         dashboardLayout.value = parsed;
       }
     } catch (_e) {
