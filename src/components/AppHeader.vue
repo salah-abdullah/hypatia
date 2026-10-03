@@ -92,7 +92,7 @@
                 :key="result.id"
                 class="flex items-center gap-2.5 px-3.5 py-2.5 cursor-pointer transition-colors duration-100 border-none w-full text-left bg-transparent"
                 :class="isDarkMode ? 'hover:bg-slate-950' : 'hover:bg-slate-50'"
-                @mousedown.prevent="goToTopic(result)"
+                @mousedown.prevent="goToTopic()"
               >
                 <span class="text-xl w-7 text-center">{{ result.icon || '📚' }}</span>
                 <div class="flex-1 flex flex-col gap-px">
@@ -313,7 +313,7 @@ const searchResults = computed(() => {
 
 const clearSearch = () => { searchQuery.value = ''; };
 const onSearchBlur = () => { setTimeout(() => { searchFocused.value = false; }, 150); };
-const goToTopic = (_result: any) => {
+const goToTopic = () => {
   clearSearch();
   searchFocused.value = false;
   router.push('/tabs/library');
@@ -362,34 +362,6 @@ watch(totalMastered, (val) => {
   );
 });
 const clearNotifications = () => { notifications.value = []; };
-
-// ── Calendar ──────────────────────────────────────────────────────────────
-const calOffset = ref(0);
-
-const calendarDays = computed(() => {
-  const now = new Date();
-  const target = new Date(now.getFullYear(), now.getMonth() + calOffset.value, 1);
-  const year = target.getFullYear();
-  const month = target.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const todayStr = now.toISOString().split('T')[0];
-  const lastActive = localStorage.getItem('lastActiveDate') || '';
-
-  const days: { date: string | null; label: string; isToday: boolean; hasActivity: boolean }[] = [];
-  for (let i = 0; i < firstDay; i++) days.push({ date: null, label: '', isToday: false, hasActivity: false });
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    days.push({ date: dateStr, label: String(d), isToday: dateStr === todayStr, hasActivity: dateStr === lastActive });
-  }
-  return days;
-});
-
-const calendarMonthLabel = computed(() => {
-  const now = new Date();
-  const target = new Date(now.getFullYear(), now.getMonth() + calOffset.value, 1);
-  return target.toLocaleString('default', { month: 'long', year: 'numeric' });
-});
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const toggleTheme = () => setThemeMode(isDarkMode.value ? 'light' : 'dark');

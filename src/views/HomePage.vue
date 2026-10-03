@@ -161,7 +161,6 @@ import { IonContent, IonPage } from '@ionic/vue';
 import draggable from 'vuedraggable';
 import { isDarkMode, dashboardLayoutLeft, dashboardLayoutRight } from '@/store/settings';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
-import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 
 const isEditMode = ref(false);
@@ -195,11 +194,6 @@ const updateLayout = (colName: string, newLayout: any[]) => {
     dashboardLayoutRight.value = newLayout;
   }
 };
-
-const progressPercentage = computed(() => {
-  if (totalWordsInApp.value === 0) return 0;
-  return Math.round((totalMastered.value / totalWordsInApp.value) * 100);
-});
 
 const topicStats = computed(() => {
   return topics.value.map(topic => {

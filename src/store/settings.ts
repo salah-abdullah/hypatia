@@ -200,7 +200,7 @@ const loadPersistedSettings = () => {
       if (Array.isArray(parsedRight)) {
         dashboardLayoutRight.value = parsedRight.filter(w => w !== 'hero-stats').map(id => typeof id === 'string' ? {id} : id);
       }
-    } catch (_e) {}
+    } catch (_e) { /* ignore */ }
   } else {
     // Migration from old single array
     const savedLayout = localStorage.getItem('dashboardLayout');
@@ -214,7 +214,7 @@ const loadPersistedSettings = () => {
           dashboardLayoutLeft.value = filtered.slice(0, half).map(id => typeof id === 'string' ? {id} : id);
           dashboardLayoutRight.value = filtered.slice(half).map(id => typeof id === 'string' ? {id} : id);
         }
-      } catch (_e) {}
+      } catch (_e) { /* ignore */ }
     }
   }
 };
