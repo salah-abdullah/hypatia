@@ -2,29 +2,30 @@
   <div class="w-full">
     <!-- Toolbar -->
     <div v-if="showToolbar" class="flex items-center justify-end gap-2 mb-4">
-      <button
+      <AppButton
         v-if="editMode"
         :id="`${pageId}-layout-reset`"
         @click="resetLayout"
-        class="flex items-center gap-1.5 py-2 px-3.5 rounded-full cursor-pointer border-none font-bold text-[0.8rem] transition-all duration-200"
-        :class="isDarkMode ? 'bg-slate-700/70 text-slate-300 hover:text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900'"
+        variant="secondary"
+        size="sm"
       >
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         Reset layout
-      </button>
+      </AppButton>
 
-      <button
+      <AppButton
         :id="`${pageId}-layout-edit`"
         @click="editMode = !editMode"
-        class="flex items-center gap-1.5 py-2 px-3.5 rounded-full cursor-pointer border-none font-bold text-[0.8rem] transition-all duration-200"
-        :class="editMode
-          ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.35)]'
-          : (isDarkMode ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20' : 'bg-blue-50 text-blue-600 hover:bg-blue-100')"
+        :variant="editMode ? 'primary' : 'subtle'"
+        size="sm"
       >
         <svg v-if="!editMode" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         {{ editMode ? 'Done' : 'Edit layout' }}
-      </button>
+      </AppButton>
+
+      <!-- Slot for extra buttons in edit mode, like Add Widget -->
+      <slot name="toolbar-actions" :editMode="editMode" />
     </div>
 
     <!-- Columns -->
@@ -145,6 +146,8 @@ const resetLayout = () => {
   layout.left = props.defaultLayout.left.map(id => ({ id }));
   layout.right = props.defaultLayout.right.map(id => ({ id }));
 };
+
+defineExpose({ editMode, layout });
 </script>
 
 <style scoped>
