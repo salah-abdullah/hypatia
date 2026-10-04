@@ -43,9 +43,9 @@
               </div>
             </div>
             <div class="flex items-center gap-3">
-              <button class="bg-transparent border-none text-slate-500 dark:text-slate-400 w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-indigo-600" @click.stop="goToEditTopic(topic.id)" title="Edit Topic">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              </button>
+              <AppButton variant="subtle" icon @click.stop="goToEditTopic(topic.id)" title="Edit Topic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </AppButton>
               <div class="text-slate-300 dark:text-slate-600 flex items-center w-6 h-6">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
               </div>
@@ -53,11 +53,11 @@
           </div>
         </div>
 
-        <button class="fixed bottom-6 right-6 md:bottom-6 md:right-6 w-16 h-16 rounded-full bg-indigo-600 text-white border-none shadow-[0_10px_25px_rgba(79,70,229,0.4)] flex items-center justify-center cursor-pointer transition-transform duration-200 active:scale-95 z-10" @click="openNewTopicModal" title="Create New Topic">
-          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <AppButton fab class="fixed bottom-6 right-6 md:bottom-6 md:right-6 z-10" @click="openNewTopicModal" title="Create New Topic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 5v14M5 12h14"/>
           </svg>
-        </button>
+        </AppButton>
 
       </div>
     </ion-content>
@@ -89,17 +89,17 @@
             </div>
             <div class="flex gap-2">
               <input type="text" v-model="currentTagInput" placeholder="Add a tag... (e.g. grammar)" @keyup.enter="addNewTopicTag" class="flex-1 w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-[1.1rem] outline-none box-border transition-all duration-200 focus:border-indigo-600 focus:shadow-[0_0_0_3px_rgba(79,70,229,0.1)]" />
-              <button class="bg-white dark:bg-slate-800 text-indigo-600 border border-slate-200 dark:border-slate-700 px-5 rounded-2xl font-bold cursor-pointer transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-slate-900" @click="addNewTopicTag">Add</button>
+              <AppButton variant="secondary" @click="addNewTopicTag">Add</AppButton>
             </div>
           </div>
           
           <div class="flex flex-row gap-3 mt-2.5">
-            <button class="flex-1 bg-red-500 text-white border-none rounded-2xl p-4 text-[1.1rem] font-bold cursor-pointer transition-all duration-200 shadow-[0_8px_20px_rgba(239,68,68,0.3)] active:scale-95 active:bg-red-600" @click="showNewTopicModal = false">
+            <AppButton variant="ghost" size="lg" class="flex-1" @click="showNewTopicModal = false">
               Cancel
-            </button>
-            <button class="flex-1 bg-green-500 text-white border-none rounded-2xl p-4 text-[1.1rem] font-bold cursor-pointer shadow-[0_8px_20px_rgba(34,197,94,0.3)] disabled:bg-slate-200 dark:disabled:bg-slate-700 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed" @click="createNewTopic" :disabled="!newTopicTitle.trim()">
+            </AppButton>
+            <AppButton size="lg" class="flex-1" @click="createNewTopic" :disabled="!newTopicTitle.trim()">
               Create Topic
-            </button>
+            </AppButton>
           </div>
         </div>
       </ion-content>

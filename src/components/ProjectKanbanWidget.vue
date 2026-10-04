@@ -14,16 +14,17 @@
       </div>
       
       <Teleport to="body">
-        <button
+        <AppButton
           v-if="isProjectsPage"
           id="new-project-fab"
-          @click="addProject"
+          fab
           class="new-project-fab"
           title="New project"
           aria-label="New project"
+          @click="addProject"
         >
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        </button>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </AppButton>
       </Teleport>
     </div>
 
@@ -72,22 +73,25 @@
             :force-fallback="false"
           >
             <template #item="{ element }">
-              <div class="group bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-blue-300/50 dark:hover:border-blue-500/30 transition-shadow duration-300 flex flex-col">
+              <div
+                @click="goToProject(element.id)"
+                class="cursor-pointer group bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-blue-300/50 dark:hover:border-blue-500/30 transition-shadow duration-300 flex flex-col"
+              >
                   
                 <!-- Card Header -->
                 <div class="flex justify-between items-start mb-1.5 gap-1.5">
-                  <div class="kanban-drag-handle cursor-grab active:cursor-grabbing text-slate-300 hover:text-blue-500 transition-colors mt-0.5 shrink-0 touch-none select-none">
+                  <div @click.stop class="kanban-drag-handle cursor-grab active:cursor-grabbing text-slate-300 hover:text-blue-500 transition-colors mt-0.5 shrink-0 touch-none select-none">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
                   </div>
                   <h5 class="font-bold text-[12px] text-slate-800 dark:text-slate-100 line-clamp-1 flex-1 pr-1">
                     {{ element.title }}
                   </h5>
-                  <button @click="editProject(element)" class="text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 p-1 rounded-lg transition-colors shrink-0 -mt-0.5 cursor-pointer" title="Edit" aria-label="Edit project">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                  </button>
-                  <button @click="deleteProject(element.id, col.id)" class="text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/20 p-1 rounded-lg transition-colors shrink-0 -mt-0.5 -mr-0.5 cursor-pointer" title="Remove" aria-label="Remove project">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                  </button>
+                  <AppButton variant="subtle" icon class="-mt-1" title="Edit" aria-label="Edit project" @click.stop="editProject(element)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </AppButton>
+                  <AppButton variant="danger-subtle" icon class="-mt-1 -mr-1" title="Remove" aria-label="Remove project" @click.stop="deleteProject(element.id, col.id)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  </AppButton>
                 </div>
                 
                 <!-- Description -->
@@ -124,25 +128,6 @@
   right: 20px;
   bottom: calc(76px + env(safe-area-inset-bottom));
   z-index: 300;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.new-project-fab:hover {
-  transform: scale(1.08) rotate(90deg);
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.55);
-}
-.new-project-fab:active {
-  transform: scale(0.94);
 }
 @media (min-width: 768px) {
   .new-project-fab { bottom: 24px; }
@@ -177,9 +162,15 @@ import draggable from 'vuedraggable';
 import { projects, tasks, uid, type Project } from '@/store/projects';
 import { openModal } from '@/store/modal';
 import { editProjectDialog } from '@/services/projectEditor';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
+const router = useRouter();
+
+const goToProject = (id: string) => {
+  router.push('/tabs/projects/' + id);
+};
+
 // Ionic keeps previous pages mounted, so gate the button on the active route
 const isProjectsPage = computed(() => route.path.replace(/\/$/, '') === '/tabs/projects');
 

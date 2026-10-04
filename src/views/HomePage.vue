@@ -5,15 +5,15 @@
         
         <!-- Header -->
         <div class="flex items-center justify-end mb-10 max-w-4xl mx-auto w-full gap-3">
-          <button v-if="isEditMode" @click="showWidgetModal = true" class="flex items-center justify-center py-2 px-3.5 gap-1.5 rounded-full cursor-pointer transition-all duration-200 bg-blue-50/80 text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20 border-none font-bold text-[0.85rem]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <AppButton v-if="isEditMode" @click="showWidgetModal = true" variant="secondary" size="sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             Add Widget
-          </button>
+          </AppButton>
           
-          <button class="flex items-center justify-center p-2 rounded-full cursor-pointer transition-all duration-200 bg-transparent border-none text-slate-500 hover:bg-black/5 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-slate-100" @click="isEditMode = !isEditMode">
-            <svg v-if="!isEditMode" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span v-else class="text-[0.9rem] font-bold text-blue-500">Done</span>
-          </button>
+          <AppButton variant="subtle" :icon="!isEditMode" @click="isEditMode = !isEditMode">
+            <svg v-if="!isEditMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span v-else>Done</span>
+          </AppButton>
         </div>
 
         <div class="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-start" v-if="isDbReady">
@@ -125,9 +125,9 @@
         <div class="bg-white dark:bg-slate-800 rounded-[24px] w-full max-w-[400px] shadow-[0_20px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.3)] overflow-hidden animate-[scaleIn_0.2s_ease-out]">
           <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
             <h2 class="text-[1.15rem] font-extrabold text-slate-900 dark:text-slate-50 m-0 tracking-tight">Add Widgets</h2>
-            <button @click="showWidgetModal = false" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700 transition-colors border-none bg-transparent cursor-pointer">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+            <AppButton variant="subtle" icon class="-mr-2" @click="showWidgetModal = false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </AppButton>
           </div>
           <div class="p-3 sm:p-4 flex flex-col gap-1.5 max-h-[65vh] overflow-y-auto">
             <div v-for="widget in availableWidgets" :key="widget.id" 

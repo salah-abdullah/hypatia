@@ -213,9 +213,7 @@
                   <input id="focus-task-input" v-model="newTask" type="text" maxlength="80" placeholder="What are you working on?"
                     class="flex-1 min-w-0 rounded-xl px-4 py-2.5 text-[0.9rem] font-semibold outline-none border transition-colors"
                     :class="inputCls" />
-                  <button type="submit" id="focus-task-add" aria-label="Add task"
-                    class="px-4 rounded-xl border-none cursor-pointer text-white font-extrabold text-lg transition-transform hover:scale-105 active:scale-95"
-                    :style="{ background: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})` }">+</button>
+                  <AppButton type="submit" id="focus-task-add" aria-label="Add task" variant="primary" class="!px-4 !text-lg font-extrabold" :style="{ background: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})` }">+</AppButton>
                 </form>
 
                 <ul v-if="tasks.length" class="list-none m-0 p-0 flex flex-col gap-2 max-h-64 overflow-y-auto">
@@ -230,10 +228,9 @@
                     </button>
                     <span class="flex-1 min-w-0 truncate text-[0.88rem] font-semibold" :class="t.done ? 'line-through opacity-50 ' + txt2 : txt2">{{ t.text }}</span>
                     <span v-if="t.pomodoros" class="text-[0.72rem] font-extrabold px-2 py-0.5 rounded-full shrink-0" :class="isDarkMode ? 'bg-rose-500/15 text-rose-300' : 'bg-rose-50 text-rose-500'">🍅 {{ t.pomodoros }}</span>
-                    <button type="button" aria-label="Delete task" @click.stop="removeTask(t.id)"
-                      class="opacity-0 group-hover:opacity-100 focus:opacity-100 bg-transparent border-none cursor-pointer text-slate-400 hover:text-rose-500 transition-opacity p-1">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                    </button>
+                    <AppButton type="button" variant="danger-subtle" icon size="sm" aria-label="Delete task" @click.stop="removeTask(t.id)" class="opacity-0 group-hover:opacity-100 focus:opacity-100">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </AppButton>
                   </li>
                 </ul>
                 <p v-else class="m-0 text-[0.85rem] font-medium text-center py-4" :class="sub">No tasks yet. Add one and select it to link your sessions.</p>
@@ -251,18 +248,15 @@
                 <form class="flex gap-2 mb-3" @submit.prevent="addNote">
                   <input id="focus-note-input" v-model="newNote" type="text" maxlength="160" placeholder="Jot it down…"
                     class="flex-1 min-w-0 rounded-xl px-4 py-2.5 text-[0.9rem] font-semibold outline-none border transition-colors" :class="inputCls" />
-                  <button type="submit" id="focus-note-add" aria-label="Add note"
-                    class="px-4 rounded-xl border-none cursor-pointer font-extrabold text-[0.85rem] transition-transform hover:scale-105 active:scale-95"
-                    :class="isDarkMode ? 'bg-slate-700 text-slate-100' : 'bg-slate-900 text-white'">Save</button>
+                  <AppButton type="submit" id="focus-note-add" aria-label="Add note" variant="primary">Save</AppButton>
                 </form>
                 <ul v-if="notes.length" class="list-none m-0 p-0 flex flex-col gap-2 max-h-48 overflow-y-auto">
                   <li v-for="n in notes" :key="n.id" class="group flex items-start gap-2 rounded-xl px-3 py-2 text-[0.85rem] font-medium" :class="[inset, txt2]">
                     <span class="flex-1 break-words">{{ n.text }}</span>
                     <span class="text-[0.68rem] font-bold shrink-0 mt-0.5" :class="sub">{{ timeOf(n.time) }}</span>
-                    <button type="button" aria-label="Delete note" @click="notes = notes.filter(x => x.id !== n.id)"
-                      class="opacity-0 group-hover:opacity-100 focus:opacity-100 bg-transparent border-none cursor-pointer text-slate-400 hover:text-rose-500 transition-opacity p-0.5">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                    </button>
+                    <AppButton type="button" variant="danger-subtle" icon size="sm" aria-label="Delete note" @click="notes = notes.filter(x => x.id !== n.id)" class="opacity-0 group-hover:opacity-100 focus:opacity-100">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </AppButton>
                   </li>
                 </ul>
               </section>

@@ -5,19 +5,19 @@
         
         <!-- Header -->
         <div class="flex items-center justify-between mb-8">
-          <button class="bg-white dark:bg-slate-800 border-none w-12 h-12 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] cursor-pointer transition-all duration-250 hover:text-slate-900 dark:hover:text-slate-50 hover:-translate-x-1" @click="goBack">
-            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
+          <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
+            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
-          </button>
+          </AppButton>
           <h1 class="text-[1.8rem] font-bold text-slate-900 dark:text-slate-50 m-0">Add Card</h1>
           <div style="width: 48px"></div> <!-- Spacer -->
         </div>
 
         <div class="flex flex-col gap-6 max-w-[600px] w-full mx-auto">
           <div class="flex bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] gap-2">
-            <button class="flex-1 bg-transparent border-none p-3 rounded-xl text-slate-500 dark:text-slate-400 font-semibold text-[1rem] font-inherit cursor-pointer transition-all duration-200" :class="cardType === 'language' ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] dark:bg-blue-600 dark:shadow-[0_4px_12px_rgba(37,99,235,0.4)]' : ''" @click="cardType = 'language'">Language Card</button>
-            <button class="flex-1 bg-transparent border-none p-3 rounded-xl text-slate-500 dark:text-slate-400 font-semibold text-[1rem] font-inherit cursor-pointer transition-all duration-200" :class="cardType === 'standard' ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] dark:bg-blue-600 dark:shadow-[0_4px_12px_rgba(37,99,235,0.4)]' : ''" @click="cardType = 'standard'">Standard Q&A</button>
+            <AppButton class="flex-1" :variant="cardType === 'language' ? 'primary' : 'ghost'" @click="cardType = 'language'">Language Card</AppButton>
+            <AppButton class="flex-1" :variant="cardType === 'standard' ? 'primary' : 'ghost'" @click="cardType = 'standard'">Standard Q&A</AppButton>
           </div>
 
           <template v-if="cardType === 'language'">
@@ -73,14 +73,14 @@
               </div>
               <div class="flex gap-2">
                 <input type="text" class="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-50 text-[1rem] font-inherit transition-all duration-200 box-border outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]" v-model="currentTagInput" placeholder="Add a tag... (e.g. verb)" @keyup.enter="addTag" />
-                <button class="bg-white dark:bg-slate-800 text-blue-500 border border-slate-200 dark:border-slate-700 px-5 rounded-xl font-semibold cursor-pointer transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-900" @click="addTag">Add</button>
+                <AppButton variant="secondary" @click="addTag">Add</AppButton>
               </div>
             </div>
           </div>
 
-          <button class="mt-4 bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none py-4 px-6 rounded-2xl text-[1.1rem] font-semibold cursor-pointer shadow-[0_10px_25px_rgba(59,130,246,0.3)] transition-all duration-200 hover:not-disabled:-translate-y-0.5 hover:not-disabled:shadow-[0_15px_35px_rgba(59,130,246,0.4)] disabled:bg-none disabled:bg-slate-200 disabled:dark:bg-slate-700 disabled:text-slate-500 disabled:dark:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed" @click="saveCard" :disabled="!isFormValid">
+          <AppButton block size="lg" class="mt-4" @click="saveCard" :disabled="!isFormValid">
             Save Card
-          </button>
+          </AppButton>
         </div>
 
       </div>

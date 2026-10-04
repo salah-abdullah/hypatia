@@ -21,9 +21,9 @@
         <h2 class="text-[1.5rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-3">Start a Conversation</h2>
         <p class="text-slate-500 dark:text-slate-400 m-0 mb-8 leading-relaxed text-[1rem]">Ask questions about your flashcards, practice your language skills, or just chat with the AI.</p>
         <div class="flex flex-col gap-3 w-full max-w-[300px]">
-          <button class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 text-[0.95rem] font-medium text-slate-900 dark:text-slate-50 shadow-sm transition-all duration-200 cursor-pointer active:bg-slate-200 dark:active:bg-slate-700 active:scale-95" @click="sendSuggestion('Let\'s practice some Spanish phrases.')">Practice Spanish</button>
-          <button class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 text-[0.95rem] font-medium text-slate-900 dark:text-slate-50 shadow-sm transition-all duration-200 cursor-pointer active:bg-slate-200 dark:active:bg-slate-700 active:scale-95" @click="sendSuggestion('Can you quiz me on history?')">Quiz me</button>
-          <button class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 text-[0.95rem] font-medium text-slate-900 dark:text-slate-50 shadow-sm transition-all duration-200 cursor-pointer active:bg-slate-200 dark:active:bg-slate-700 active:scale-95" @click="sendSuggestion('How do I memorize vocabulary faster?')">Study tips</button>
+          <AppButton block variant="secondary" @click="sendSuggestion('Let\'s practice some Spanish phrases.')">Practice Spanish</AppButton>
+          <AppButton block variant="secondary" @click="sendSuggestion('Can you quiz me on history?')">Quiz me</AppButton>
+          <AppButton block variant="secondary" @click="sendSuggestion('How do I memorize vocabulary faster?')">Study tips</AppButton>
         </div>
       </div>
 
@@ -61,11 +61,11 @@
         
         <div class="flex justify-start pb-1.5 pl-1.5">
           <div class="relative z-[100]">
-            <button class="flex items-center gap-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl py-1 px-2.5 text-[0.85rem] font-semibold text-slate-900 dark:text-slate-50 cursor-pointer transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-600 hover:border-blue-500 active:translate-y-px" @click="isDropdownOpen = !isDropdownOpen">
+            <AppButton variant="secondary" size="sm" @click="isDropdownOpen = !isDropdownOpen">
               <span class="text-[1rem]">{{ currentAiIcon }}</span>
               <span class="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]">{{ currentAiName }}</span>
               <svg class="text-slate-500 transition-transform duration-300" :class="{ 'rotate-180': isDropdownOpen }" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </button>
+            </AppButton>
             
             <div class="absolute bottom-[calc(100%+8px)] left-0 min-w-[240px] bg-white dark:bg-slate-800 rounded-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_-10px_30px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-700 p-2 opacity-0 invisible translate-y-2.5 scale-95 origin-bottom-left transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="{ 'opacity-100 visible translate-y-0 scale-100': isDropdownOpen }">
               <div class="text-[0.75rem] font-bold uppercase text-slate-400 py-2 px-3 tracking-[0.5px]">Select AI Engine</div>
@@ -119,14 +119,15 @@
             rows="1"
             class="flex-1 bg-transparent border-none p-1.5 text-[1rem] text-slate-900 dark:text-slate-50 resize-none outline-none max-h-[120px] min-h-[24px] placeholder-slate-400"
           ></textarea>
-          <button 
-            class="bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 border-none w-[38px] h-[38px] rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 ml-2"
-            :class="{ 'bg-gradient-to-br from-blue-500 to-indigo-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(59,130,246,0.4)]': inputText.trim().length > 0 }"
+          <AppButton 
+            variant="primary" 
+            fab 
+            class="!w-[38px] !h-[38px] ml-2 shrink-0" 
             @click="sendMessage"
             :disabled="isTyping || inputText.trim().length === 0"
           >
             <ion-icon :icon="sendOutline" class="text-[1.2rem] ml-0.5"></ion-icon>
-          </button>
+          </AppButton>
         </div>
         
       </div>

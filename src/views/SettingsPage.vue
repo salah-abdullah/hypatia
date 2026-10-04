@@ -22,27 +22,9 @@
           <div class="flex items-center gap-5">
             <span class="text-[0.85rem] font-bold uppercase tracking-wider" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Theme</span>
             <div class="flex gap-3 flex-wrap">
-              <button 
-                class="border-none px-5 py-2.5 rounded-full text-[0.95rem] font-semibold cursor-pointer transition-all duration-250 hover:bg-slate-200 dark:hover:bg-slate-600" 
-                :class="themeMode === 'auto' ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] -translate-y-px' : (isDarkMode ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-500')" 
-                @click="setThemeMode('auto')"
-              >
-                Auto
-              </button>
-              <button 
-                class="border-none px-5 py-2.5 rounded-full text-[0.95rem] font-semibold cursor-pointer transition-all duration-250 hover:bg-slate-200 dark:hover:bg-slate-600" 
-                :class="themeMode === 'light' ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] -translate-y-px' : (isDarkMode ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-500')" 
-                @click="setThemeMode('light')"
-              >
-                Light
-              </button>
-              <button 
-                class="border-none px-5 py-2.5 rounded-full text-[0.95rem] font-semibold cursor-pointer transition-all duration-250 hover:bg-slate-200 dark:hover:bg-slate-600" 
-                :class="themeMode === 'dark' ? 'bg-blue-500 text-white shadow-[0_4px_12px_rgba(59,130,246,0.3)] -translate-y-px' : (isDarkMode ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-500')" 
-                @click="setThemeMode('dark')"
-              >
-                Dark
-              </button>
+              <AppButton :variant="themeMode === 'auto' ? 'primary' : 'ghost'" @click="setThemeMode('auto')">Auto</AppButton>
+              <AppButton :variant="themeMode === 'light' ? 'primary' : 'ghost'" @click="setThemeMode('light')">Light</AppButton>
+              <AppButton :variant="themeMode === 'dark' ? 'primary' : 'ghost'" @click="setThemeMode('dark')">Dark</AppButton>
             </div>
           </div>
         </div>
@@ -103,9 +85,9 @@
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Engine Configuration</h2>
           
           <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-            <button class="flex-1 py-3 px-4 border-none rounded-xl text-[0.95rem] font-semibold cursor-pointer transition-all duration-200" :class="aiMode === 'cloud' ? (isDarkMode ? 'bg-blue-600 text-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]' : 'bg-blue-50 text-blue-700 shadow-[0_2px_8px_rgba(59,130,246,0.15)]') : (isDarkMode ? 'bg-transparent text-slate-400 hover:bg-slate-700' : 'bg-transparent text-slate-500 hover:bg-slate-50')" @click="setAiMode('cloud')">Cloud (Gemini)</button>
-            <button class="flex-1 py-3 px-4 border-none rounded-xl text-[0.95rem] font-semibold cursor-pointer transition-all duration-200" :class="aiMode === 'local' ? (isDarkMode ? 'bg-blue-600 text-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]' : 'bg-blue-50 text-blue-700 shadow-[0_2px_8px_rgba(59,130,246,0.15)]') : (isDarkMode ? 'bg-transparent text-slate-400 hover:bg-slate-700' : 'bg-transparent text-slate-500 hover:bg-slate-50')" @click="setAiMode('local')">Local (WebGPU)</button>
-            <button class="flex-1 py-3 px-4 border-none rounded-xl text-[0.95rem] font-semibold cursor-pointer transition-all duration-200" :class="aiMode === 'chrome' ? (isDarkMode ? 'bg-blue-600 text-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]' : 'bg-blue-50 text-blue-700 shadow-[0_2px_8px_rgba(59,130,246,0.15)]') : (isDarkMode ? 'bg-transparent text-slate-400 hover:bg-slate-700' : 'bg-transparent text-slate-500 hover:bg-slate-50')" @click="setAiMode('chrome')">Chrome (Native)</button>
+            <AppButton class="flex-1" :variant="aiMode === 'cloud' ? 'primary' : 'subtle'" @click="setAiMode('cloud')">Cloud (Gemini)</AppButton>
+            <AppButton class="flex-1" :variant="aiMode === 'local' ? 'primary' : 'subtle'" @click="setAiMode('local')">Local (WebGPU)</AppButton>
+            <AppButton class="flex-1" :variant="aiMode === 'chrome' ? 'primary' : 'subtle'" @click="setAiMode('chrome')">Chrome (Native)</AppButton>
           </div>
 
           <div v-if="aiMode === 'cloud'" class="flex flex-col gap-2 mb-2">
@@ -165,19 +147,18 @@
             
               <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.</p>
               
-              <button class="flex items-center justify-center gap-2 w-full py-3.5 px-5 bg-blue-500 text-white rounded-xl font-bold cursor-pointer transition-all hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
+              <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (isDownloadingModel ? 'Starting Download...' : 'Download Local Model') }}
-              </button>
+              </AppButton>
 
               <div v-if="downloadedModels.length > 0" class="mt-6">
                 <h3 class="text-[0.95rem] font-semibold mb-2" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">Installed Models</h3>
                 <div class="flex justify-between items-center bg-slate-100 dark:bg-slate-800 p-2 px-3 rounded-lg mb-1.5" v-for="model in downloadedModels" :key="model">
                   <span class="text-[0.85rem] font-medium" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">{{ model }}</span>
-                  <button class="bg-transparent border-none text-red-500 p-1 cursor-pointer flex items-center disabled:opacity-50" @click="handleDeleteLocalModel(model)" :disabled="isDeletingModel === model">
-                    <span v-if="isDeletingModel === model" class="w-4 h-4 border-2 border-slate-200 border-t-red-500 rounded-full animate-spin"></span>
-                    <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  </button>
+                  <AppButton variant="danger-subtle" size="sm" icon title="Delete model" aria-label="Delete model" @click="handleDeleteLocalModel(model)" :loading="isDeletingModel === model">
+                    <svg v-if="isDeletingModel !== model" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </AppButton>
                 </div>
               </div>
             </div>
@@ -234,22 +215,21 @@
           </div>
 
           <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-            <button class="flex-1 py-3 px-4 border-none rounded-xl text-[0.95rem] font-semibold cursor-pointer transition-all duration-200" :class="promptType === 'language' ? (isDarkMode ? 'bg-blue-600 text-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]' : 'bg-blue-50 text-blue-700 shadow-[0_2px_8px_rgba(59,130,246,0.15)]') : (isDarkMode ? 'bg-transparent text-slate-400 hover:bg-slate-700' : 'bg-transparent text-slate-500 hover:bg-slate-50')" @click="promptType = 'language'">Language Deck</button>
-            <button class="flex-1 py-3 px-4 border-none rounded-xl text-[0.95rem] font-semibold cursor-pointer transition-all duration-200" :class="promptType === 'general' ? (isDarkMode ? 'bg-blue-600 text-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]' : 'bg-blue-50 text-blue-700 shadow-[0_2px_8px_rgba(59,130,246,0.15)]') : (isDarkMode ? 'bg-transparent text-slate-400 hover:bg-slate-700' : 'bg-transparent text-slate-500 hover:bg-slate-50')" @click="promptType = 'general'">General Deck</button>
+            <AppButton class="flex-1" :variant="promptType === 'language' ? 'primary' : 'subtle'" @click="promptType = 'language'">Language Deck</AppButton>
+            <AppButton class="flex-1" :variant="promptType === 'general' ? 'primary' : 'subtle'" @click="promptType = 'general'">General Deck</AppButton>
           </div>
           
           <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
             <textarea readonly class="w-full p-3 font-mono text-[0.8rem] bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg resize-y min-h-[120px] max-h-[300px] outline-none" :value="aiPromptText"></textarea>
             <div class="flex gap-2 mt-2">
-              <button class="flex-[2] flex items-center justify-center gap-2 py-3 px-5 bg-blue-500 text-white rounded-xl font-bold cursor-pointer transition-all hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed" @click="generateTopic" :disabled="isGlobalGenerating">
+              <AppButton class="flex-[2]" @click="generateTopic" :disabled="isGlobalGenerating" :loading="isGlobalGenerating">
                 <svg v-if="!isGlobalGenerating" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                <span v-if="isGlobalGenerating" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                 {{ isGlobalGenerating ? 'Generating...' : 'Generate Automatically' }}
-              </button>
-              <button class="flex-1 flex items-center justify-center gap-2 py-3 px-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed" @click="copyPrompt" :disabled="isGlobalGenerating">
+              </AppButton>
+              <AppButton class="flex-1" variant="ghost" @click="copyPrompt" :disabled="isGlobalGenerating">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 {{ copyButtonText }}
-              </button>
+              </AppButton>
             </div>
           </div>
         </div>
@@ -260,21 +240,21 @@
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
           <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Data Management</h2>
           <div class="flex flex-col gap-3">
-            <button class="flex items-center justify-center gap-2 py-3.5 px-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-700" @click="handleExport">
+            <AppButton variant="ghost" size="lg" @click="handleExport">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Export JSON Data
-            </button>
+            </AppButton>
             <div class="relative">
-              <button class="flex items-center justify-center gap-2 w-full py-3.5 px-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-700" @click="triggerFileInput">
+              <AppButton variant="ghost" size="lg" block @click="triggerFileInput">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 Import JSON Data
-              </button>
+              </AppButton>
               <input type="file" ref="fileInput" @change="handleImport" accept=".json" class="hidden" />
             </div>
-            <button class="flex items-center justify-center gap-2 py-3.5 px-5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-xl font-bold cursor-pointer transition-all hover:bg-red-100 dark:hover:bg-red-900/40" @click="handleReset">
+            <AppButton variant="danger" size="lg" @click="handleReset">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               Reset All Data
-            </button>
+            </AppButton>
           </div>
         </div>
         </template>

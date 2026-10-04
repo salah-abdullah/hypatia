@@ -24,9 +24,9 @@
                   <li v-for="(item, idx) in modalValues[field.key]" :key="idx" class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700">
                     <input type="checkbox" v-model="item.completed" class="w-4 h-4 accent-blue-500 shrink-0 cursor-pointer" />
                     <input type="text" v-model="item.title" class="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-slate-700 dark:text-slate-200" :class="item.completed ? 'line-through opacity-60' : ''" @keydown.enter.prevent />
-                    <button type="button" class="modal-icon-btn" title="Remove" aria-label="Remove" @click="modalValues[field.key].splice(idx, 1)">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    </button>
+                    <AppButton variant="danger-subtle" size="sm" icon title="Remove" aria-label="Remove" @click="modalValues[field.key].splice(idx, 1)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </AppButton>
                   </li>
                 </ul>
                 <div class="flex gap-2">
@@ -37,7 +37,7 @@
                     class="modal-input"
                     @keydown.enter.prevent="addItem(field.key)"
                   />
-                  <button type="button" class="modal-btn modal-btn--secondary" @click="addItem(field.key)">Add</button>
+                  <AppButton variant="secondary" @click="addItem(field.key)">Add</AppButton>
                 </div>
               </div>
               <select v-else-if="field.type === 'select'" v-model="modalValues[field.key]" class="modal-input">
@@ -47,9 +47,9 @@
                 <ul v-if="modalValues[field.key].length" class="mb-2 space-y-1 max-h-32 overflow-y-auto">
                   <li v-for="(item, idx) in modalValues[field.key]" :key="idx" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200">
                     <span class="truncate">{{ item }}</span>
-                    <button type="button" class="modal-icon-btn" title="Remove" aria-label="Remove" @click="modalValues[field.key].splice(idx, 1)">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    </button>
+                    <AppButton variant="danger-subtle" size="sm" icon title="Remove" aria-label="Remove" @click="modalValues[field.key].splice(idx, 1)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </AppButton>
                   </li>
                 </ul>
                 <div class="flex gap-2">
@@ -60,7 +60,7 @@
                     class="modal-input"
                     @keydown.enter.prevent="addItem(field.key)"
                   />
-                  <button type="button" class="modal-btn modal-btn--secondary" @click="addItem(field.key)">Add</button>
+                  <AppButton variant="secondary" @click="addItem(field.key)">Add</AppButton>
                 </div>
               </div>
               <textarea
@@ -83,12 +83,12 @@
           </div>
 
           <div class="flex justify-end gap-3 mt-6">
-            <button type="button" class="modal-btn modal-btn--ghost" @click="closeModal(false)">
+            <AppButton variant="ghost" @click="closeModal(false)">
               {{ modalOptions.cancelText || 'Cancel' }}
-            </button>
-            <button type="submit" :disabled="!isValid" class="modal-btn modal-btn--primary">
+            </AppButton>
+            <AppButton type="submit" :disabled="!isValid">
               {{ modalOptions.confirmText || 'OK' }}
-            </button>
+            </AppButton>
           </div>
         </form>
       </div>
@@ -138,67 +138,6 @@ window.addEventListener('keydown', (e) => {
 </script>
 
 <style scoped>
-.modal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 1.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  border: 1px solid transparent;
-  border-radius: 0.85rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-.modal-btn:active:not(:disabled) { transform: scale(0.96); }
-.modal-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35); }
-.modal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.modal-btn--primary {
-  color: #fff;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
-}
-.modal-btn--primary:hover:not(:disabled) {
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.5);
-  transform: translateY(-1px);
-}
-
-.modal-btn--ghost {
-  color: rgb(71 85 105);
-  background: rgb(241 245 249);
-}
-.modal-btn--ghost:hover { background: rgb(226 232 240); }
-:global(.dark) .modal-btn--ghost { color: rgb(203 213 225); background: rgb(51 65 85); }
-:global(.dark) .modal-btn--ghost:hover { background: rgb(71 85 105); }
-
-.modal-btn--secondary {
-  min-height: 40px;
-  padding: 0 1.1rem;
-  color: rgb(79 70 229);
-  background: rgba(99, 102, 241, 0.1);
-}
-.modal-btn--secondary:hover { background: rgba(99, 102, 241, 0.2); }
-:global(.dark) .modal-btn--secondary { color: rgb(165 180 252); }
-
-.modal-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: 0.6rem;
-  background: transparent;
-  color: rgb(148 163 184);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.modal-icon-btn:hover { background: rgba(239, 68, 68, 0.12); color: rgb(239 68 68); }
-
 .modal-input {
   width: 100%;
   padding: 0.7rem 0.9rem;

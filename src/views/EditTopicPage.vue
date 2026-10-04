@@ -5,11 +5,9 @@
         
         <!-- Header -->
         <div class="flex items-center justify-between mb-8">
-          <button class="bg-white dark:bg-slate-800 border-none w-12 h-12 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] cursor-pointer transition-all duration-250 hover:text-slate-900 dark:hover:text-slate-50 hover:-translate-x-1" @click="goBack">
-            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-          </button>
+          <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </AppButton>
           <h1 class="text-[1.8rem] font-bold text-slate-900 dark:text-slate-50 m-0">Edit Topic</h1>
           <div style="width: 48px"></div>
         </div>
@@ -32,14 +30,14 @@
               </div>
               <div class="flex gap-2">
                 <input type="text" v-model="newTopicTag" placeholder="Add a tag..." @keyup.enter="addTopicTag" class="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 py-2 px-3 rounded-lg text-[0.9rem] outline-none focus:border-blue-500" />
-                <button class="bg-blue-500 text-white border-none py-2 px-4 rounded-lg text-[0.9rem] font-semibold cursor-pointer hover:bg-blue-600" @click="addTopicTag">Add</button>
+                <AppButton variant="secondary" @click="addTopicTag">Add</AppButton>
               </div>
             </div>
 
-            <button class="w-full bg-red-500/10 text-red-500 border border-red-500/20 py-3.5 px-6 rounded-xl text-[1rem] font-semibold cursor-pointer flex items-center justify-center gap-2 mt-2 transition-all duration-200 hover:bg-red-500 hover:text-white" @click="handleDeleteTopic">
-              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              Delete Entire Topic
-            </button>
+            <AppButton variant="danger-subtle" block size="lg" class="mt-2" @click="handleDeleteTopic">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Delete Topic
+            </AppButton>
           </div>
 
           <div class="flex flex-col gap-4 mb-5">
@@ -48,10 +46,10 @@
                 <h3 class="text-[1.25rem] font-bold text-slate-900 dark:text-slate-50 m-0">Cards ({{ currentTopic.cards.length }})</h3>
               </div>
 
-              <button class="w-full flex items-center justify-center gap-2 bg-indigo-500 text-white border-none p-3.5 rounded-xl font-semibold text-[1rem] cursor-pointer transition-all duration-200 hover:shadow-md active:scale-95" @click="goToAddCard">
-                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                Add Card
-              </button>
+              <AppButton block size="lg" @click="goToAddCard">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add New Card
+              </AppButton>
               
               <div class="flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 px-3.5 transition-all duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-[18px] h-[18px] text-slate-500 dark:text-slate-400 mr-2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -70,12 +68,12 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button class="bg-transparent border-none text-blue-500 cursor-pointer p-2 rounded-full flex items-center justify-center transition-all duration-200 opacity-70 hover:bg-blue-500/10 hover:opacity-100" @click="editCard(card.id)" title="Edit Card">
-                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                  </button>
-                  <button class="bg-transparent border-none text-red-500 cursor-pointer p-2 rounded-full flex items-center justify-center transition-all duration-200 opacity-60 ml-3 hover:bg-red-500/10 hover:opacity-100" @click="handleDeleteCard(card.id)" title="Delete Card">
-                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  </button>
+                  <AppButton variant="subtle" icon @click="editCard(card.id)" title="Edit Card">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </AppButton>
+                  <AppButton variant="danger-subtle" icon class="ml-2" @click="handleDeleteCard(card.id)" title="Delete Card">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  </AppButton>
                 </div>
               </div>
             </div>

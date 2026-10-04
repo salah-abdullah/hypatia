@@ -3,15 +3,10 @@
     <ion-content class="ion-padding" :class="isDarkMode ? 'dark bg-slate-900' : 'bg-slate-50'">
       <div class="max-w-3xl mx-auto pb-24 lg:pb-8 pt-4 lg:pt-8 px-4 lg:px-0">
 
-        <button
-          id="project-back"
-          class="flex items-center gap-1.5 text-sm font-semibold mb-5 cursor-pointer bg-transparent border-none transition-colors"
-          :class="isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'"
-          @click="router.push('/tabs/projects')"
-        >
+        <AppButton id="project-back" variant="subtle" size="sm" class="mb-4 -ml-2" @click="router.push('/tabs/projects')">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
           Projects
-        </button>
+        </AppButton>
 
         <div v-if="!project" class="text-center py-20" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
           Project not found.
@@ -30,10 +25,10 @@
                     'bg-emerald-100 text-emerald-700': project.status === 'done'
                   }">{{ statusLabel }}</span>
               </div>
-              <button id="project-edit" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold cursor-pointer border-none bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20 transition-colors" @click="edit">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <AppButton id="project-edit" variant="secondary" size="sm" class="shrink-0" @click="edit">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Edit
-              </button>
+              </AppButton>
             </div>
 
             <p v-if="project.description" class="mt-4 text-sm leading-relaxed whitespace-pre-line" :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'">{{ project.description }}</p>
@@ -68,7 +63,7 @@
                 class="flex-1 px-3 py-2 text-sm rounded-xl border outline-none transition focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
                 :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-300 text-slate-900'"
               />
-              <button type="submit" class="px-4 rounded-xl text-sm font-semibold text-white border-none cursor-pointer bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 active:scale-95 transition-all">Add</button>
+              <AppButton type="submit">Add</AppButton>
             </form>
 
             <p v-if="projectTasks.length === 0" class="text-sm text-slate-400 text-center py-6">No tasks yet.</p>
@@ -82,9 +77,9 @@
               >
                 <input type="checkbox" :checked="t.completed" class="w-4 h-4 accent-blue-500 cursor-pointer" @change="toggleTask(t)" />
                 <span class="flex-1 text-sm break-words" :class="t.completed ? 'line-through text-slate-400' : (isDarkMode ? 'text-slate-100' : 'text-slate-800')">{{ t.title }}</span>
-                <button class="text-slate-400 hover:text-red-500 p-1 rounded-lg cursor-pointer bg-transparent border-none transition-colors" title="Delete task" @click="deleteTask(t.id)">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                </button>
+                <AppButton variant="danger-subtle" size="sm" icon title="Remove task" aria-label="Remove task" @click="deleteTask(t.id)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </AppButton>
               </li>
             </ul>
           </div>
