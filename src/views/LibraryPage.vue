@@ -53,102 +53,57 @@
           </div>
         </div>
 
-        <AppButton fab class="fixed bottom-6 right-6 md:bottom-6 md:right-6 z-10" @click="openNewTopicModal" title="Create New Topic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-        </AppButton>
+        <Teleport to="body">
+          <AppButton
+            v-if="isLibraryPage"
+            id="new-topic-fab"
+            fab
+            class="new-topic-fab"
+            title="Create New Topic"
+            aria-label="Create New Topic"
+            @click="openNewTopicModal"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </AppButton>
+        </Teleport>
 
       </div>
     </ion-content>
 
-    <!-- Native Ionic Modal for full screen form -->
-    <ion-modal :is-open="showNewTopicModal" @didDismiss="showNewTopicModal = false" class="new-topic-modal" :class="{ dark: isDarkMode }">
-      <ion-header class="ion-no-border bg-slate-50 dark:bg-slate-900">
-        <ion-toolbar class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white" style="--background: transparent;">
-          <ion-title class="font-bold">New Topic</ion-title>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding bg-slate-50 dark:bg-slate-900" style="--background: transparent;">
-        <div class="py-4">
-          <div class="mb-6">
-            <label class="block text-[0.95rem] font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Topic Title</label>
-            <input type="text" v-model="newTopicTitle" placeholder="e.g., Spanish Verbs" autofocus class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-[1.1rem] outline-none box-border transition-all duration-200 focus:border-indigo-600 focus:shadow-[0_0_0_3px_rgba(79,70,229,0.1)]" />
-          </div>
-          <div class="mb-6">
-            <label class="block text-[0.95rem] font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Icon (Emoji)</label>
-            <input type="text" v-model="newTopicIcon" placeholder="e.g., 🇪🇸" maxlength="4" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-[1.1rem] outline-none box-border transition-all duration-200 focus:border-indigo-600 focus:shadow-[0_0_0_3px_rgba(79,70,229,0.1)]" />
-          </div>
-          <div class="mb-6">
-            <label class="block text-[0.95rem] font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Tags</label>
-            <div class="flex flex-wrap gap-2 mb-3" v-if="newTopicTags.length > 0">
-              <span class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white py-1.5 px-3 rounded-2xl text-[0.85rem] font-semibold flex items-center gap-1.5 border border-slate-200 dark:border-slate-700" v-for="tag in newTopicTags" :key="tag">
-                #{{ tag }}
-                <button class="bg-transparent border-none text-slate-500 dark:text-slate-400 text-[1.1rem] leading-none px-0.5 cursor-pointer flex items-center hover:text-red-500" @click="removeNewTopicTag(tag)">×</button>
-              </span>
-            </div>
-            <div class="flex gap-2">
-              <input type="text" v-model="currentTagInput" placeholder="Add a tag... (e.g. grammar)" @keyup.enter="addNewTopicTag" class="flex-1 w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-[1.1rem] outline-none box-border transition-all duration-200 focus:border-indigo-600 focus:shadow-[0_0_0_3px_rgba(79,70,229,0.1)]" />
-              <AppButton variant="secondary" @click="addNewTopicTag">Add</AppButton>
-            </div>
-          </div>
-          
-          <div class="flex flex-row gap-3 mt-2.5">
-            <AppButton variant="ghost" size="lg" class="flex-1" @click="showNewTopicModal = false">
-              Cancel
-            </AppButton>
-            <AppButton size="lg" class="flex-1" @click="createNewTopic" :disabled="!newTopicTitle.trim()">
-              Create Topic
-            </AppButton>
-          </div>
-        </div>
-      </ion-content>
-    </ion-modal>
 
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonModal } from '@ionic/vue';
-import { onMounted, ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { IonPage, IonContent } from '@ionic/vue';
+import { ref, onMounted, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { topics, isDbReady, loadDatabase, addTopic } from '@/store/database';
 import { isDarkMode } from '@/store/settings';
+import { openModal } from '@/store/modal';
 
+const route = useRoute();
 const router = useRouter();
 
+// Ionic keeps previous pages mounted, so gate the button on the active route
+const isLibraryPage = computed(() => route.path.replace(/\/$/, '') === '/tabs/library');
+
 const searchQuery = ref('');
-const showNewTopicModal = ref(false);
-const newTopicTitle = ref('');
-const newTopicIcon = ref('');
-const newTopicTags = ref<string[]>([]);
-const currentTagInput = ref('');
+const openNewTopicModal = async () => {
+  const result = await openModal({
+    title: 'New Topic',
+    confirmText: 'Create Topic',
+    fields: [
+      { key: 'title', label: 'Topic Title', placeholder: 'e.g., Spanish Verbs', required: true },
+      { key: 'icon', label: 'Icon (Emoji)', placeholder: 'e.g., 🇪🇸' },
+      { key: 'tags', label: 'Tags', type: 'list', placeholder: 'Add a tag... (e.g. grammar)' }
+    ]
+  });
 
-const openNewTopicModal = () => {
-  newTopicTitle.value = '';
-  newTopicIcon.value = '';
-  newTopicTags.value = [];
-  currentTagInput.value = '';
-  showNewTopicModal.value = true;
-};
-
-const addNewTopicTag = () => {
-  const tag = currentTagInput.value.trim();
-  if (tag && !newTopicTags.value.includes(tag)) {
-    newTopicTags.value.push(tag);
+  if (result) {
+    const icon = (result.icon as string).trim() || '📚';
+    await addTopic((result.title as string).trim(), icon, result.tags || []);
   }
-  currentTagInput.value = '';
-};
-
-const removeNewTopicTag = (tagToRemove: string) => {
-  newTopicTags.value = newTopicTags.value.filter(t => t !== tagToRemove);
-};
-
-const createNewTopic = async () => {
-  if (!newTopicTitle.value.trim()) return;
-  const icon = newTopicIcon.value.trim() || '📚';
-  await addTopic(newTopicTitle.value.trim(), icon, newTopicTags.value);
-  showNewTopicModal.value = false;
 };
 
 const filteredTopics = computed(() => {
@@ -187,5 +142,17 @@ const goToEditTopic = (id: string) => {
   router.push(`/edit-topic/${id}`);
 };
 </script>
+
+<style scoped>
+.new-topic-fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 300;
+}
+@media (min-width: 768px) {
+  .new-topic-fab { bottom: 24px; }
+}
+</style>
 
 
