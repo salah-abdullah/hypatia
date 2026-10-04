@@ -48,6 +48,11 @@ const routes: Array<RouteRecordRaw> = [
         path: 'projects',
         name: 'Projects',
         component: () => import('../views/ProjectsPage.vue')
+      },
+      {
+        path: 'projects/:id',
+        name: 'ProjectDetail',
+        component: () => import('../views/ProjectDetailPage.vue')
       }
     ]
   },

@@ -14,25 +14,11 @@
           </div>
         </div>
 
-        <!-- Editable Layout -->
+        <!-- Kanban -->
         <div class="flex-1">
-          <EditableLayout
-            page-id="projects"
-            :default-layout="{ left: ['kanban'], right: ['progress'] }"
-            ratio="2fr 1fr"
-            :show-toolbar="true"
-          >
-            <template #kanban>
-              <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 h-full">
-                <ProjectKanbanWidget />
-              </div>
-            </template>
-            <template #progress>
-              <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 h-full">
-                <ProjectProgressWidget />
-              </div>
-            </template>
-          </EditableLayout>
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 h-full">
+            <ProjectKanbanWidget />
+          </div>
         </div>
       </div>
     </ion-content>
@@ -42,7 +28,5 @@
 <script setup lang="ts">
 import { IonContent, IonPage } from '@ionic/vue';
 import { isDarkMode } from '@/store/settings';
-import EditableLayout from '@/components/EditableLayout.vue';
 import ProjectKanbanWidget from '@/components/ProjectKanbanWidget.vue';
-import ProjectProgressWidget from '@/components/ProjectProgressWidget.vue';
 </script>

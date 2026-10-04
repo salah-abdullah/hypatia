@@ -14,6 +14,9 @@
 
     <!-- Global Progress Alert Overlay -->
     <GlobalProgressAlert />
+
+    <!-- Global Modal Dialog -->
+    <GlobalModal />
   </ion-app>
 </template>
 
@@ -21,6 +24,7 @@
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { ref, onMounted } from 'vue';
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
+import GlobalModal from '@/components/GlobalModal.vue';
 
 const deferredPrompt = ref<any>(null);
 
