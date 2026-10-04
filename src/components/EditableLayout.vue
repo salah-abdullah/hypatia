@@ -36,10 +36,9 @@
         :class="editMode ? 'bg-slate-100/50 dark:bg-slate-800/30 border-2 border-dashed border-slate-300 dark:border-slate-600 p-2 -m-2' : ''"
       >
         <draggable
-          :modelValue="layout[colName]"
-          @update:modelValue="(v: string[]) => (layout[colName] = v)"
+          v-model="layout[colName]"
           :group="`layout-${pageId}`"
-          :item-key="(id: string) => id"
+          item-key="id"
           class="flex flex-col gap-5 md:gap-6 min-h-[120px] h-full"
           :disabled="!editMode"
           handle=".drag-handle"
@@ -56,7 +55,7 @@
           :swapThreshold="0.5"
           :invertedSwapThreshold="0.5"
         >
-          <template #item="{ element: id }">
+          <template #item="{ element }">
             <div class="relative w-full">
               <div
                 v-if="editMode"
@@ -66,7 +65,7 @@
                   <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
                 </div>
               </div>
-              <slot :name="id" />
+              <slot :name="element.id" />
             </div>
           </template>
         </draggable>
@@ -98,6 +97,7 @@ import draggable from 'vuedraggable';
 import { isDarkMode } from '@/store/settings';
 
 type Layout = { left: string[]; right: string[] };
+type LayoutObj = { left: { id: string }[]; right: { id: string }[] };
 
 const props = withDefaults(defineProps<{
   pageId: string;
@@ -110,21 +110,19 @@ const columns = ['left', 'right'] as const;
 const storageKey = `hypatia-layout-${props.pageId}`;
 const editMode = ref(false);
 
-const clone = (l: Layout): Layout => ({ left: [...l.left], right: [...l.right] });
-
 /** Drop unknown ids, de-dupe, and append any widgets missing from the saved layout. */
-const normalize = (saved: Partial<Layout> | null): Layout => {
+const normalize = (saved: Partial<Layout> | null): LayoutObj => {
   const valid = new Set([...props.defaultLayout.left, ...props.defaultLayout.right]);
   const seen = new Set<string>();
-  const out: Layout = { left: [], right: [] };
+  const out: LayoutObj = { left: [], right: [] };
   for (const col of columns) {
     for (const id of saved?.[col] || []) {
-      if (valid.has(id) && !seen.has(id)) { out[col].push(id); seen.add(id); }
+      if (valid.has(id) && !seen.has(id)) { out[col].push({ id }); seen.add(id); }
     }
   }
   for (const col of columns) {
     for (const id of props.defaultLayout[col]) {
-      if (!seen.has(id)) { out[col].push(id); seen.add(id); }
+      if (!seen.has(id)) { out[col].push({ id }); seen.add(id); }
     }
   }
   return out;
@@ -133,14 +131,19 @@ const normalize = (saved: Partial<Layout> | null): Layout => {
 let initial: Partial<Layout> | null = null;
 try { initial = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { /* ignore */ }
 
-const layout = reactive<Layout>(normalize(initial));
+const layout = reactive<LayoutObj>(normalize(initial));
 
-watch(layout, () => localStorage.setItem(storageKey, JSON.stringify(layout)), { deep: true });
+watch(layout, () => {
+  const toSave: Layout = {
+    left: layout.left.map(item => item.id),
+    right: layout.right.map(item => item.id)
+  };
+  localStorage.setItem(storageKey, JSON.stringify(toSave));
+}, { deep: true });
 
 const resetLayout = () => {
-  const d = clone(props.defaultLayout);
-  layout.left = d.left;
-  layout.right = d.right;
+  layout.left = props.defaultLayout.left.map(id => ({ id }));
+  layout.right = props.defaultLayout.right.map(id => ({ id }));
 };
 </script>
 

@@ -64,6 +64,18 @@
           </button>
         </router-link>
 
+        <router-link to="/tabs/projects" custom v-slot="{ isActive, navigate }">
+          <button
+            @click="navigate"
+            class="nav-btn"
+            :class="[sidebarOpen ? 'nav-btn--full' : 'nav-btn--icon', isActive ? 'nav-btn--active' : (isDarkMode ? 'nav-btn--dark' : 'nav-btn--light')]"
+            :title="sidebarOpen ? '' : 'Projects'"
+          >
+            <ion-icon :icon="briefcaseOutline" class="text-[1.25rem] shrink-0" />
+            <span v-if="sidebarOpen" class="truncate">Projects</span>
+          </button>
+        </router-link>
+
         <router-link to="/tabs/settings" custom v-slot="{ isActive, navigate }">
           <button
             @click="navigate"
@@ -139,6 +151,10 @@
             <ion-icon :icon="timerOutline" />
             <ion-label>Focus</ion-label>
           </ion-tab-button>
+          <ion-tab-button tab="projects" href="/tabs/projects">
+            <ion-icon :icon="briefcaseOutline" />
+            <ion-label>Projects</ion-label>
+          </ion-tab-button>
           <ion-tab-button tab="settings" href="/tabs/settings">
             <ion-icon :icon="settingsOutline" />
             <ion-label>Settings</ion-label>
@@ -153,7 +169,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouterOutlet } from '@ionic/vue';
-import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline, timerOutline } from 'ionicons/icons';
+import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline, timerOutline, briefcaseOutline } from 'ionicons/icons';
 import AppHeader from '@/components/AppHeader.vue';
 import { isDarkMode } from '@/store/settings';
 

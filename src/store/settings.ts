@@ -299,9 +299,11 @@ const updateTheme = () => {
   }
 
   if (isDarkMode.value) {
-    document.body.classList.add('dark');
+    document.documentElement.classList.add('dark', 'ion-palette-dark');
+    document.body.classList.add('dark', 'ion-palette-dark');
   } else {
-    document.body.classList.remove('dark');
+    document.documentElement.classList.remove('dark', 'ion-palette-dark');
+    document.body.classList.remove('dark', 'ion-palette-dark');
   }
 };
 

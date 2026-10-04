@@ -43,6 +43,11 @@ const routes: Array<RouteRecordRaw> = [
         path: 'focus',
         name: 'Focus',
         component: () => import('../views/FocusPage.vue')
+      },
+      {
+        path: 'projects',
+        name: 'Projects',
+        component: () => import('../views/ProjectsPage.vue')
       }
     ]
   },
