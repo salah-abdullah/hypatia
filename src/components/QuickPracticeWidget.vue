@@ -2,17 +2,27 @@
   <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 mb-6 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08),0_0_20px_rgba(59,130,246,0.05)] border border-black/5 dark:border-white/5 relative flex flex-col gap-5 overflow-hidden" v-if="isDbReady">
     <div class="absolute -top-1/2 -right-1/2 w-[200%] h-[200%] bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.03)_0%,transparent_50%)] pointer-events-none z-0"></div>
     <div class="flex justify-between items-center relative z-10 pb-4 border-b border-black/5 dark:border-white/5 mb-1">
-      <div class="flex items-center gap-3">
-        <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl text-xl shadow-[0_4px_12px_rgba(16,185,129,0.3)] animate-[pulse_2s_infinite]">⚡</div>
-        <h2 class="m-0 text-[1.4rem] font-extrabold text-slate-900 dark:text-white tracking-tight">Quick Practice</h2>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center justify-center text-[1rem] animate-[pulse_2s_infinite]">
+          {{ currentTopic ? currentTopic.icon : '⚡' }}
+        </div>
+        <div class="m-0 text-[0.85rem] font-bold text-slate-600 dark:text-slate-400 tracking-tight line-clamp-1 break-all uppercase">
+          {{ currentTopic ? currentTopic.title : 'Quick Practice' }}
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <button class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full py-2 px-4 border border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 hover:border-blue-500" @click="isTopicModalOpen = true">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button v-if="quickReviewCard" class="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-slate-100 dark:bg-slate-800 rounded-full border border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 hover:border-blue-500 p-0" title="Study Full Topic" aria-label="Study Full Topic" @click="openTopic(quickReviewTopicId)">
+          <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </button>
+        <button class="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-slate-100 dark:bg-slate-800 rounded-full border border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 hover:border-blue-500 p-0" title="Filter Topics" aria-label="Filter Topics" @click="isTopicModalOpen = true">
           <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
-          <span class="text-[0.85rem] font-bold text-blue-500">Topics</span>
-          <span v-if="quickReviewTopics.length > 0 && quickReviewTopics.length < topics.length" class="bg-blue-500 text-white text-[0.7rem] font-extrabold px-1.5 py-0.5 rounded-lg ml-1">{{ quickReviewTopics.length }}</span>
+          <span v-if="quickReviewTopics.length > 0 && quickReviewTopics.length < topics.length" class="absolute -top-1 -right-1 bg-blue-500 text-white text-[0.65rem] font-extrabold w-4 h-4 flex items-center justify-center rounded-full shadow-sm">{{ quickReviewTopics.length }}</span>
         </button>
       </div>
     </div>
@@ -37,11 +47,11 @@
             </div>
           </div>
           
-          <div class="w-full">
-            <h2 class="text-[1.1rem] font-extrabold text-slate-900 dark:text-white m-0 leading-tight tracking-tight break-words px-2.5">{{ getCardFront(quickReviewCard) }}</h2>
+          <div class="w-full max-w-[350px] h-[60px] mx-auto flex items-center justify-center overflow-y-auto px-2.5 custom-scrollbar">
+            <div class="text-[0.95rem] font-bold text-slate-900 dark:text-white m-0 leading-tight tracking-tight break-words text-center">{{ getCardFront(quickReviewCard) }}</div>
           </div>
           
-          <div class="w-full relative rounded-2xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all duration-300 group" :class="{ 'hover:border-blue-500 hover:shadow-[0_10px_25px_rgba(59,130,246,0.15)]': isHoverRevealEnabled }">
+          <div class="w-full max-w-[350px] h-[160px] mx-auto relative rounded-2xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all duration-300 group flex flex-col justify-center" :class="{ 'hover:border-blue-500 hover:shadow-[0_10px_25px_rgba(59,130,246,0.15)]': isHoverRevealEnabled }">
             <div v-if="isHoverRevealEnabled" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 text-[0.9rem] font-bold text-blue-500 bg-blue-500/10 px-4 py-2 rounded-full transition-all duration-300 pointer-events-none group-hover:opacity-0 group-hover:-translate-y-[60%] group-hover:scale-90 z-20">
               <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -49,7 +59,7 @@
               </svg>
               Reveal
             </div>
-            <div class="flex flex-col gap-3 max-h-[180px] overflow-y-auto pr-1.5 transition-all duration-400 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] custom-scrollbar" :class="{ 'blur-md opacity-10 scale-95 group-hover:blur-none group-hover:opacity-100 group-hover:scale-100': isHoverRevealEnabled }">
+            <div class="flex flex-col gap-3 w-full h-full overflow-y-auto pr-1.5 transition-all duration-400 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] custom-scrollbar" :class="{ 'blur-md opacity-10 scale-95 group-hover:blur-none group-hover:opacity-100 group-hover:scale-100': isHoverRevealEnabled }">
               <div v-for="(item, index) in getCardBacks(quickReviewCard)" :key="index" class="flex flex-col items-center w-full pb-3 border-b border-black/5 dark:border-white/5 last:pb-0 last:border-none">
                 <span v-if="item.lang" class="text-[0.7rem] uppercase tracking-[1.5px] font-extrabold text-purple-500 mb-1">{{ item.lang }}</span>
                 <span class="text-[0.8rem] text-slate-600 dark:text-slate-300 font-semibold leading-relaxed m-0 text-center">{{ item.text }}</span>
@@ -74,13 +84,7 @@
       </div>
     </div>
     
-    <button v-if="quickReviewCard" class="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none py-3.5 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-300 shadow-[0_4px_15px_rgba(59,130,246,0.3)] hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(59,130,246,0.4)] relative z-10 group" @click="openTopic(quickReviewTopicId)">
-      <span>Study Full Topic</span>
-      <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h14"></path>
-        <path d="M12 5l7 7-7 7"></path>
-      </svg>
-    </button>
+
 
     <!-- Custom Topic Selection Modal -->
     <ion-modal :is-open="isTopicModalOpen" @didDismiss="isTopicModalOpen = false" :initial-breakpoint="0.65" :breakpoints="[0, 0.65, 0.9]" class="topic-modal">
@@ -145,6 +149,8 @@ const quickReviewTopicId = ref<string>('');
 const currentCardIndex = ref(0);
 const shuffledCards = ref<{ card: any; topicId: string }[]>([]);
 const isTopicModalOpen = ref(false);
+
+const currentTopic = computed(() => topics.value.find(t => t.id === quickReviewTopicId.value));
 
 const toggleTopic = (id: string) => {
   // If "All topics" was effectively selected, explicitly define the subset now
@@ -298,7 +304,7 @@ const getCardBacks = (card: any) => {
 
 const openTopic = (id: string) => {
   if (id) {
-    router.push(`/topic/${id}`);
+    router.push(`/edit-topic/${id}`);
   }
 };
 

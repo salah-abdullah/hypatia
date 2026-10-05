@@ -334,10 +334,6 @@ const card = computed(() =>
     ? 'bg-slate-900/60 border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]'
     : 'bg-white/90 border-white/80 shadow-[0_30px_80px_-25px_rgba(15,23,42,0.15)]')
 );
-const stepBtn = computed(() =>
-  'w-8 h-8 rounded-full border-none cursor-pointer font-extrabold text-lg transition-all hover:scale-110 active:scale-95 flex items-center justify-center ' +
-  (isDarkMode.value ? 'bg-slate-700 text-slate-200 hover:bg-slate-600' : 'bg-white text-slate-600 shadow-sm border border-slate-100 hover:bg-slate-50')
-);
 const inputCls = computed(() =>
   isDarkMode.value
     ? 'bg-slate-900/60 border-slate-700 text-white placeholder:text-slate-500 focus:border-rose-500/80 focus:bg-slate-800/80'
@@ -450,10 +446,6 @@ const toggle = () => {
 
 const reset = () => { stop(); remaining.value = total.value; };
 const skip = () => advance(false);
-
-const adjust = (id: ModeId, delta: number) => {
-  durations[id] = Math.min(180, Math.max(1, durations[id] + delta));
-};
 
 watch(durations, () => {
   if (!running.value) remaining.value = total.value;
