@@ -16,8 +16,8 @@
           <!-- Page header -->
           <header class="mb-8 md:mb-10 flex items-center justify-between">
             <div>
-              <h1 class="m-0 text-[2rem] md:text-[2.5rem] font-black tracking-tight" :class="txt">Focus</h1>
-              <p class="m-0 mt-1.5 text-[0.95rem] font-medium" :class="sub">Deep work sessions, tasks and progress.</p>
+              <h1 class="m-0 text-[2rem] md:text-[2.5rem] font-black tracking-tight" :class="txt">{{ $t('focus.title') }}</h1>
+              <p class="m-0 mt-1.5 text-[0.95rem] font-medium" :class="sub">{{ $t('focus.subtitle') }}</p>
             </div>
           </header>
 
@@ -111,7 +111,7 @@
 
                   <div class="absolute inset-0 flex flex-col items-center justify-center select-none z-20 pt-1">
                     <div class="text-[0.6rem] sm:text-[0.7rem] font-extrabold uppercase tracking-[0.25em] mb-0.5 transition-colors duration-300" :style="{ color: currentColor }">
-                      {{ running ? 'In Progress' : 'Ready' }}
+                      {{ running ? $t('focus.in_progress') : $t('focus.ready') }}
                     </div>
                     <div class="text-[2.5rem] sm:text-[3.2rem] font-black tabular-nums tracking-tighter leading-none" :class="txt">
                       {{ display }}
@@ -141,7 +141,7 @@
                   <span v-for="n in 4" :key="n" class="w-2.5 h-2.5 rounded-full transition-all duration-500"
                     :style="{ background: n <= cycle % 4 ? currentColor : (isDarkMode ? '#334155' : '#e2e8f0'), transform: n === (cycle % 4) + 1 && mode === 'focus' ? 'scale(1.4)' : 'scale(1)' }"></span>
                 </div>
-                <span class="text-[0.8rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ today.sessions }} today</span>
+                <span class="text-[0.8rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ today.sessions }} {{ $t('focus.today') }}</span>
               </div>
 
             </section>
@@ -151,10 +151,10 @@
             <template #stats>
               <section :class="[card, 'p-6 sm:p-8 flex flex-col h-full']">
                 <div class="flex items-center justify-between mb-6">
-                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Today's Progress</h2>
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">{{ $t('focus.today_progress') }}</h2>
                   <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[0.85rem] font-extrabold shadow-sm border"
                     :class="isDarkMode ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' : 'bg-orange-50 text-orange-600 border-orange-200'">
-                    🔥 {{ streak }} day streak
+                    🔥 {{ streak }} {{ $t('focus.day_streak') }}
                   </div>
                 </div>
 
@@ -167,8 +167,8 @@
 
                 <div class="mb-8">
                   <div class="flex items-center justify-between mb-2.5 text-[0.85rem] font-bold">
-                    <span :class="txt2">Daily goal</span>
-                    <span :class="sub"><strong :class="txt">{{ today.minutes }}</strong> / {{ dailyGoal }} min</span>
+                    <span :class="txt2">{{ $t('focus.daily_goal') }}</span>
+                    <span :class="sub"><strong :class="txt">{{ today.minutes }}</strong> / {{ dailyGoal }} {{ $t('focus.min') }}</span>
                   </div>
                   <div class="w-full h-3 rounded-full overflow-hidden shadow-inner" :class="isDarkMode ? 'bg-slate-800' : 'bg-slate-100'">
                     <div class="h-full rounded-full transition-all duration-1000 ease-out relative"
@@ -178,15 +178,15 @@
                   </div>
                   <p v-if="goalPct >= 100" class="m-0 mt-3 text-[0.85rem] font-bold text-emerald-500 flex items-center gap-1.5">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Goal reached. Great work!
+                    {{ $t('focus.goal_reached') }}
                   </p>
                 </div>
 
                 <!-- 7 day chart -->
                 <div class="mt-auto">
                   <div class="flex items-center justify-between mb-4">
-                    <h3 class="m-0 text-[1rem] font-black" :class="txt">Last 7 days</h3>
-                    <span class="text-[0.8rem] font-bold px-3 py-1 rounded-full shadow-sm border" :class="inset"><span :class="txt">{{ formatMin(weekTotal) }}</span> <span :class="sub">total</span></span>
+                    <h3 class="m-0 text-[1rem] font-black" :class="txt">{{ $t('focus.last_7_days') }}</h3>
+                    <span class="text-[0.8rem] font-bold px-3 py-1 rounded-full shadow-sm border" :class="inset"><span :class="txt">{{ formatMin(weekTotal) }}</span> <span :class="sub">{{ $t('focus.total') }}</span></span>
                   </div>
                   <div class="flex items-end justify-between gap-2 h-40">
                     <div v-for="d in last7Days" :key="d.key" class="flex-1 flex flex-col items-center justify-end h-full gap-2 group relative" :title="`${d.minutes} min`">
@@ -208,17 +208,17 @@
             <template #tasks>
               <section :class="[card, 'p-6 sm:p-8 flex flex-col']">
                 <div class="flex items-center justify-between mb-5">
-                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Tasks</h2>
-                  <span class="text-[0.75rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ tasks.filter(t => t.done).length }}/{{ tasks.length }} Done</span>
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">{{ $t('focus.tasks') }}</h2>
+                  <span class="text-[0.75rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ tasks.filter(t => t.done).length }}/{{ tasks.length }} {{ $t('focus.done') }}</span>
                 </div>
                 
                 <form class="flex gap-3 mb-5" @submit.prevent="addTask">
                   <div class="relative flex-1">
-                    <input id="focus-task-input" v-model="newTask" type="text" maxlength="80" placeholder="What are you working on?"
+                    <input id="focus-task-input" v-model="newTask" type="text" maxlength="80" :placeholder="$t('focus.what_are_you_working')"
                       class="w-full rounded-xl px-5 py-3.5 text-[0.95rem] font-semibold outline-none border-2 transition-all shadow-sm focus:shadow-md"
                       :class="inputCls" />
                     <div class="absolute inset-y-0 right-3 flex items-center">
-                      <div v-if="newTask.length > 0" class="text-[0.65rem] font-bold" :class="sub">Press Enter</div>
+                      <div v-if="newTask.length > 0" class="text-[0.65rem] font-bold" :class="sub">{{ $t('focus.press_enter') }}</div>
                     </div>
                   </div>
                   <AppButton type="submit" id="focus-task-add" aria-label="Add task" variant="primary" class="!px-5 shadow-md hover:shadow-lg transition-shadow" :style="{ background: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})`, color: 'white' }">
@@ -265,8 +265,8 @@
                   <div class="w-16 h-16 mb-4 rounded-full flex items-center justify-center" :class="isDarkMode ? 'bg-slate-800' : 'bg-slate-100'">
                     <svg class="w-8 h-8 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                   </div>
-                  <h3 class="m-0 text-[1rem] font-bold mb-1" :class="txt">No tasks yet</h3>
-                  <p class="m-0 text-[0.85rem] font-medium max-w-[200px]" :class="sub">Add a task and select it to track your focus sessions.</p>
+                  <h3 class="m-0 text-[1rem] font-bold mb-1" :class="txt">{{ $t('focus.no_tasks') }}</h3>
+                  <p class="m-0 text-[0.85rem] font-medium max-w-[200px]" :class="sub">{{ $t('focus.add_a_task') }}</p>
                 </div>
               </section>
             </template>
@@ -275,15 +275,15 @@
             <template #notes>
               <section :class="[card, 'p-6 sm:p-8 flex flex-col']">
                 <div class="flex items-center justify-between mb-2">
-                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Brain dump</h2>
-                  <AppButton v-if="notes.length" @click="notes = []" variant="subtle" size="sm" class="!bg-transparent border-none cursor-pointer text-[0.75rem] font-bold transition-colors hover:text-rose-500 !min-h-0 !p-0" :class="sub">Clear all</AppButton>
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">{{ $t('focus.brain_dump') }}</h2>
+                  <AppButton v-if="notes.length" @click="notes = []" variant="subtle" size="sm" class="!bg-transparent border-none cursor-pointer text-[0.75rem] font-bold transition-colors hover:text-rose-500 !min-h-0 !p-0" :class="sub">{{ $t('focus.clear_all') }}</AppButton>
                 </div>
-                <p class="m-0 mb-5 text-[0.85rem] font-medium" :class="sub">Distracting thought? Park it here and stay focused.</p>
+                <p class="m-0 mb-5 text-[0.85rem] font-medium" :class="sub">{{ $t('focus.distracting') }}</p>
                 
                 <form class="flex gap-3 mb-5" @submit.prevent="addNote">
-                  <input id="focus-note-input" v-model="newNote" type="text" maxlength="160" placeholder="Jot it down…"
+                  <input id="focus-note-input" v-model="newNote" type="text" maxlength="160" :placeholder="$t('focus.jot_it_down')"
                     class="flex-1 min-w-0 rounded-xl px-4 py-3 text-[0.9rem] font-semibold outline-none border-2 transition-all shadow-sm focus:shadow-md" :class="inputCls" />
-                  <AppButton type="submit" id="focus-note-add" aria-label="Add note" variant="secondary" class="shadow-sm">Save</AppButton>
+                  <AppButton type="submit" id="focus-note-add" aria-label="Add note" variant="secondary" class="shadow-sm">{{ $t('focus.save') }}</AppButton>
                 </form>
 
                 <div v-if="notes.length" class="flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-2 -mr-2 premium-scrollbar">
@@ -300,7 +300,7 @@
                   </transition-group>
                 </div>
                 <div v-else class="flex items-center justify-center py-6 text-center">
-                  <p class="m-0 text-[0.85rem] font-medium italic" :class="sub">Your mind is clear.</p>
+                  <p class="m-0 text-[0.85rem] font-medium italic" :class="sub">{{ $t('focus.mind_is_clear') }}</p>
                 </div>
               </section>
             </template>
@@ -322,6 +322,9 @@ import {
   type ModeId,
 } from '@/store/focus';
 import AppButton from '@/components/AppButton.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 // ── Theme helpers ──
 const txt = computed(() => (isDarkMode.value ? 'text-white' : 'text-slate-900'));
@@ -426,7 +429,7 @@ const advance = (finished: boolean) => {
   const next: ModeId = wasFocus ? (cycle.value > 0 && cycle.value % 4 === 0 && finished ? 'long' : 'short') : 'focus';
   setMode(next);
   if (finished) {
-    notify(wasFocus ? 'Focus session complete. Time for a break!' : 'Break is over. Ready to focus?');
+    notify(wasFocus ? $t('focus.focus_session_complete') : $t('focus.break_is_over'));
     if (autoStart.value) start();
   }
 };
@@ -458,9 +461,9 @@ const formatMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` 
 const goalPct = computed(() => Math.min(100, Math.round((today.value.minutes / dailyGoal.value) * 100)));
 const chartMax = computed(() => Math.max(30, ...last7Days.value.map(d => d.minutes)));
 const statTiles = computed(() => [
-  { label: 'Sessions', value: today.value.sessions },
-  { label: 'Focused', value: formatMin(today.value.minutes) },
-  { label: 'Goal', value: goalPct.value + '%' },
+  { label: $t('focus.sessions'), value: today.value.sessions },
+  { label: $t('focus.focused'), value: formatMin(today.value.minutes) },
+  { label: $t('focus.goal'), value: goalPct.value + '%' },
 ]);
 
 // ── Tasks ──

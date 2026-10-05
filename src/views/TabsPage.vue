@@ -24,7 +24,7 @@
             :title="sidebarOpen ? '' : 'Dashboard'"
           >
             <ion-icon :icon="homeOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Dashboard</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.dashboard') }}</span>
           </button>
         </router-link>
 
@@ -36,7 +36,7 @@
             :title="sidebarOpen ? '' : 'Library'"
           >
             <ion-icon :icon="libraryOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Library</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.library') }}</span>
           </button>
         </router-link>
 
@@ -48,7 +48,7 @@
             :title="sidebarOpen ? '' : 'Chat'"
           >
             <ion-icon :icon="chatbubblesOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Chat</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.chat') }}</span>
           </button>
         </router-link>
 
@@ -60,7 +60,7 @@
             :title="sidebarOpen ? '' : 'Focus'"
           >
             <ion-icon :icon="timerOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Focus</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.focus') }}</span>
           </button>
         </router-link>
 
@@ -72,7 +72,7 @@
             :title="sidebarOpen ? '' : 'Projects'"
           >
             <ion-icon :icon="briefcaseOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Projects</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.projects') }}</span>
           </button>
         </router-link>
 
@@ -84,7 +84,7 @@
             :title="sidebarOpen ? '' : 'Settings'"
           >
             <ion-icon :icon="settingsOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">Settings</span>
+            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.settings') }}</span>
           </button>
         </router-link>
       </nav>
@@ -137,27 +137,27 @@
         <ion-tab-bar slot="bottom" class="tab-bar-mobile border-t border-slate-200 dark:border-slate-800">
           <ion-tab-button tab="dashboard" href="/tabs/dashboard">
             <ion-icon :icon="homeOutline" />
-            <ion-label>Dashboard</ion-label>
+            <ion-label>{{ $t('nav.dashboard') }}</ion-label>
           </ion-tab-button>
           <ion-tab-button tab="library" href="/tabs/library">
             <ion-icon :icon="libraryOutline" />
-            <ion-label>Library</ion-label>
+            <ion-label>{{ $t('nav.library') }}</ion-label>
           </ion-tab-button>
           <ion-tab-button tab="chat" href="/tabs/chat">
             <ion-icon :icon="chatbubblesOutline" />
-            <ion-label>Chat</ion-label>
+            <ion-label>{{ $t('nav.chat') }}</ion-label>
           </ion-tab-button>
           <ion-tab-button tab="focus" href="/tabs/focus">
             <ion-icon :icon="timerOutline" />
-            <ion-label>Focus</ion-label>
+            <ion-label>{{ $t('nav.focus') }}</ion-label>
           </ion-tab-button>
           <ion-tab-button tab="projects" href="/tabs/projects">
             <ion-icon :icon="briefcaseOutline" />
-            <ion-label>Projects</ion-label>
+            <ion-label>{{ $t('nav.projects') }}</ion-label>
           </ion-tab-button>
           <ion-tab-button tab="settings" href="/tabs/settings">
             <ion-icon :icon="settingsOutline" />
-            <ion-label>Settings</ion-label>
+            <ion-label>{{ $t('nav.settings') }}</ion-label>
           </ion-tab-button>
         </ion-tab-bar>
       </ion-tabs>

@@ -22,11 +22,18 @@
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { appLanguage } from '@/store/settings';
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
 
 const deferredPrompt = ref<any>(null);
+
+const { locale } = useI18n();
+watch(appLanguage, (newLang) => {
+  locale.value = newLang;
+}, { immediate: true });
 
 onMounted(() => {
   window.addEventListener('beforeinstallprompt', (e) => {

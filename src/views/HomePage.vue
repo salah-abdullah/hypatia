@@ -12,7 +12,7 @@
             <template #toolbar-actions="{ editMode }">
               <AppButton v-if="editMode" @click="showWidgetModal = true" variant="secondary" size="sm" class="mr-2">
                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                Add Widget
+                {{ $t('home.add_widget') }}
               </AppButton>
             </template>
 
@@ -26,16 +26,16 @@
               <!-- Learning Pipeline Chart -->
               <div class="relative w-full h-full flex flex-col" v-if="learningPipelineStats.totalCards > 0">
                 <div class="bg-white dark:bg-slate-800 rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 grow flex flex-col justify-center">
-                  <h3 class="text-[1.1rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-6">Learning Pipeline</h3>
+                  <h3 class="text-[1.1rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-6">{{ $t('home.learning_pipeline') }}</h3>
                   <div class="flex h-8 rounded-xl overflow-hidden mb-6 bg-slate-100 dark:bg-slate-700 shadow-inner">
                     <div class="h-full transition-[width] duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)] bg-gradient-to-br from-emerald-500 to-emerald-600" :style="{ width: learningPipelineStats.masteredPct + '%' }"></div>
                     <div class="h-full transition-[width] duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)] bg-gradient-to-br from-blue-500 to-blue-600" :style="{ width: learningPipelineStats.learningPct + '%' }"></div>
                     <div class="h-full transition-[width] duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)] bg-gradient-to-br from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700" :style="{ width: learningPipelineStats.newPct + '%' }"></div>
                   </div>
                   <div class="flex justify-between text-[0.85rem] font-semibold text-slate-500 dark:text-slate-400 px-1">
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></span> Mastered ({{ learningPipelineStats.masteredCards }})</div>
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500 shadow-sm"></span> Learning ({{ learningPipelineStats.learningCards }})</div>
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600 shadow-sm"></span> New ({{ learningPipelineStats.newCards }})</div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></span> {{ $t('home.mastered') }} ({{ learningPipelineStats.masteredCards }})</div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500 shadow-sm"></span> {{ $t('home.learning') }} ({{ learningPipelineStats.learningCards }})</div>
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600 shadow-sm"></span> {{ $t('home.new') }} ({{ learningPipelineStats.newCards }})</div>
                   </div>
                 </div>
               </div>
@@ -57,7 +57,7 @@
               <!-- Topic Mastery Bar Chart -->
               <div class="relative w-full h-full flex flex-col" v-if="topicStats.length > 0">
                 <div class="bg-white dark:bg-slate-800 rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.2)] grow">
-                  <h3 class="text-[1.1rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-6">Topic Mastery</h3>
+                  <h3 class="text-[1.1rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-6">{{ $t('home.topic_mastery') }}</h3>
                   <div class="flex flex-col gap-5">
                     <div class="flex items-center gap-5" v-for="stat in topicStats" :key="stat.id">
                       <div class="text-[1.8rem] w-10 flex items-center justify-center">{{ stat.icon || '📚' }}</div>
@@ -80,7 +80,7 @@
         <!-- Loading State -->
         <div v-if="!isDbReady" class="flex flex-col items-center justify-center py-[60px] text-slate-500 dark:text-slate-400 max-w-4xl mx-auto w-full">
           <div class="w-10 h-10 border-4 border-slate-200 dark:border-slate-700 border-t-indigo-500 dark:border-t-indigo-400 rounded-full animate-spin mb-4"></div>
-          <p>Loading Dashboard...</p>
+          <p>{{ $t('home.loading') }}</p>
         </div>
       </div>
 
@@ -88,7 +88,7 @@
       <div v-if="showWidgetModal" class="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity duration-300" @click.self="showWidgetModal = false">
         <div class="bg-white dark:bg-slate-800 rounded-[24px] w-full max-w-[400px] shadow-[0_20px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.3)] overflow-hidden animate-[scaleIn_0.2s_ease-out]">
           <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
-            <h2 class="text-[1.15rem] font-extrabold text-slate-900 dark:text-slate-50 m-0 tracking-tight">Add Widgets</h2>
+            <h2 class="text-[1.15rem] font-extrabold text-slate-900 dark:text-slate-50 m-0 tracking-tight">{{ $t('home.add_widgets_title') }}</h2>
             <AppButton variant="subtle" icon class="-mr-2" @click="showWidgetModal = false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </AppButton>
@@ -127,6 +127,9 @@ import EditableLayout from '@/components/EditableLayout.vue';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 const layoutRef = ref();
 const showWidgetModal = ref(false);
 
@@ -211,28 +214,28 @@ const smartInsights = computed(() => {
   const insights = [];
   
   if (topicStats.value.length === 0) {
-    insights.push({ icon: '👋', text: "Welcome! Add some topics in your Library to get started." });
+    insights.push({ icon: '👋', text: $t('home.insight_welcome') });
     return insights;
   }
 
   const almostMastered = topicStats.value.find(t => t.percentage > 70 && t.percentage < 100);
   if (almostMastered) {
     const remaining = almostMastered.total - almostMastered.learned;
-    insights.push({ icon: '🚀', text: `You're ${almostMastered.percentage}% done with '${almostMastered.title}'. Just ${remaining} more card${remaining > 1 ? 's' : ''} to reach full mastery!` });
+    insights.push({ icon: '🚀', text: $t('home.insight_almost', { pct: almostMastered.percentage, title: almostMastered.title, remaining }) });
   }
 
   const newTopic = topicStats.value.find(t => t.percentage === 0 && t.total > 0);
   if (newTopic) {
-    insights.push({ icon: '💡', text: `You haven't started '${newTopic.title}' yet. Dive in to expand your vocabulary!` });
+    insights.push({ icon: '💡', text: $t('home.insight_new', { title: newTopic.title }) });
   }
 
   const masteredTopics = topicStats.value.filter(t => t.percentage === 100 && t.total > 0);
   if (masteredTopics.length > 0) {
-    insights.push({ icon: '🎉', text: `Awesome! You have completely mastered ${masteredTopics.length} topic${masteredTopics.length > 1 ? 's' : ''}!` });
+    insights.push({ icon: '🎉', text: $t('home.insight_mastered', { count: masteredTopics.length }) });
   }
   
   if (insights.length === 0) {
-    insights.push({ icon: '🔥', text: "Keep up the great work! Consistency is key to learning." });
+    insights.push({ icon: '🔥', text: $t('home.insight_keep_up') });
   }
 
   return insights.slice(0, 2);

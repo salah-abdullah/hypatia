@@ -5,7 +5,7 @@
         
         <!-- Header -->
         <div class="flex flex-col items-start mb-10 max-w-5xl mx-auto w-full">
-          <h1 class="text-[2.5rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Settings</h1>
+          <h1 class="text-[2.5rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.title') }}</h1>
         </div>
 
         <!-- Responsive settings grid wrapper -->
@@ -18,13 +18,13 @@
         <!-- Appearance -->
         <template #appearance>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Appearance</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.appearance') }}</h2>
           <div class="flex items-center gap-5">
-            <span class="text-[0.85rem] font-bold uppercase tracking-wider" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Theme</span>
+            <span class="text-[0.85rem] font-bold uppercase tracking-wider" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.theme') }}</span>
             <div class="flex gap-3 flex-wrap">
-              <AppButton :variant="themeMode === 'auto' ? 'primary' : 'ghost'" @click="setThemeMode('auto')">Auto</AppButton>
-              <AppButton :variant="themeMode === 'light' ? 'primary' : 'ghost'" @click="setThemeMode('light')">Light</AppButton>
-              <AppButton :variant="themeMode === 'dark' ? 'primary' : 'ghost'" @click="setThemeMode('dark')">Dark</AppButton>
+              <AppButton :variant="themeMode === 'auto' ? 'primary' : 'ghost'" @click="setThemeMode('auto')">{{ $t('settings.auto') }}</AppButton>
+              <AppButton :variant="themeMode === 'light' ? 'primary' : 'ghost'" @click="setThemeMode('light')">{{ $t('settings.light') }}</AppButton>
+              <AppButton :variant="themeMode === 'dark' ? 'primary' : 'ghost'" @click="setThemeMode('dark')">{{ $t('settings.dark') }}</AppButton>
             </div>
           </div>
         </div>
@@ -33,7 +33,7 @@
         <!-- Focus Timer Settings -->
         <template #timer>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Focus Timer</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.focus_timer') }}</h2>
           
           <div class="flex flex-col gap-3">
             <div v-for="m in modes" :key="m.id" class="flex items-center justify-between rounded-2xl px-5 py-3 shadow-sm border" :class="isDarkMode ? 'bg-slate-900/50 border-white/5' : 'bg-slate-50 border-slate-200'">
@@ -43,16 +43,16 @@
               </div>
               <div class="flex items-center gap-3">
                 <AppButton @click="adjustDuration(m.id, -1)" :aria-label="`Decrease ${m.label}`" variant="secondary" size="sm" icon class="rounded-full !w-8 !h-8 !min-h-0 !p-0 text-lg">−</AppButton>
-                <span class="w-16 text-center text-[1rem] font-black tabular-nums" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ durations[m.id] }} <span class="text-[0.7rem] font-medium" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">min</span></span>
+                <span class="w-16 text-center text-[1rem] font-black tabular-nums" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ durations[m.id] }} <span class="text-[0.7rem] font-medium" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.min') }}</span></span>
                 <AppButton @click="adjustDuration(m.id, 1)" :aria-label="`Increase ${m.label}`" variant="secondary" size="sm" icon class="rounded-full !w-8 !h-8 !min-h-0 !p-0 text-lg">+</AppButton>
               </div>
             </div>
 
             <div class="flex items-center justify-between rounded-2xl px-5 py-3 shadow-sm border mt-2" :class="isDarkMode ? 'bg-slate-900/50 border-white/5' : 'bg-slate-50 border-slate-200'">
-              <span class="text-[0.9rem] font-bold" :class="isDarkMode ? 'text-white' : 'text-slate-900'">Daily goal</span>
+              <span class="text-[0.9rem] font-bold" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ $t('settings.daily_goal') }}</span>
               <div class="flex items-center gap-3">
                 <AppButton @click="dailyGoal = Math.max(10, dailyGoal - 10)" aria-label="Decrease goal" variant="secondary" size="sm" icon class="rounded-full !w-8 !h-8 !min-h-0 !p-0 text-lg">−</AppButton>
-                <span class="w-16 text-center text-[1rem] font-black tabular-nums" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ dailyGoal }} <span class="text-[0.7rem] font-medium" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">min</span></span>
+                <span class="w-16 text-center text-[1rem] font-black tabular-nums" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ dailyGoal }} <span class="text-[0.7rem] font-medium" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.min') }}</span></span>
                 <AppButton @click="dailyGoal = Math.min(600, dailyGoal + 10)" aria-label="Increase goal" variant="secondary" size="sm" icon class="rounded-full !w-8 !h-8 !min-h-0 !p-0 text-lg">+</AppButton>
               </div>
             </div>
@@ -82,7 +82,21 @@
           
           <div class="flex flex-col gap-2 mb-2">
             <div>
-              <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Front Language</span>
+              <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.app_language') }}</span>
+              <ion-item class="rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05)]" lines="none" :style="isDarkMode ? '--background: #334155; --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f1f5f9; --padding-start: 12px; --inner-padding-end: 12px;'">
+                <ion-select :value="appLanguage" @ionChange="setAppLanguage($event.detail.value)" interface="alert" :interface-options="{ header: 'Select App Language' }" class="font-inherit" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
+                  <ion-select-option value="en">English</ion-select-option>
+                  <ion-select-option value="de">Deutsch</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </div>
+          </div>
+
+          <div class="h-px w-full my-2 opacity-50" :class="isDarkMode ? 'bg-slate-700' : 'bg-slate-200'"></div>
+
+          <div class="flex flex-col gap-2 mb-2">
+            <div>
+              <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.front_language') }}</span>
               <ion-item class="rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05)]" lines="none" :style="isDarkMode ? '--background: #334155; --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f1f5f9; --padding-start: 12px; --inner-padding-end: 12px;'">
                 <ion-select v-model="frontLanguage" interface="alert" :interface-options="{ header: 'Select Front Language' }" class="font-inherit" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
                   <ion-select-option v-for="lang in sortedFrontLanguages" :key="lang.code" :value="lang.code">
@@ -95,7 +109,7 @@
           
           <div class="flex flex-col gap-2 mb-2">
             <div>
-              <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Back Languages (Multi-select)</span>
+              <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.back_languages') }}</span>
               <ion-item class="rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05)]" lines="none" :style="isDarkMode ? '--background: #334155; --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f1f5f9; --padding-start: 12px; --inner-padding-end: 12px;'">
                 <ion-select v-model="backLanguages" multiple interface="alert" :interface-options="{ header: 'Select Back Languages' }" class="font-inherit" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
                   <ion-select-option v-for="lang in sortedBackLanguages" :key="lang.code" :value="lang.code">
@@ -111,12 +125,12 @@
         <!-- Display & Preferences -->
         <template #display>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Display & Preferences</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.display') }}</h2>
           <div class="flex flex-col gap-2 mb-2">
             <div class="flex justify-between items-center w-full">
               <div>
-                <span class="block font-semibold" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Quick Practice Blur</span>
-                <span class="text-[0.85rem]" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Blur translations until hovered/tapped</span>
+                <span class="block font-semibold" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.quick_practice_blur') }}</span>
+                <span class="text-[0.85rem]" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.quick_practice_blur_desc') }}</span>
               </div>
               <ion-toggle :checked="localHoverReveal" @ionChange="localHoverReveal = $event.detail.checked"></ion-toggle>
             </div>
@@ -127,12 +141,12 @@
         <!-- AI Configuration -->
         <template #ai>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Engine Configuration</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.ai_engine') }}</h2>
           
           <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-            <AppButton class="flex-1" :variant="aiMode === 'cloud' ? 'primary' : 'subtle'" @click="setAiMode('cloud')">Cloud (Gemini)</AppButton>
-            <AppButton class="flex-1" :variant="aiMode === 'local' ? 'primary' : 'subtle'" @click="setAiMode('local')">Local (WebGPU)</AppButton>
-            <AppButton class="flex-1" :variant="aiMode === 'chrome' ? 'primary' : 'subtle'" @click="setAiMode('chrome')">Chrome (Native)</AppButton>
+            <AppButton class="flex-1" :variant="aiMode === 'cloud' ? 'primary' : 'subtle'" @click="setAiMode('cloud')">{{ $t('settings.cloud') }}</AppButton>
+            <AppButton class="flex-1" :variant="aiMode === 'local' ? 'primary' : 'subtle'" @click="setAiMode('local')">{{ $t('settings.local') }}</AppButton>
+            <AppButton class="flex-1" :variant="aiMode === 'chrome' ? 'primary' : 'subtle'" @click="setAiMode('chrome')">{{ $t('settings.chrome') }}</AppButton>
           </div>
 
           <div v-if="aiMode === 'cloud'" class="flex flex-col gap-2 mb-2">
@@ -233,7 +247,7 @@
         <!-- AI Topic Generator -->
         <template #generator>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">AI Topic Generator</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.ai_generator') }}</h2>
           <p class="text-[0.85rem] mb-4 mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
             Customize your deck generation below. You can automatically generate the topic using your configured AI engine, or copy the prompt to use externally.
           </p>
@@ -283,22 +297,22 @@
         <!-- Data Management -->
         <template #data>
         <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Data Management</h2>
+          <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.data_management') }}</h2>
           <div class="flex flex-col gap-3">
             <AppButton variant="ghost" size="lg" @click="handleExport">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Export JSON Data
+              {{ $t('settings.export') }}
             </AppButton>
             <div class="relative">
               <AppButton variant="ghost" size="lg" block @click="triggerFileInput">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Import JSON Data
+                {{ $t('settings.import') }}
               </AppButton>
               <input type="file" ref="fileInput" @change="handleImport" accept=".json" class="hidden" />
             </div>
             <AppButton variant="danger" size="lg" @click="handleReset">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              Reset All Data
+              {{ $t('settings.reset') }}
             </AppButton>
           </div>
         </div>
@@ -318,6 +332,7 @@ import { useRouter } from 'vue-router';
 import EditableLayout from '@/components/EditableLayout.vue';
 import { 
   themeMode, setThemeMode, isDarkMode,
+  appLanguage, setAppLanguage,
   frontLanguage, backLanguages, availableLanguages,
   quickPracticeHoverReveal, setQuickPracticeHoverReveal,
   aiMode, setAiMode, geminiApiKey, setGeminiApiKey,
@@ -339,11 +354,15 @@ const adjustDuration = (id: ModeId, delta: number) => {
   durations[id] = Math.min(180, Math.max(1, durations[id] + delta));
 };
 
-const timerToggles = [
-  { label: 'Auto-start next session', desc: 'Begin the next timer automatically', get: () => autoStart.value, set: (v: boolean) => { autoStart.value = v; } },
-  { label: 'Sound alert', desc: 'Play a chime when a session ends', get: () => soundOn.value, set: (v: boolean) => { soundOn.value = v; } },
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
+
+const timerToggles = computed(() => [
+  { label: $t('settings.auto_start_next'), desc: $t('settings.auto_start_desc'), get: () => autoStart.value, set: (v: boolean) => { autoStart.value = v; } },
+  { label: $t('settings.sound_alert'), desc: $t('settings.sound_alert_desc'), get: () => soundOn.value, set: (v: boolean) => { soundOn.value = v; } },
   {
-    label: 'Desktop notification', desc: 'Notify me when a session ends',
+    label: $t('settings.desktop_notification'), desc: $t('settings.desktop_notification_desc'),
     get: () => notifyOn.value,
     set: async (v: boolean) => {
       if (v && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
@@ -354,7 +373,7 @@ const timerToggles = [
       }
     },
   },
-];
+]);
 
 const formatModelLabel = (id: string) => {
   const match = id.match(/(\d+(?:\.\d+)?)[bB]/);

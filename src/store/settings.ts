@@ -109,6 +109,8 @@ export const availableLanguages = [
 export const frontLanguage = ref('en');
 export const backLanguages = ref(['de', 'ku', 'ar', 'fa', 'fr', 'es']);
 
+export const appLanguage = ref('en');
+
 export const themeMode = ref('auto'); // 'light', 'dark', or 'auto'
 export const isDarkMode = ref(false);
 export const userName = ref('Hypatia User');
@@ -142,6 +144,9 @@ const loadPersistedSettings = () => {
       // ignore parse error
     }
   }
+
+  const savedAppLang = localStorage.getItem('appLanguage');
+  if (savedAppLang) appLanguage.value = savedAppLang;
 
   const savedTheme = localStorage.getItem('themeMode');
   if (savedTheme) themeMode.value = savedTheme;
@@ -236,6 +241,10 @@ watch(frontLanguage, (newVal) => {
 watch(backLanguages, (newVal) => {
   localStorage.setItem('backLanguages', JSON.stringify(newVal));
 }, { deep: true });
+
+watch(appLanguage, (newVal) => {
+  localStorage.setItem('appLanguage', newVal);
+});
 
 watch(quickReviewTopics, (newVal) => {
   localStorage.setItem('quickReviewTopics', JSON.stringify(newVal));
@@ -336,6 +345,11 @@ export const setThemeMode = (mode: string) => {
 export const setFrontLanguage = (lang: string) => {
   frontLanguage.value = lang;
   localStorage.setItem('frontLanguage', lang);
+};
+
+export const setAppLanguage = (lang: string) => {
+  appLanguage.value = lang;
+  localStorage.setItem('appLanguage', lang);
 };
 
 export const setBackLanguages = (langs: string[]) => {

@@ -6,10 +6,10 @@
         <div class="flex items-center justify-between mb-8 px-4 lg:px-0">
           <div>
             <h1 class="text-3xl font-black tracking-tight" :class="isDarkMode ? 'text-white' : 'text-slate-900'">
-              Projects
+              {{ $t('projects.title') }}
             </h1>
             <p class="text-sm font-medium mt-1" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
-              Manage your learning projects and goals
+              {{ $t('projects.subtitle') }}
             </p>
           </div>
         </div>

@@ -34,10 +34,12 @@ import '@ionic/vue/css/palettes/dark.class.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import { i18n } from './i18n';
 
 const app = createApp(App)
   .use(IonicVue)
-  .use(router);
+  .use(router)
+  .use(i18n);
 
 // Globally available components (no import needed in templates)
 app.component('AppButton', AppButton);
