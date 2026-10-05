@@ -111,6 +111,7 @@ export const backLanguages = ref(['de', 'ku', 'ar', 'fa', 'fr', 'es']);
 
 export const themeMode = ref('auto'); // 'light', 'dark', or 'auto'
 export const isDarkMode = ref(false);
+export const userName = ref('Hypatia User');
 
 // AI Settings
 export const aiMode = ref<'cloud' | 'local' | 'chrome'>('cloud');
@@ -144,6 +145,9 @@ const loadPersistedSettings = () => {
 
   const savedTheme = localStorage.getItem('themeMode');
   if (savedTheme) themeMode.value = savedTheme;
+
+  const savedUserName = localStorage.getItem('userName');
+  if (savedUserName) userName.value = savedUserName;
 
   const savedAiMode = localStorage.getItem('aiMode');
   if (savedAiMode === 'cloud' || savedAiMode === 'local' || savedAiMode === 'chrome') aiMode.value = savedAiMode;
@@ -221,6 +225,10 @@ const loadPersistedSettings = () => {
 loadPersistedSettings();
 
 // Auto-save watchers for v-model bindings
+watch(userName, (newVal) => {
+  localStorage.setItem('userName', newVal);
+});
+
 watch(frontLanguage, (newVal) => {
   localStorage.setItem('frontLanguage', newVal);
 });

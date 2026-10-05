@@ -122,95 +122,6 @@
         </div>
 
 
-
-        <!-- ── Quick Actions button ── -->
-        <div class="relative hidden md:block">
-          <button
-            id="header-quick-actions-btn"
-            class="relative flex items-center justify-center w-[38px] h-[38px] rounded-xl border-none cursor-pointer text-white bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_4px_14px_rgba(99,102,241,0.4)] transition-all duration-150 hover:from-indigo-600 hover:to-violet-600 hover:scale-[1.06] hover:shadow-[0_6px_20px_rgba(99,102,241,0.5)] active:scale-95"
-            title="Quick Actions"
-            @click.stop="togglePopover('quickActions')"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-          </button>
-
-          <!-- Quick actions dropdown -->
-          <transition name="dropdown">
-            <div
-              v-if="showQuickActions"
-              class="absolute top-[calc(100%+10px)] right-0 min-w-[240px] rounded-2xl border overflow-hidden z-[9999] shadow-[0_20px_60px_rgba(0,0,0,0.16),0_4px_16px_rgba(0,0,0,0.08)]"
-              :class="isDarkMode ? 'bg-slate-800 border-white/[0.07]' : 'bg-white border-black/[0.07]'"
-              @click.stop
-            >
-              <div class="px-4 py-3 text-[0.76rem] font-bold uppercase tracking-wide text-slate-400">Quick Actions</div>
-              <button v-for="item in quickActionItems" :key="item.path"
-                class="flex items-center gap-3 px-3.5 py-2.5 w-full border-none bg-transparent cursor-pointer text-left font-sans transition-colors duration-100"
-                :class="isDarkMode ? 'hover:bg-white/5' : 'hover:bg-slate-50'"
-                @click="navigateTo(item.path)"
-              >
-                <span class="text-xl w-7 text-center shrink-0">{{ item.icon }}</span>
-                <div>
-                  <div class="text-sm font-semibold" :class="isDarkMode ? 'text-slate-100' : 'text-slate-800'">{{ item.title }}</div>
-                  <div class="text-[0.73rem] text-slate-400 mt-px">{{ item.sub }}</div>
-                </div>
-              </button>
-            </div>
-          </transition>
-        </div>
-
-        <!-- ── Notifications button ── -->
-        <div class="relative">
-          <button
-            id="header-notifications-btn"
-            class="relative flex items-center justify-center w-[38px] h-[38px] rounded-xl border-none cursor-pointer bg-transparent transition-all duration-150 hover:scale-105 active:scale-95"
-            :class="isDarkMode ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
-            title="Notifications"
-            @click.stop="togglePopover('notifications')"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
-            <!-- Badge -->
-            <span
-              v-if="notifications.length > 0"
-              class="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[0.62rem] font-extrabold flex items-center justify-center pointer-events-none badge-pop"
-            >{{ notifications.length }}</span>
-          </button>
-
-          <!-- Notifications dropdown -->
-          <transition name="dropdown">
-            <div
-              v-if="showNotifications"
-              class="absolute top-[calc(100%+10px)] right-0 min-w-[290px] rounded-2xl border overflow-hidden z-[9999] shadow-[0_20px_60px_rgba(0,0,0,0.16),0_4px_16px_rgba(0,0,0,0.08)]"
-              :class="isDarkMode ? 'bg-slate-800 border-white/[0.07]' : 'bg-white border-black/[0.07]'"
-              @click.stop
-            >
-              <div class="flex items-center justify-between px-4 py-3 text-[0.76rem] font-bold uppercase tracking-wide text-slate-400">
-                <span>Notifications</span>
-                <button
-                  @click="clearNotifications"
-                  class="border-none bg-transparent cursor-pointer text-[0.74rem] font-semibold text-indigo-500 px-2 py-0.5 rounded-md hover:bg-indigo-500/10 transition-colors font-sans normal-case tracking-normal"
-                >Clear all</button>
-              </div>
-              <div v-if="notifications.length === 0" class="px-4 py-5 text-center text-sm text-slate-400">You're all caught up! 🎉</div>
-              <div
-                v-for="n in notifications"
-                :key="n.id"
-                class="flex items-start gap-2.5 px-3.5 py-2.5 transition-colors duration-100"
-                :class="isDarkMode ? 'hover:bg-white/[0.04]' : 'hover:bg-slate-50'"
-              >
-                <span class="text-xl pt-px shrink-0">{{ n.icon }}</span>
-                <div>
-                  <div class="text-[0.85rem] font-semibold" :class="isDarkMode ? 'text-slate-100' : 'text-slate-800'">{{ n.title }}</div>
-                  <div class="text-[0.74rem] text-slate-400 mt-0.5">{{ n.sub }}</div>
-                </div>
-              </div>
-            </div>
-          </transition>
-        </div>
-
         <!-- ── Dark mode toggle ── -->
         <button
           id="header-theme-btn"
@@ -237,12 +148,13 @@
         <div class="relative">
           <button
             id="header-profile-btn"
-            class="relative flex items-center justify-center w-9 h-9 rounded-full border-2 cursor-pointer bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_2px_8px_rgba(99,102,241,0.35)] transition-all duration-150 hover:scale-[1.08] hover:shadow-[0_4px_16px_rgba(99,102,241,0.5)] active:scale-95"
+            class="relative flex items-center justify-center w-9 h-9 border-2 cursor-pointer bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_2px_8px_rgba(99,102,241,0.35)] overflow-hidden"
+            style="border-radius: 50%;"
             :class="isDarkMode ? 'border-indigo-500/30' : 'border-indigo-500/20'"
             title="Profile"
             @click.stop="togglePopover('profile')"
           >
-            <span class="text-sm font-extrabold text-white">H</span>
+            <span class="text-sm font-extrabold text-white">{{ userName ? userName.charAt(0).toUpperCase() : 'H' }}</span>
           </button>
 
           <!-- Profile dropdown -->
@@ -255,24 +167,19 @@
             >
               <!-- Profile hero -->
               <div class="flex items-center gap-3 px-3.5 pt-3.5 pb-2.5">
-                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-lg font-extrabold text-white shrink-0 shadow-[0_4px_12px_rgba(99,102,241,0.4)]">H</div>
-                <div>
-                  <div class="text-[0.9rem] font-bold" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Hypatia User</div>
-                  <div class="text-[0.74rem] text-slate-400 mt-0.5">{{ totalMastered }} mastered · {{ currentStreak }}🔥 streak</div>
+                <div class="w-12 h-12 overflow-hidden bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(99,102,241,0.4)] ring-2 ring-indigo-500/30" style="border-radius: 50%;">
+                  <span class="text-xl font-extrabold text-white">{{ userName ? userName.charAt(0).toUpperCase() : 'H' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <div class="text-[0.95rem] font-bold line-clamp-1" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ userName }}</div>
+                    <button @click="editProfile" class="text-indigo-500 hover:text-indigo-600 bg-transparent border-none cursor-pointer p-1 -mr-1">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </button>
+                  </div>
+                  <div class="text-[0.74rem] text-slate-400 mt-0.5">{{ projects.length }} projects · {{ totalWordsInApp }} cards</div>
                 </div>
               </div>
-              <div class="h-px mx-0 my-1" :class="isDarkMode ? 'bg-white/[0.06]' : 'bg-black/[0.06]'"></div>
-              <button
-                class="flex items-center gap-3 px-3.5 py-2.5 w-full border-none bg-transparent cursor-pointer text-left font-sans transition-colors duration-100"
-                :class="isDarkMode ? 'hover:bg-white/5' : 'hover:bg-slate-50'"
-                @click="navigateTo('/tabs/settings')"
-              >
-                <span class="text-xl w-7 text-center shrink-0">⚙️</span>
-                <div>
-                  <div class="text-sm font-semibold" :class="isDarkMode ? 'text-slate-100' : 'text-slate-800'">Settings</div>
-                  <div class="text-[0.73rem] text-slate-400 mt-px">Customize your experience</div>
-                </div>
-              </button>
             </div>
           </transition>
         </div>
@@ -286,11 +193,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { isDarkMode, setThemeMode } from '@/store/settings';
+import { isDarkMode, setThemeMode, userName } from '@/store/settings';
 import { topics } from '@/store/database';
+import { projects } from '@/store/projects';
 import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
+import { openModal } from '@/store/modal';
 
 const router = useRouter();
 
@@ -343,52 +252,42 @@ const dueToday = computed(() => {
   return Math.min(count, 999);
 });
 
-// ── Quick action items ────────────────────────────────────────────────────
-const quickActionItems = [
-  { icon: '📚', title: 'Go to Library',  sub: 'Browse all topics',     path: '/tabs/library'   },
-  { icon: '🏠', title: 'Dashboard',      sub: 'View your stats',       path: '/tabs/dashboard' },
-  { icon: '🤖', title: 'AI Chat',        sub: 'Ask the AI tutor',      path: '/tabs/chat'      },
-  { icon: '⚙️', title: 'Settings',       sub: 'Preferences & theme',   path: '/tabs/settings'  },
-];
 
-// ── Notifications ─────────────────────────────────────────────────────────
-const notifications = ref([
-  { id: 1, icon: '🔥', title: 'Keep your streak!',  sub: 'You have cards due today.' },
-  { id: 2, icon: '🚀', title: 'New milestone',       sub: `You've mastered ${totalMastered.value} cards!` },
-]);
-watch(totalMastered, (val) => {
-  notifications.value = notifications.value.map(n =>
-    n.id === 2 ? { ...n, sub: `You've mastered ${val} cards!` } : n
-  );
-});
-const clearNotifications = () => { notifications.value = []; };
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const toggleTheme = () => setThemeMode(isDarkMode.value ? 'light' : 'dark');
 
 // ── Popovers ──────────────────────────────────────────────────────────────
 const showCalendar      = ref(false);
-const showQuickActions  = ref(false);
-const showNotifications = ref(false);
 const showProfile       = ref(false);
 
 const anyPopoverOpen = computed(() =>
-  showCalendar.value || showQuickActions.value || showNotifications.value || showProfile.value
+  showCalendar.value || showProfile.value
 );
 
-type PopoverKey = 'calendar' | 'quickActions' | 'notifications' | 'profile';
+type PopoverKey = 'calendar' | 'profile';
 const popoverMap: Record<PopoverKey, typeof showCalendar> = {
   calendar: showCalendar,
-  quickActions: showQuickActions,
-  notifications: showNotifications,
   profile: showProfile,
 };
 
 const closeAll = () => {
   showCalendar.value = false;
-  showQuickActions.value = false;
-  showNotifications.value = false;
   showProfile.value = false;
+};
+
+const editProfile = async () => {
+  closeAll();
+  const res = await openModal({
+    title: 'Edit Profile',
+    confirmText: 'Save',
+    fields: [
+      { key: 'name', label: 'Name', placeholder: 'Enter your name', required: true, value: userName.value }
+    ]
+  });
+  if (res && typeof res.name === 'string') {
+    userName.value = res.name.trim() || 'Hypatia User';
+  }
 };
 
 const togglePopover = (key: PopoverKey) => {
@@ -397,10 +296,7 @@ const togglePopover = (key: PopoverKey) => {
   popoverMap[key].value = !current;
 };
 
-const navigateTo = (path: string) => {
-  closeAll();
-  router.push(path);
-};
+
 </script>
 
 <style scoped>
@@ -410,14 +306,7 @@ const navigateTo = (path: string) => {
   box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
 }
 
-/* Badge pop-in keyframe */
-.badge-pop {
-  animation: badge-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes badge-pop {
-  from { transform: scale(0); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
-}
+
 
 /* Dropdown transition */
 .dropdown-enter-active { transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }

@@ -95,7 +95,6 @@
  */
 import { ref, reactive, watch } from 'vue';
 import draggable from 'vuedraggable';
-import { isDarkMode } from '@/store/settings';
 
 type Layout = { left: string[]; right: string[] };
 type LayoutObj = { left: { id: string }[]; right: { id: string }[] };
