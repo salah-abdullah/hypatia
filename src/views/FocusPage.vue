@@ -348,7 +348,6 @@ const mode = ref<ModeId>('focus');
 const remaining = ref(durations.focus * 60);
 const running = ref(false);
 const cycle = ref(0); // completed focus sessions in current run (resets each page load)
-const showSettings = ref(false);
 
 let endTime = 0;
 let timer: ReturnType<typeof setInterval> | null = null;

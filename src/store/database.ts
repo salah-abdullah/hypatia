@@ -2,12 +2,13 @@ import localforage from 'localforage';
 import { ref } from 'vue';
 import { Preferences } from '@capacitor/preferences';
 import { quickReviewTopics, frontLanguage, backLanguages } from '@/store/settings';
+import type { Topic, Card, SRSData } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
 const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
 
 // Convert the imported modules into an array of topic objects, flattening any nested arrays
-const defaultData: any[] = Object.values(topicFiles).flatMap((mod: any) => {
+const defaultData: Topic[] = Object.values(topicFiles).flatMap((mod: any) => {
   const data = mod.default || mod;
   return Array.isArray(data) ? data : [data];
 });
@@ -18,7 +19,7 @@ localforage.config({
   storeName: 'topics'
 });
 
-export const topics = ref<any[]>([]);
+export const topics = ref<Topic[]>([]);
 export const isDbReady = ref(false);
 
 export const processWidgetViews = async () => {
@@ -31,7 +32,7 @@ export const processWidgetViews = async () => {
         for (const item of queue) {
           const topic = topics.value.find(t => t.id === item.tId);
           if (topic) {
-            const card = topic.cards.find((c: any) => c.id === item.id);
+            const card = topic.cards.find((c: Card) => c.id === item.id);
             if (card) {
               card.learnedCount = (card.learnedCount || 0) + 1;
               await updateCard(item.tId, card);
@@ -62,13 +63,13 @@ export const loadDatabase = async () => {
     
     if (dbLength === 0) {
       console.log('Seeding database from topics folder...');
-      const promises = dataToSeed.map((topic: any) => localforage.setItem(String(topic.id), topic));
+      const promises = dataToSeed.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
       await Promise.all(promises);
     } else {
       console.log('Syncing database with topics folder...');
       
-      const syncPromises = dataToSeed.map(async (sourceTopic: any) => {
-        const existingTopic: any = await localforage.getItem(String(sourceTopic.id));
+      const syncPromises = dataToSeed.map(async (sourceTopic: Topic) => {
+        const existingTopic: Topic | null = await localforage.getItem(String(sourceTopic.id));
         
         if (!existingTopic) {
           // Brand new topic file found
@@ -77,7 +78,7 @@ export const loadDatabase = async () => {
           // Topic exists, let's append any missing cards
           let modified = false;
           // Use a Set for O(1) lookups instead of O(N^2) Array.some()
-          const existingCardIds = new Set(existingTopic.cards.map((c: any) => c.id));
+          const existingCardIds = new Set(existingTopic.cards.map((c: Card) => c.id));
           
           for (const sourceCard of sourceTopic.cards) {
             if (!existingCardIds.has(sourceCard.id)) {
@@ -97,14 +98,14 @@ export const loadDatabase = async () => {
     }
     
     // Load all items into reactive state
-    const loadedTopics: any[] = [];
+    const loadedTopics: Topic[] = [];
     const keysToDelete: string[] = [];
     
     await localforage.iterate((value: any, key: string) => {
       if (key === 'undefined' || !value || Array.isArray(value)) {
         keysToDelete.push(key);
       } else {
-        loadedTopics.push(value);
+        loadedTopics.push(value as Topic);
       }
     });
     
@@ -129,14 +130,14 @@ export const loadDatabase = async () => {
   }
 };
 
-export const updateCard = async (topicId: string, updatedCard: any) => {
+export const updateCard = async (topicId: string, updatedCard: Card) => {
   try {
     const topicIndex = topics.value.findIndex(t => t.id === topicId);
     if (topicIndex === -1) return;
 
     // Clone topic to mutate
-    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex]));
-    const cardIndex = topic.cards.findIndex((c: any) => c.id === updatedCard.id);
+    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex])) as Topic;
+    const cardIndex = topic.cards.findIndex((c: Card) => c.id === updatedCard.id);
     
     if (cardIndex !== -1) {
       topic.cards[cardIndex] = JSON.parse(JSON.stringify(updatedCard));
@@ -159,7 +160,7 @@ export const deleteTopic = async (topicId: string) => {
   }
 };
 
-export const updateTopic = async (updatedTopic: any) => {
+export const updateTopic = async (updatedTopic: Topic) => {
   try {
     const index = topics.value.findIndex(t => t.id === updatedTopic.id);
     if (index === -1) return;
@@ -176,8 +177,8 @@ export const deleteCard = async (topicId: string, cardId: string) => {
     const topicIndex = topics.value.findIndex(t => t.id === topicId);
     if (topicIndex === -1) return;
 
-    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex]));
-    topic.cards = topic.cards.filter((c: any) => c.id !== cardId);
+    const topic = JSON.parse(JSON.stringify(topics.value[topicIndex])) as Topic;
+    topic.cards = topic.cards.filter((c: Card) => c.id !== cardId);
     
     await localforage.setItem(String(topic.id), topic);
     topics.value[topicIndex] = topic;
@@ -186,7 +187,7 @@ export const deleteCard = async (topicId: string, cardId: string) => {
   }
 };
 
-export const addCardToTopic = async (topicId: string, newCard: any) => {
+export const addCardToTopic = async (topicId: string, newCard: Card) => {
   try {
     let topic = topics.value.find(t => String(t.id) === topicId);
     
@@ -220,9 +221,9 @@ export const addCardToTopic = async (topicId: string, newCard: any) => {
   }
 };
 
-export const addTopic = async (title: string, icon: string, tags: string[] = []) => {
+export const addTopic = async (title: string, icon: string, tags: string[] = []): Promise<Topic> => {
   try {
-    const newTopic = {
+    const newTopic: Topic = {
       id: 'topic_' + Date.now(),
       title,
       icon,
@@ -240,7 +241,7 @@ export const addTopic = async (title: string, icon: string, tags: string[] = [])
   }
 };
 
-export const saveRawTopic = async (topic: any) => {
+export const saveRawTopic = async (topic: Topic) => {
   try {
     // If ID is missing, generate one
     if (!topic.id) {
@@ -248,7 +249,7 @@ export const saveRawTopic = async (topic: any) => {
     }
     await localforage.setItem(String(topic.id), topic);
     
-    const index = topics.value.findIndex((t: any) => t.id === topic.id);
+    const index = topics.value.findIndex((t: Topic) => t.id === topic.id);
     if (index !== -1) {
       topics.value[index] = topic;
     } else {
@@ -284,14 +285,7 @@ export const exportDatabase = async () => {
   }
 };
 
-export interface SRSData {
-  interval: number; // days
-  repetition: number;
-  easeFactor: number;
-  dueDate: number; // timestamp in ms
-}
-
-export const gradeCardSRS = async (topicId: string, card: any, quality: number) => {
+export const gradeCardSRS = async (topicId: string, card: Card, quality: number) => {
   // Quality: 1 = Forgot, 3 = Hard, 5 = Easy
   
   if (!card.srs) {
@@ -339,7 +333,7 @@ export const importDatabase = async (file: File) => {
         const data = JSON.parse(e.target?.result as string);
         if (Array.isArray(data)) {
           await localforage.clear();
-          const promises = data.map(topic => localforage.setItem(String(topic.id), topic));
+          const promises = data.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
           await Promise.all(promises);
           await loadDatabase(); // reload state
           resolve(true);
@@ -359,31 +353,31 @@ export const resetDatabase = async () => {
   await loadDatabase(); // will trigger re-seeding from topics.json
 };
 
-export const getCardsByTopic = (topicId: string) => {
+export const getCardsByTopic = (topicId: string): Card[] => {
   const topic = topics.value.find(t => t.id === topicId);
   return topic ? topic.cards : [];
 };
 
-export const updateNativeWidget = async (specificCard?: any) => {
+export const updateNativeWidget = async (specificCard?: Card) => {
   if (topics.value.length === 0) return;
   
   const targetTopics = quickReviewTopics.value.length > 0 
     ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
     : topics.value;
     
-  const allCards = (targetTopics as any[]).flatMap(t => {
-    return (t?.cards || []).map((c: any) => ({ ...c, topicId: t.id }));
+  const allCards: Card[] = (targetTopics as Topic[]).flatMap(t => {
+    return (t?.cards || []).map((c: Card) => ({ ...c, topicId: t.id }));
   });
   if (allCards.length === 0) return;
   
-  const getFront = (card: any) => {
+  const getFront = (card: Card) => {
     if (card.front) return card.front;
     if (card.words && card.words[frontLanguage.value]) return card.words[frontLanguage.value];
     if (card.words) return Object.values(card.words)[0];
     return '';
   };
 
-  const getBack = (card: any) => {
+  const getBack = (card: Card) => {
     const result: string[] = [];
     if (card.back) {
       result.push(Array.isArray(card.back) ? card.back.join('\n') : card.back);

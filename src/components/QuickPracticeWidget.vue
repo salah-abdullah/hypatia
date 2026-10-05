@@ -139,15 +139,16 @@ import { IonModal } from '@ionic/vue';
 import { Preferences } from '@capacitor/preferences';
 import { quickReviewTopics, frontLanguage, backLanguages, availableLanguages, quickPracticeHoverReveal } from '@/store/settings';
 import { topics, isDbReady } from '@/store/database';
+import type { Card, Topic } from '@/types/models';
 
 const router = useRouter();
 
 const isHoverRevealEnabled = computed(() => quickPracticeHoverReveal.value);
 
-const quickReviewCard = ref<any>(null);
+const quickReviewCard = ref<Card | null>(null);
 const quickReviewTopicId = ref<string>('');
 const currentCardIndex = ref(0);
-const shuffledCards = ref<{ card: any; topicId: string }[]>([]);
+const shuffledCards = ref<{ card: Card; topicId: string }[]>([]);
 const isTopicModalOpen = ref(false);
 
 const currentTopic = computed(() => topics.value.find(t => t.id === quickReviewTopicId.value));
@@ -181,12 +182,12 @@ const initializeCards = async () => {
     return;
   }
   
-  const eligibleCards: { card: any; topicId: string }[] = [];
+  const eligibleCards: { card: Card; topicId: string }[] = [];
   const targetTopics = quickReviewTopics.value.length > 0 
     ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
     : topics.value;
   
-  for (const topic of targetTopics as any[]) {
+  for (const topic of targetTopics as Topic[]) {
     if (topic && topic.cards && topic.cards.length > 0) {
       for (const card of topic.cards) {
         eligibleCards.push({ card, topicId: topic.id });
@@ -227,9 +228,9 @@ const initializeCards = async () => {
   updateCurrentCard();
 };
 
-let viewTimer: any = null;
+let viewTimer: ReturnType<typeof setTimeout> | null = null;
 
-const recordView = async (card: any, topicId: string) => {
+const recordView = async (card: Card, topicId: string) => {
   if (card && topicId) {
     card.learnedCount = (card.learnedCount || 0) + 1;
     const updatedCard = { ...card };
@@ -272,7 +273,7 @@ const prevCard = () => {
   updateCurrentCard();
 };
 
-const getCardFront = (card: any) => {
+const getCardFront = (card: Card | null) => {
   if (!card) return '';
   if (card.type === 'standard') return card.front;
   if (card.words) {
@@ -282,11 +283,11 @@ const getCardFront = (card: any) => {
 };
 
 const getLanguageName = (code: string) => {
-  const lang = availableLanguages.find((l: any) => l.code === code);
+  const lang = availableLanguages.find((l: {code: string; name: string}) => l.code === code);
   return lang ? lang.name : code.toUpperCase();
 };
 
-const getCardBacks = (card: any) => {
+const getCardBacks = (card: Card | null) => {
   if (!card) return [];
   if (card.type === 'standard') return [{ lang: '', text: card.back, example: null }];
   
