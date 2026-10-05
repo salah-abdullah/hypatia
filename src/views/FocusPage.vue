@@ -2,203 +2,202 @@
   <ion-page>
     <ion-content :fullscreen="true" color="light">
       <div
-        class="relative min-h-full px-4 py-8 md:px-10 pb-28 box-border overflow-hidden transition-colors duration-500"
-        :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'"
+        class="relative min-h-full px-4 py-8 md:px-10 pb-28 box-border overflow-hidden transition-colors duration-700"
+        :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'"
+        :style="{ '--timer-color': currentColor, '--timer-color2': currentColor2 }"
       >
-        <!-- Ambient glow -->
-        <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[760px] rounded-full blur-3xl transition-all duration-700"
-          :style="{ background: `radial-gradient(circle, ${currentColor}${isDarkMode ? '30' : '26'} 0%, transparent 65%)` }"></div>
+        <!-- Animated Ambient Background Orbs -->
+        <div class="pointer-events-none absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full blur-[120px] opacity-20 blob-1 mix-blend-screen transition-all duration-1000"
+             :style="{ background: currentColor }"></div>
+        <div class="pointer-events-none absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full blur-[100px] opacity-15 blob-2 mix-blend-screen transition-all duration-1000"
+             :style="{ background: currentColor2 }"></div>
 
         <div class="relative z-10 max-w-6xl mx-auto w-full">
           <!-- Page header -->
-          <header class="mb-6 md:mb-8">
-            <h1 class="m-0 text-[1.8rem] md:text-[2.2rem] font-black tracking-tight" :class="txt">Focus</h1>
-            <p class="m-0 mt-1 text-[0.95rem] font-medium" :class="sub">Deep work sessions, tasks and progress in one place.</p>
+          <header class="mb-8 md:mb-10 flex items-center justify-between">
+            <div>
+              <h1 class="m-0 text-[2rem] md:text-[2.5rem] font-black tracking-tight" :class="txt">Focus</h1>
+              <p class="m-0 mt-1.5 text-[0.95rem] font-medium" :class="sub">Deep work sessions, tasks and progress.</p>
+            </div>
           </header>
 
           <EditableLayout
             page-id="focus"
             :default-layout="{ left: ['timer'], right: ['stats', 'tasks', 'notes'] }"
-            ratio="minmax(0, 3fr) minmax(0, 2fr)"
+            ratio="minmax(0, 5fr) minmax(0, 4fr)"
           >
             <!-- ===== TIMER ===== -->
             <template #timer>
-            <section :class="[card, 'p-6 sm:p-8 flex flex-col items-center gap-6']">
-              <!-- Mode title -->
-              <div class="flex flex-col items-center text-center gap-1">
-                <div class="text-[1.9rem] sm:text-[2.1rem] font-black tracking-tight leading-tight bg-clip-text text-transparent transition-all duration-500"
-                  :style="{ backgroundImage: `linear-gradient(135deg, ${currentColor}, ${currentColor2})` }">
-                  {{ currentMode.title }}
-                </div>
-                <p class="m-0 text-[0.9rem] font-medium" :class="sub">{{ currentMode.subtitle }}</p>
-              </div>
+            <section :class="[card, 'p-8 sm:p-10 flex flex-col items-center gap-8 relative overflow-hidden']">
+              <!-- Mode Selector Carousel -->
+              <div class="flex flex-col items-center text-center gap-1.5 z-10 w-full">
+                <div class="flex items-center justify-center gap-4 sm:gap-6 w-full">
+                  <AppButton variant="ghost" size="sm" icon class="rounded-full !bg-transparent hover:scale-110 active:scale-95 transition-all !min-h-0 !w-10 !h-10 !p-0" @click="prevMode" aria-label="Previous mode">
+                    <svg class="w-6 h-6" :style="{ color: currentColor }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </AppButton>
+                  
+                  <div class="w-64">
+                    <div class="text-[2.2rem] sm:text-[2.5rem] font-black tracking-tight leading-tight bg-clip-text text-transparent transition-all duration-500"
+                      :style="{ backgroundImage: `linear-gradient(135deg, ${currentColor}, ${currentColor2})` }">
+                      {{ currentMode.title }}
+                    </div>
+                  </div>
 
-              <!-- Segmented control -->
-              <div class="relative grid grid-cols-3 w-full max-w-md p-1.5 rounded-2xl" :class="isDarkMode ? 'bg-slate-900/70' : 'bg-slate-100'" role="tablist">
-                <div class="absolute top-1.5 bottom-1.5 left-1.5 rounded-xl transition-transform duration-300 ease-out"
-                  :class="isDarkMode ? 'bg-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.4)]' : 'bg-white shadow-[0_2px_10px_rgba(15,23,42,0.12)]'"
-                  :style="{ width: 'calc((100% - 0.75rem) / 3)', transform: `translateX(${modeIndex * 100}%)` }"></div>
-                <button v-for="m in modes" :key="m.id" :id="`focus-mode-${m.id}`" role="tab" :aria-selected="mode === m.id"
-                  @click="setMode(m.id)"
-                  class="relative z-10 py-2.5 rounded-xl text-[0.85rem] font-bold border-none bg-transparent cursor-pointer text-center transition-colors duration-300"
-                  :style="mode === m.id ? { color: m.color } : {}"
-                  :class="mode === m.id ? '' : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800')"
-                >{{ m.short }}</button>
+                  <AppButton variant="ghost" size="sm" icon class="rounded-full !bg-transparent hover:scale-110 active:scale-95 transition-all !min-h-0 !w-10 !h-10 !p-0" @click="nextMode" aria-label="Next mode">
+                    <svg class="w-6 h-6" :style="{ color: currentColor }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </AppButton>
+                </div>
+                <p class="m-0 text-[0.95rem] font-semibold" :class="sub">{{ currentMode.subtitle }}</p>
               </div>
 
               <!-- Active task chip -->
-              <div v-if="activeTask" class="flex items-center gap-2 px-4 py-2 rounded-full text-[0.85rem] font-bold max-w-full"
-                :style="{ background: currentColor + '1f', color: currentColor }">
-                <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: currentColor }"></span>
-                <span class="truncate">{{ activeTask.text }}</span>
-              </div>
-
-              <!-- Dial -->
-              <div class="relative w-72 h-72 sm:w-80 sm:h-80" :class="running ? 'dial-running' : ''">
-                <svg class="w-full h-full" viewBox="0 0 220 220">
-                  <defs>
-                    <linearGradient id="focus-grad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" :stop-color="currentColor" />
-                      <stop offset="100%" :stop-color="currentColor2" />
-                    </linearGradient>
-                  </defs>
-                  <g>
-                    <line v-for="i in 60" :key="i" x1="110" y1="6" x2="110" :y2="i % 5 === 0 ? 14 : 10"
-                      :transform="`rotate(${i * 6} 110 110)`" stroke-width="1.5" stroke-linecap="round"
-                      :stroke="isDarkMode ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.3)'" />
-                  </g>
-                  <g style="transform: rotate(-90deg); transform-origin: 110px 110px;">
-                    <circle cx="110" cy="110" r="88" fill="none" stroke-width="12"
-                      :stroke="isDarkMode ? 'rgba(51,65,85,0.7)' : 'rgba(226,232,240,0.9)'" />
-                    <circle cx="110" cy="110" r="88" fill="none" stroke-width="12" stroke-linecap="round"
-                      stroke="url(#focus-grad)" :stroke-dasharray="circumference" :stroke-dashoffset="dashOffset"
-                      :style="{ transition: 'stroke-dashoffset 0.4s linear', filter: `drop-shadow(0 0 8px ${currentColor}88)` }" />
-                  </g>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center select-none">
-                  <div class="text-[0.72rem] font-extrabold uppercase tracking-[0.25em] mb-1" :style="{ color: currentColor }">
-                    {{ running ? 'In progress' : 'Ready' }}
+              <transition name="fade">
+                <div v-if="activeTask" class="flex items-center gap-2 px-5 py-2.5 rounded-full text-[0.9rem] font-bold max-w-full shadow-sm z-10 border"
+                  :style="{ background: currentColor + '15', color: currentColor, borderColor: currentColor + '30' }">
+                  <div class="relative flex items-center justify-center">
+                    <span class="absolute inline-flex h-full w-full rounded-full opacity-30 animate-ping" :style="{ background: currentColor }"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5" :style="{ background: currentColor }"></span>
                   </div>
-                  <div class="text-[3.6rem] sm:text-[4.2rem] font-extrabold tabular-nums tracking-tight leading-none" :class="txt">{{ display }}</div>
+                  <span class="truncate">{{ activeTask.text }}</span>
                 </div>
+              </transition>
+
+              <!-- Timer Container -->
+              <div class="flex items-center justify-center gap-3 sm:gap-8 my-2 w-full z-10">
+                <!-- Reset Button -->
+                <AppButton id="focus-reset" variant="ghost" size="lg" icon style="border-radius: 9999px" @click="reset" title="Reset">
+                  <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                </AppButton>
+                
+                <!-- Premium Dial -->
+                <div class="relative w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] flex shrink-0 items-center justify-center" :class="running ? 'dial-running' : ''">
+                  <!-- Outer glow ring -->
+                  <div class="absolute inset-0 rounded-full opacity-30 transition-all duration-700" :style="{ background: `conic-gradient(from 0deg, ${currentColor}, ${currentColor2}, ${currentColor})`, filter: 'blur(30px)', transform: running ? 'scale(1.05)' : 'scale(1)' }"></div>
+                  
+                  <svg class="w-full h-full relative z-10 drop-shadow-xl" viewBox="0 0 240 240">
+                    <defs>
+                      <linearGradient id="focus-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" :stop-color="currentColor" />
+                        <stop offset="100%" :stop-color="currentColor2" />
+                      </linearGradient>
+                      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                        <feMerge>
+                          <feMergeNode in="coloredBlur"/>
+                          <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                      </filter>
+                    </defs>
+                    
+                    <!-- Tick marks -->
+                    <g class="transition-opacity duration-500" :class="running ? 'opacity-20' : 'opacity-80'">
+                      <line v-for="i in 60" :key="i" x1="120" y1="6" x2="120" :y2="i % 5 === 0 ? 16 : 10"
+                        :transform="`rotate(${i * 6} 120 120)`" stroke-width="2" stroke-linecap="round"
+                        :stroke="isDarkMode ? 'rgba(255,255,255,0.15)' : 'rgba(15,23,42,0.15)'" />
+                    </g>
+                    
+                    <!-- Progress Ring -->
+                    <g style="transform: rotate(-90deg); transform-origin: 120px 120px;">
+                      <!-- Track -->
+                      <circle cx="120" cy="120" r="100" fill="none" stroke-width="8"
+                        :stroke="isDarkMode ? 'rgba(30,41,59,0.5)' : 'rgba(226,232,240,0.8)'" />
+                      <!-- Indicator -->
+                      <circle cx="120" cy="120" r="100" fill="none" stroke-width="12" stroke-linecap="round"
+                        stroke="url(#focus-grad)" filter="url(#glow)"
+                        :stroke-dasharray="circumference" :stroke-dashoffset="dashOffset"
+                        style="transition: stroke-dashoffset 0.4s linear" />
+                    </g>
+                  </svg>
+
+                  <div class="absolute inset-0 flex flex-col items-center justify-center select-none z-20 pt-1">
+                    <div class="text-[0.6rem] sm:text-[0.7rem] font-extrabold uppercase tracking-[0.25em] mb-0.5 transition-colors duration-300" :style="{ color: currentColor }">
+                      {{ running ? 'In Progress' : 'Ready' }}
+                    </div>
+                    <div class="text-[2.5rem] sm:text-[3.2rem] font-black tabular-nums tracking-tighter leading-none" :class="txt">
+                      {{ display }}
+                    </div>
+                    
+                    <AppButton id="focus-toggle" @click="toggle"
+                      class="mt-2.5 sm:mt-3 relative z-20"
+                      style="border-radius: 9999px; padding: 0"
+                      :style="{ width: '3.2rem', height: '3.2rem', background: `linear-gradient(135deg, ${currentColor}, ${currentColor2})`, boxShadow: `0 10px 20px -5px ${currentColor}`, color: 'white', border: 'none' }"
+                      :aria-label="running ? 'Pause' : 'Start'">
+                      <span v-if="running" class="absolute inset-0 rounded-full animate-ping opacity-30" :style="{ background: currentColor }"></span>
+                      <svg v-if="!running" class="w-5 h-5 sm:w-6 sm:h-6 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+                      <svg v-else class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="2"/><rect x="13.5" y="4" width="4.5" height="16" rx="2"/></svg>
+                    </AppButton>
+                  </div>
+                </div>
+
+                <!-- Skip Button -->
+                <AppButton id="focus-skip" variant="ghost" size="lg" icon style="border-radius: 9999px" @click="skip" title="Skip">
+                  <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </AppButton>
               </div>
 
               <!-- Cycle dots -->
-              <div class="flex items-center gap-2.5" aria-label="Sessions until long break">
-                <span v-for="n in 4" :key="n" class="w-2.5 h-2.5 rounded-full transition-all duration-300"
-                  :style="{ background: n <= cycle % 4 ? currentColor : (isDarkMode ? '#334155' : '#e2e8f0'), transform: n === (cycle % 4) + 1 && mode === 'focus' ? 'scale(1.3)' : 'scale(1)' }"></span>
-                <span class="ml-2 text-[0.8rem] font-semibold" :class="sub">{{ today.sessions }} today</span>
+              <div class="flex items-center gap-3 mt-1" aria-label="Sessions until long break">
+                <div class="flex gap-2">
+                  <span v-for="n in 4" :key="n" class="w-2.5 h-2.5 rounded-full transition-all duration-500"
+                    :style="{ background: n <= cycle % 4 ? currentColor : (isDarkMode ? '#334155' : '#e2e8f0'), transform: n === (cycle % 4) + 1 && mode === 'focus' ? 'scale(1.4)' : 'scale(1)' }"></span>
+                </div>
+                <span class="text-[0.8rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ today.sessions }} today</span>
               </div>
 
-              <!-- Controls -->
-              <div class="flex items-center gap-5">
-                <button id="focus-reset" @click="reset" title="Reset" :class="roundBtn">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                </button>
-                <button id="focus-toggle" @click="toggle"
-                  class="w-20 h-20 rounded-full border-none cursor-pointer text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-                  :style="{ background: `linear-gradient(135deg, ${currentColor}, ${currentColor2})`, boxShadow: `0 14px 34px -8px ${currentColor}` }"
-                  :aria-label="running ? 'Pause' : 'Start'">
-                  <svg v-if="!running" class="w-8 h-8 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
-                  <svg v-else class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
-                </button>
-                <button id="focus-skip" @click="skip" title="Skip" :class="roundBtn">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-                </button>
-              </div>
-
-              <!-- Settings -->
-              <div class="w-full max-w-md">
-                <button id="focus-settings-toggle" @click="showSettings = !showSettings"
-                  class="mx-auto flex items-center gap-1.5 bg-transparent border-none cursor-pointer text-[0.8rem] font-bold transition-colors" :class="sub">
-                  Timer settings
-                  <svg class="w-3.5 h-3.5 transition-transform duration-300" :class="showSettings ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <transition name="settings">
-                  <div v-if="showSettings" class="mt-4 flex flex-col gap-2.5 overflow-hidden">
-                    <div v-for="m in modes" :key="m.id" class="flex items-center justify-between rounded-2xl px-4 py-2.5" :class="inset">
-                      <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full" :style="{ background: m.color }"></span>
-                        <span class="text-[0.85rem] font-bold" :class="txt2">{{ m.label }}</span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <button @click="adjust(m.id, -1)" :aria-label="`Decrease ${m.label}`" :class="stepBtn">−</button>
-                        <span class="w-14 text-center text-[0.95rem] font-extrabold tabular-nums" :class="txt">{{ durations[m.id] }} min</span>
-                        <button @click="adjust(m.id, 1)" :aria-label="`Increase ${m.label}`" :class="stepBtn">+</button>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center justify-between rounded-2xl px-4 py-2.5" :class="inset">
-                      <span class="text-[0.85rem] font-bold" :class="txt2">Daily goal</span>
-                      <div class="flex items-center gap-2">
-                        <button @click="dailyGoal = Math.max(10, dailyGoal - 10)" aria-label="Decrease goal" :class="stepBtn">−</button>
-                        <span class="w-14 text-center text-[0.95rem] font-extrabold tabular-nums" :class="txt">{{ dailyGoal }} min</span>
-                        <button @click="dailyGoal = Math.min(600, dailyGoal + 10)" aria-label="Increase goal" :class="stepBtn">+</button>
-                      </div>
-                    </div>
-
-                    <label v-for="t in toggles" :key="t.label" class="flex items-center justify-between rounded-2xl px-4 py-3 cursor-pointer" :class="inset">
-                      <div class="flex flex-col">
-                        <span class="text-[0.85rem] font-bold" :class="txt2">{{ t.label }}</span>
-                        <span class="text-[0.72rem] font-medium" :class="sub">{{ t.desc }}</span>
-                      </div>
-                      <button type="button" role="switch" :aria-checked="t.get()" @click.prevent="t.set(!t.get())"
-                        class="relative w-11 h-6 rounded-full border-none cursor-pointer transition-colors duration-300 shrink-0"
-                        :style="{ background: t.get() ? currentColor : (isDarkMode ? '#475569' : '#cbd5e1') }">
-                        <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300"
-                          :style="{ transform: t.get() ? 'translateX(20px)' : 'translateX(0)' }"></span>
-                      </button>
-                    </label>
-                  </div>
-                </transition>
-              </div>
             </section>
             </template>
 
             <!-- ===== STATS ===== -->
             <template #stats>
-              <section :class="[card, 'p-5 sm:p-6']">
-                <div class="flex items-center justify-between mb-4">
-                  <h2 class="m-0 text-[1.05rem] font-extrabold" :class="txt">Today</h2>
-                  <div class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[0.78rem] font-extrabold"
-                    :class="isDarkMode ? 'bg-orange-500/15 text-orange-400' : 'bg-orange-50 text-orange-600'">
+              <section :class="[card, 'p-6 sm:p-8 flex flex-col h-full']">
+                <div class="flex items-center justify-between mb-6">
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Today's Progress</h2>
+                  <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[0.85rem] font-extrabold shadow-sm border"
+                    :class="isDarkMode ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' : 'bg-orange-50 text-orange-600 border-orange-200'">
                     🔥 {{ streak }} day streak
                   </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3 mb-5">
-                  <div v-for="s in statTiles" :key="s.label" class="rounded-2xl p-3 text-center" :class="inset">
-                    <div class="text-[1.4rem] font-black tabular-nums leading-none" :class="txt">{{ s.value }}</div>
-                    <div class="mt-1.5 text-[0.68rem] font-bold uppercase tracking-wider" :class="sub">{{ s.label }}</div>
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                  <div v-for="s in statTiles" :key="s.label" class="rounded-2xl p-4 text-center shadow-sm border" :class="inset">
+                    <div class="text-[1.6rem] font-black tabular-nums leading-none bg-clip-text text-transparent" :style="{ backgroundImage: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})` }">{{ s.value }}</div>
+                    <div class="mt-2 text-[0.75rem] font-bold uppercase tracking-wider" :class="sub">{{ s.label }}</div>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between mb-2 text-[0.8rem] font-bold">
-                  <span :class="txt2">Daily goal</span>
-                  <span :class="sub">{{ today.minutes }} / {{ dailyGoal }} min</span>
+                <div class="mb-8">
+                  <div class="flex items-center justify-between mb-2.5 text-[0.85rem] font-bold">
+                    <span :class="txt2">Daily goal</span>
+                    <span :class="sub"><strong :class="txt">{{ today.minutes }}</strong> / {{ dailyGoal }} min</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full overflow-hidden shadow-inner" :class="isDarkMode ? 'bg-slate-800' : 'bg-slate-100'">
+                    <div class="h-full rounded-full transition-all duration-1000 ease-out relative"
+                      :style="{ width: goalPct + '%', background: `linear-gradient(90deg, ${modes[0].color}, ${modes[0].color2})` }">
+                      <div class="absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite]"></div>
+                    </div>
+                  </div>
+                  <p v-if="goalPct >= 100" class="m-0 mt-3 text-[0.85rem] font-bold text-emerald-500 flex items-center gap-1.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Goal reached. Great work!
+                  </p>
                 </div>
-                <div class="w-full h-2.5 rounded-full overflow-hidden" :class="isDarkMode ? 'bg-slate-700' : 'bg-slate-100'">
-                  <div class="h-full rounded-full transition-all duration-700"
-                    :style="{ width: goalPct + '%', background: `linear-gradient(90deg, ${modes[0].color}, ${modes[0].color2})` }"></div>
-                </div>
-                <p v-if="goalPct >= 100" class="m-0 mt-2 text-[0.8rem] font-bold text-emerald-500">🎉 Goal reached. Great work!</p>
 
                 <!-- 7 day chart -->
-                <div class="mt-6">
-                  <div class="flex items-center justify-between mb-3">
-                    <h3 class="m-0 text-[0.9rem] font-extrabold" :class="txt">Last 7 days</h3>
-                    <span class="text-[0.75rem] font-bold" :class="sub">{{ formatMin(weekTotal) }} total</span>
+                <div class="mt-auto">
+                  <div class="flex items-center justify-between mb-4">
+                    <h3 class="m-0 text-[1rem] font-black" :class="txt">Last 7 days</h3>
+                    <span class="text-[0.8rem] font-bold px-3 py-1 rounded-full shadow-sm border" :class="inset"><span :class="txt">{{ formatMin(weekTotal) }}</span> <span :class="sub">total</span></span>
                   </div>
-                  <div class="flex items-end justify-between gap-2 h-32">
-                    <div v-for="d in last7Days" :key="d.key" class="flex-1 flex flex-col items-center justify-end h-full gap-1.5" :title="`${d.minutes} min`">
-                      <span class="text-[0.62rem] font-bold tabular-nums" :class="sub">{{ d.minutes || '' }}</span>
-                      <div class="w-full rounded-lg transition-all duration-700"
+                  <div class="flex items-end justify-between gap-2 h-40">
+                    <div v-for="d in last7Days" :key="d.key" class="flex-1 flex flex-col items-center justify-end h-full gap-2 group relative" :title="`${d.minutes} min`">
+                      <span class="text-[0.65rem] font-bold tabular-nums transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute -top-5" :class="txt">{{ d.minutes || '' }}</span>
+                      <div class="w-full rounded-t-lg transition-all duration-700 ease-out shadow-sm"
                         :style="{
-                          height: Math.max(6, (d.minutes / chartMax) * 84) + '%',
-                          maxHeight: '78%',
-                          background: d.minutes ? (d.isToday ? `linear-gradient(180deg, ${modes[0].color2}, ${modes[0].color})` : (isDarkMode ? '#64748b' : '#cbd5e1')) : (isDarkMode ? '#1e293b' : '#f1f5f9')
+                          height: Math.max(4, (d.minutes / chartMax) * 85) + '%',
+                          maxHeight: '85%',
+                          background: d.minutes ? (d.isToday ? `linear-gradient(180deg, ${modes[0].color2}, ${modes[0].color})` : (isDarkMode ? '#475569' : '#cbd5e1')) : (isDarkMode ? '#1e293b' : '#f1f5f9')
                         }"></div>
-                      <span class="text-[0.68rem] font-bold" :class="d.isToday ? 'text-rose-500' : sub">{{ d.label }}</span>
+                      <span class="text-[0.75rem] font-bold" :class="d.isToday ? 'text-rose-500' : sub">{{ d.label }}</span>
                     </div>
                   </div>
                 </div>
@@ -207,58 +206,102 @@
 
             <!-- ===== TASKS ===== -->
             <template #tasks>
-              <section :class="[card, 'p-5 sm:p-6']">
-                <h2 class="m-0 mb-4 text-[1.05rem] font-extrabold" :class="txt">Tasks</h2>
-                <form class="flex gap-2 mb-3" @submit.prevent="addTask">
-                  <input id="focus-task-input" v-model="newTask" type="text" maxlength="80" placeholder="What are you working on?"
-                    class="flex-1 min-w-0 rounded-xl px-4 py-2.5 text-[0.9rem] font-semibold outline-none border transition-colors"
-                    :class="inputCls" />
-                  <AppButton type="submit" id="focus-task-add" aria-label="Add task" variant="primary" class="!px-4 !text-lg font-extrabold" :style="{ background: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})` }">+</AppButton>
+              <section :class="[card, 'p-6 sm:p-8 flex flex-col']">
+                <div class="flex items-center justify-between mb-5">
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Tasks</h2>
+                  <span class="text-[0.75rem] font-bold px-2.5 py-1 rounded-full" :class="isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'">{{ tasks.filter(t => t.done).length }}/{{ tasks.length }} Done</span>
+                </div>
+                
+                <form class="flex gap-3 mb-5" @submit.prevent="addTask">
+                  <div class="relative flex-1">
+                    <input id="focus-task-input" v-model="newTask" type="text" maxlength="80" placeholder="What are you working on?"
+                      class="w-full rounded-xl px-5 py-3.5 text-[0.95rem] font-semibold outline-none border-2 transition-all shadow-sm focus:shadow-md"
+                      :class="inputCls" />
+                    <div class="absolute inset-y-0 right-3 flex items-center">
+                      <div v-if="newTask.length > 0" class="text-[0.65rem] font-bold" :class="sub">Press Enter</div>
+                    </div>
+                  </div>
+                  <AppButton type="submit" id="focus-task-add" aria-label="Add task" variant="primary" class="!px-5 shadow-md hover:shadow-lg transition-shadow" :style="{ background: `linear-gradient(135deg, ${modes[0].color}, ${modes[0].color2})`, color: 'white' }">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </AppButton>
                 </form>
 
-                <ul v-if="tasks.length" class="list-none m-0 p-0 flex flex-col gap-2 max-h-64 overflow-y-auto">
-                  <li v-for="t in tasks" :key="t.id"
-                    class="group flex items-center gap-3 rounded-2xl px-3 py-2.5 border-2 transition-all cursor-pointer"
-                    :class="[inset, activeTaskId === t.id ? 'border-rose-400/70' : 'border-transparent']"
-                    @click="selectTask(t.id)">
-                    <button type="button" :aria-label="t.done ? 'Mark as not done' : 'Mark as done'" @click.stop="t.done = !t.done"
-                      class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer bg-transparent transition-colors"
-                      :class="t.done ? 'bg-emerald-500 border-emerald-500' : (isDarkMode ? 'border-slate-500' : 'border-slate-300')">
-                      <svg v-if="t.done" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    </button>
-                    <span class="flex-1 min-w-0 truncate text-[0.88rem] font-semibold" :class="t.done ? 'line-through opacity-50 ' + txt2 : txt2">{{ t.text }}</span>
-                    <span v-if="t.pomodoros" class="text-[0.72rem] font-extrabold px-2 py-0.5 rounded-full shrink-0" :class="isDarkMode ? 'bg-rose-500/15 text-rose-300' : 'bg-rose-50 text-rose-500'">🍅 {{ t.pomodoros }}</span>
-                    <AppButton type="button" variant="danger-subtle" icon size="sm" aria-label="Delete task" @click.stop="removeTask(t.id)" class="opacity-0 group-hover:opacity-100 focus:opacity-100">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                    </AppButton>
-                  </li>
-                </ul>
-                <p v-else class="m-0 text-[0.85rem] font-medium text-center py-4" :class="sub">No tasks yet. Add one and select it to link your sessions.</p>
+                <div v-if="tasks.length" class="flex flex-col gap-2.5 max-h-[400px] overflow-y-auto pr-2 -mr-2 premium-scrollbar relative">
+                  <transition-group name="list">
+                    <div v-for="t in tasks" :key="t.id"
+                      class="group flex items-center gap-4 rounded-2xl px-4 py-3 border-2 transition-all cursor-pointer shadow-sm relative overflow-hidden"
+                      :class="[
+                        inset, 
+                        activeTaskId === t.id && !t.done ? 'border-rose-400/50 shadow-rose-500/10' : (isDarkMode ? 'border-slate-700/50 hover:border-slate-600' : 'border-slate-200 hover:border-slate-300'),
+                        t.done ? 'opacity-60 grayscale-[0.5]' : ''
+                      ]"
+                      @click="selectTask(t.id)">
+                      
+                      <!-- Active indicator bar -->
+                      <div v-if="activeTaskId === t.id && !t.done" class="absolute left-0 top-0 bottom-0 w-1.5" :style="{ background: modes[0].color }"></div>
+
+                      <AppButton type="button" :aria-label="t.done ? 'Mark as not done' : 'Mark as done'" @click.stop="t.done = !t.done"
+                        class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-all hover:scale-110 !min-h-0 !p-0"
+                        :class="t.done ? 'bg-emerald-500 border-emerald-500' : (isDarkMode ? 'border-slate-500 !bg-transparent' : 'border-slate-300 !bg-transparent')">
+                        <svg v-if="t.done" class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </AppButton>
+                      
+                      <div class="flex-1 min-w-0 flex flex-col">
+                        <span class="truncate text-[0.95rem] font-bold transition-all" :class="t.done ? 'line-through opacity-70 ' + txt2 : txt">{{ t.text }}</span>
+                      </div>
+                      
+                      <div v-if="t.pomodoros > 0" class="flex gap-1" title="Pomodoros completed">
+                        <span v-for="i in Math.min(t.pomodoros, 5)" :key="i" class="text-sm">🍅</span>
+                        <span v-if="t.pomodoros > 5" class="text-[0.75rem] font-black px-1.5 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">+{{t.pomodoros - 5}}</span>
+                      </div>
+                      
+                      <AppButton type="button" aria-label="Delete task" @click.stop="removeTask(t.id)" variant="danger-subtle" icon size="sm" class="rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all border-none bg-transparent cursor-pointer !min-h-0 !w-8 !h-8 !p-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                      </AppButton>
+                    </div>
+                  </transition-group>
+                </div>
+                <div v-else class="flex flex-col items-center justify-center py-10 text-center">
+                  <div class="w-16 h-16 mb-4 rounded-full flex items-center justify-center" :class="isDarkMode ? 'bg-slate-800' : 'bg-slate-100'">
+                    <svg class="w-8 h-8 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </div>
+                  <h3 class="m-0 text-[1rem] font-bold mb-1" :class="txt">No tasks yet</h3>
+                  <p class="m-0 text-[0.85rem] font-medium max-w-[200px]" :class="sub">Add a task and select it to track your focus sessions.</p>
+                </div>
               </section>
             </template>
 
             <!-- ===== BRAIN DUMP ===== -->
             <template #notes>
-              <section :class="[card, 'p-5 sm:p-6']">
-                <div class="flex items-center justify-between mb-1">
-                  <h2 class="m-0 text-[1.05rem] font-extrabold" :class="txt">Brain dump</h2>
-                  <button v-if="notes.length" @click="notes = []" class="bg-transparent border-none cursor-pointer text-[0.75rem] font-bold" :class="sub">Clear all</button>
+              <section :class="[card, 'p-6 sm:p-8 flex flex-col']">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="m-0 text-[1.2rem] font-black" :class="txt">Brain dump</h2>
+                  <AppButton v-if="notes.length" @click="notes = []" variant="subtle" size="sm" class="!bg-transparent border-none cursor-pointer text-[0.75rem] font-bold transition-colors hover:text-rose-500 !min-h-0 !p-0" :class="sub">Clear all</AppButton>
                 </div>
-                <p class="m-0 mb-3 text-[0.8rem] font-medium" :class="sub">Distracting thought? Park it here and get back to focus.</p>
-                <form class="flex gap-2 mb-3" @submit.prevent="addNote">
+                <p class="m-0 mb-5 text-[0.85rem] font-medium" :class="sub">Distracting thought? Park it here and stay focused.</p>
+                
+                <form class="flex gap-3 mb-5" @submit.prevent="addNote">
                   <input id="focus-note-input" v-model="newNote" type="text" maxlength="160" placeholder="Jot it down…"
-                    class="flex-1 min-w-0 rounded-xl px-4 py-2.5 text-[0.9rem] font-semibold outline-none border transition-colors" :class="inputCls" />
-                  <AppButton type="submit" id="focus-note-add" aria-label="Add note" variant="primary">Save</AppButton>
+                    class="flex-1 min-w-0 rounded-xl px-4 py-3 text-[0.9rem] font-semibold outline-none border-2 transition-all shadow-sm focus:shadow-md" :class="inputCls" />
+                  <AppButton type="submit" id="focus-note-add" aria-label="Add note" variant="secondary" class="shadow-sm">Save</AppButton>
                 </form>
-                <ul v-if="notes.length" class="list-none m-0 p-0 flex flex-col gap-2 max-h-48 overflow-y-auto">
-                  <li v-for="n in notes" :key="n.id" class="group flex items-start gap-2 rounded-xl px-3 py-2 text-[0.85rem] font-medium" :class="[inset, txt2]">
-                    <span class="flex-1 break-words">{{ n.text }}</span>
-                    <span class="text-[0.68rem] font-bold shrink-0 mt-0.5" :class="sub">{{ timeOf(n.time) }}</span>
-                    <AppButton type="button" variant="danger-subtle" icon size="sm" aria-label="Delete note" @click="notes = notes.filter(x => x.id !== n.id)" class="opacity-0 group-hover:opacity-100 focus:opacity-100">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                    </AppButton>
-                  </li>
-                </ul>
+
+                <div v-if="notes.length" class="flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-2 -mr-2 premium-scrollbar">
+                  <transition-group name="list">
+                    <div v-for="n in notes" :key="n.id" class="group relative rounded-2xl p-4 text-[0.9rem] font-medium shadow-sm border" :class="[inset, txt]">
+                      <div class="flex justify-between items-start gap-4">
+                        <span class="flex-1 break-words leading-relaxed">{{ n.text }}</span>
+                        <span class="text-[0.7rem] font-bold shrink-0 pt-1" :class="sub">{{ timeOf(n.time) }}</span>
+                      </div>
+                      <AppButton type="button" aria-label="Delete note" @click="notes = notes.filter(x => x.id !== n.id)" variant="danger" icon size="sm" class="absolute -top-2 -right-2 w-7 h-7 flex items-center justify-center rounded-full bg-rose-500 text-white shadow-md opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100 border-none cursor-pointer !min-h-0 !p-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </AppButton>
+                    </div>
+                  </transition-group>
+                </div>
+                <div v-else class="flex items-center justify-center py-6 text-center">
+                  <p class="m-0 text-[0.85rem] font-medium italic" :class="sub">Your mind is clear.</p>
+                </div>
               </section>
             </template>
           </EditableLayout>
@@ -275,39 +318,30 @@ import { isDarkMode } from '@/store/settings';
 import EditableLayout from '@/components/EditableLayout.vue';
 import {
   durations, autoStart, soundOn, notifyOn, dailyGoal, tasks, notes, activeTaskId,
-  today, last7Days, streak, weekTotal, logSession, uid,
+  today, last7Days, streak, weekTotal, logSession, uid, modes,
   type ModeId,
 } from '@/store/focus';
-
-const modes = [
-  { id: 'focus' as ModeId, label: 'Focus', short: 'Focus', title: 'Focus Time', subtitle: 'Stay on one task, no distractions', color: '#f43f5e', color2: '#fb923c' },
-  { id: 'short' as ModeId, label: 'Short Break', short: 'Short Break', title: 'Short Break', subtitle: 'Stretch, breathe, grab some water', color: '#10b981', color2: '#2dd4bf' },
-  { id: 'long' as ModeId, label: 'Long Break', short: 'Long Break', title: 'Long Break', subtitle: 'You earned it. Step away for a while', color: '#3b82f6', color2: '#8b5cf6' },
-];
+import AppButton from '@/components/AppButton.vue';
 
 // ── Theme helpers ──
 const txt = computed(() => (isDarkMode.value ? 'text-white' : 'text-slate-900'));
-const txt2 = computed(() => (isDarkMode.value ? 'text-slate-200' : 'text-slate-700'));
+const txt2 = computed(() => (isDarkMode.value ? 'text-slate-300' : 'text-slate-700'));
 const sub = computed(() => (isDarkMode.value ? 'text-slate-400' : 'text-slate-500'));
-const inset = computed(() => (isDarkMode.value ? 'bg-slate-900/50' : 'bg-slate-50'));
+const inset = computed(() => (isDarkMode.value ? 'bg-slate-800/80 border-white/5' : 'bg-slate-50 border-slate-200'));
 const card = computed(() =>
-  'rounded-[28px] border backdrop-blur-xl transition-colors duration-300 ' +
+  'rounded-[32px] border backdrop-blur-xl transition-colors duration-500 ' +
   (isDarkMode.value
-    ? 'bg-slate-800/70 border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]'
-    : 'bg-white/80 border-white shadow-[0_30px_80px_-25px_rgba(15,23,42,0.2)]')
-);
-const roundBtn = computed(() =>
-  'w-12 h-12 rounded-full flex items-center justify-center border-none cursor-pointer transition-all hover:scale-110 active:scale-95 ' +
-  (isDarkMode.value ? 'bg-slate-700/70 text-slate-300 hover:text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900')
+    ? 'bg-slate-900/60 border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]'
+    : 'bg-white/90 border-white/80 shadow-[0_30px_80px_-25px_rgba(15,23,42,0.15)]')
 );
 const stepBtn = computed(() =>
-  'w-8 h-8 rounded-full border-none cursor-pointer font-extrabold text-base transition-all hover:scale-110 ' +
-  (isDarkMode.value ? 'bg-slate-700 text-slate-200' : 'bg-white text-slate-600 shadow-sm')
+  'w-8 h-8 rounded-full border-none cursor-pointer font-extrabold text-lg transition-all hover:scale-110 active:scale-95 flex items-center justify-center ' +
+  (isDarkMode.value ? 'bg-slate-700 text-slate-200 hover:bg-slate-600' : 'bg-white text-slate-600 shadow-sm border border-slate-100 hover:bg-slate-50')
 );
 const inputCls = computed(() =>
   isDarkMode.value
-    ? 'bg-slate-900/60 border-slate-700 text-white placeholder:text-slate-500 focus:border-rose-400'
-    : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-rose-400'
+    ? 'bg-slate-900/60 border-slate-700 text-white placeholder:text-slate-500 focus:border-rose-500/80 focus:bg-slate-800/80'
+    : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-rose-400 focus:bg-white'
 );
 
 // ── Timer state ──
@@ -325,7 +359,7 @@ const currentMode = computed(() => modes[modeIndex.value]);
 const currentColor = computed(() => currentMode.value.color);
 const currentColor2 = computed(() => currentMode.value.color2);
 const total = computed(() => durations[mode.value] * 60);
-const circumference = 2 * Math.PI * 88;
+const circumference = 2 * Math.PI * 100;
 const dashOffset = computed(() => circumference * (1 - remaining.value / total.value));
 const display = computed(() => {
   const m = Math.floor(remaining.value / 60);
@@ -377,6 +411,16 @@ const setMode = (id: ModeId) => {
   remaining.value = durations[id] * 60;
 };
 
+const prevMode = () => {
+  const i = modeIndex.value;
+  setMode(modes[i === 0 ? modes.length - 1 : i - 1].id);
+};
+
+const nextMode = () => {
+  const i = modeIndex.value;
+  setMode(modes[i === modes.length - 1 ? 0 : i + 1].id);
+};
+
 const advance = (finished: boolean) => {
   const wasFocus = mode.value === 'focus';
   if (wasFocus && finished) {
@@ -409,28 +453,13 @@ const skip = () => advance(false);
 
 const adjust = (id: ModeId, delta: number) => {
   durations[id] = Math.min(180, Math.max(1, durations[id] + delta));
-  if (id === mode.value && !running.value) remaining.value = durations[id] * 60;
 };
 
-onBeforeUnmount(stop);
+watch(durations, () => {
+  if (!running.value) remaining.value = total.value;
+}, { deep: true });
 
-// ── Settings toggles ──
-const toggles = [
-  { label: 'Auto-start next session', desc: 'Begin the next timer automatically', get: () => autoStart.value, set: (v: boolean) => { autoStart.value = v; } },
-  { label: 'Sound alert', desc: 'Play a chime when a session ends', get: () => soundOn.value, set: (v: boolean) => { soundOn.value = v; } },
-  {
-    label: 'Desktop notification', desc: 'Notify me when a session ends',
-    get: () => notifyOn.value,
-    set: async (v: boolean) => {
-      if (v && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
-        const p = await Notification.requestPermission();
-        notifyOn.value = p === 'granted';
-      } else {
-        notifyOn.value = v;
-      }
-    },
-  },
-];
+onBeforeUnmount(stop);
 
 // ── Stats ──
 const formatMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
@@ -472,21 +501,76 @@ const timeOf = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digi
 
 <style scoped>
 .dial-running {
-  animation: dial-breathe 3s ease-in-out infinite;
+  animation: dial-breathe 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 @keyframes dial-breathe {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.012); }
+  50% { transform: scale(1.02); }
 }
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* Background Blob Animations */
+.blob-1 { animation: drift 25s infinite alternate ease-in-out; }
+.blob-2 { animation: drift 30s infinite alternate-reverse ease-in-out; }
+
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(50px, -50px) scale(1.1); }
+  66% { transform: translate(-30px, 30px) scale(0.9); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
 .settings-enter-active,
 .settings-leave-active {
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   max-height: 700px;
+  opacity: 1;
 }
 .settings-enter-from,
 .settings-leave-to {
   opacity: 0;
   max-height: 0;
-  margin-top: 0;
+  transform: translateY(-10px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.premium-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.premium-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.premium-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 163, 175, 0.3);
+  border-radius: 20px;
+}
+:global(.dark) .premium-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(71, 85, 105, 0.5);
 }
 </style>

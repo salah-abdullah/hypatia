@@ -2,6 +2,12 @@ import { ref, reactive, computed, watch } from 'vue';
 
 export type ModeId = 'focus' | 'short' | 'long';
 
+export const modes = [
+  { id: 'focus' as ModeId, label: 'Focus', short: 'Focus', title: 'Focus Time', subtitle: 'Stay on one task, no distractions', color: '#f43f5e', color2: '#fb923c' },
+  { id: 'short' as ModeId, label: 'Short Break', short: 'Short Break', title: 'Short Break', subtitle: 'Stretch, breathe, grab some water', color: '#10b981', color2: '#2dd4bf' },
+  { id: 'long' as ModeId, label: 'Long Break', short: 'Long Break', title: 'Long Break', subtitle: 'You earned it. Step away for a while', color: '#3b82f6', color2: '#8b5cf6' },
+];
+
 export interface FocusTask {
   id: string;
   text: string;
