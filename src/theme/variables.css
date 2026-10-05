@@ -1,6 +1,79 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1; /* Indigo 500 */
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/* Global Premium Styles */
+:root {
+  --app-bg: #f8fafc;
+  --app-text: #0f172a;
+}
+
+.dark {
+  --app-bg: #0b0f19; /* Very deep blue/black for premium dark mode */
+  --app-text: #f1f5f9;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Animated Background Grain/Gradient for the whole app */
+ion-app {
+  background: var(--app-bg);
+  background-image: radial-gradient(circle at top left, rgba(99, 102, 241, 0.03) 0%, transparent 40%),
+                    radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.03) 0%, transparent 40%);
+  transition: background-color 0.4s ease;
+}
+
+.dark ion-app {
+  background-image: radial-gradient(circle at top left, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                    radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+}
+
+/* Premium Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.5);
+}
+
+/* Smooth view transitions */
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
+}
