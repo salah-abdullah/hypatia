@@ -1,135 +1,148 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border">
-      <ion-toolbar class="[--background:transparent] [--border-width:0] overflow-visible" style="contain: none;">
-        <ion-title style="display: flex; align-items: center;">
+    <ion-header class="ion-no-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <ion-toolbar class="[--background:transparent] [--border-width:0] overflow-visible px-2 pt-2" style="contain: none;">
+        <ion-title class="text-[1.8rem] font-black text-slate-900 dark:text-white tracking-tight">
           {{ $t('chat.title') }}
         </ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="clearChat" fill="clear" color="medium" :title="$t('chat.clear_chat')">
-            <ion-icon :icon="trashOutline"></ion-icon>
+          <ion-button @click="clearChat" fill="clear" color="medium" class="hover:bg-slate-200/50 dark:hover:bg-slate-700/50 rounded-full transition-colors" :title="$t('chat.clear_chat')">
+            <ion-icon :icon="trashOutline" class="text-[1.3rem] text-slate-500 dark:text-slate-400"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content ref="contentRef" class="ion-padding" style="--background: var(--bg-color, #f8fafc);">
-      <div v-if="messages.length === 0" class="flex flex-col items-center justify-center h-full text-center px-6">
-        <div class="w-20 h-20 bg-gradient-to-br from-blue-500/20 to-violet-500/20 border border-blue-500/20 rounded-3xl flex items-center justify-center mb-6 shadow-[0_8px_32px_rgba(59,130,246,0.1)] -rotate-6">
-          <ion-icon :icon="chatbubblesOutline" class="text-[40px] text-blue-500 rotate-6"></ion-icon>
-        </div>
-        <h2 class="text-[1.5rem] font-bold text-slate-900 dark:text-slate-50 m-0 mb-3">{{ $t('chat.start_conversation') }}</h2>
-        <p class="text-slate-500 dark:text-slate-400 m-0 mb-8 leading-relaxed text-[1rem]">{{ $t('chat.ask_questions') }}</p>
-        <div class="flex flex-col gap-3 w-full max-w-[300px]">
-          <AppButton block variant="secondary" @click="sendSuggestion($t('chat.practice_spanish_prompt'))">{{ $t('chat.practice_spanish') }}</AppButton>
-          <AppButton block variant="secondary" @click="sendSuggestion($t('chat.quiz_me_prompt'))">{{ $t('chat.quiz_me') }}</AppButton>
-          <AppButton block variant="secondary" @click="sendSuggestion($t('chat.study_tips_prompt'))">{{ $t('chat.study_tips') }}</AppButton>
-        </div>
-      </div>
+    <ion-content ref="contentRef" :fullscreen="true" color="light">
+      <div class="flex flex-col min-h-full px-4 pt-2 pb-6 md:px-10 transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+        <div class="max-w-4xl mx-auto w-full h-full flex flex-col">
+          
+          <div v-if="messages.length === 0" class="flex flex-col items-center justify-center grow text-center px-6 animate-[fadeIn_0.5s_ease-out]">
+            <div class="relative w-24 h-24 mb-8">
+              <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-violet-500 rounded-[2rem] blur-xl opacity-30 animate-[pulse_4s_ease-in-out_infinite]"></div>
+              <div class="relative w-full h-full bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50 rounded-[2rem] flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.2)] transform -rotate-6 hover:rotate-0 transition-transform duration-500 cursor-default">
+                <ion-icon :icon="chatbubblesOutline" class="text-[3rem] text-blue-500 dark:text-blue-400 rotate-6"></ion-icon>
+              </div>
+            </div>
+            <h2 class="text-[2rem] font-black text-slate-900 dark:text-white m-0 mb-3 tracking-tight">{{ $t('chat.start_conversation') }}</h2>
+            <p class="text-slate-500 dark:text-slate-400 m-0 mb-10 leading-relaxed text-[1.1rem] max-w-md">{{ $t('chat.ask_questions') }}</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full max-w-2xl">
+              <AppButton block variant="secondary" class="shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white dark:bg-slate-800 !text-slate-700 dark:!text-slate-200 border border-slate-200 dark:border-slate-700" @click="sendSuggestion($t('chat.practice_spanish_prompt'))">{{ $t('chat.practice_spanish') }}</AppButton>
+              <AppButton block variant="secondary" class="shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white dark:bg-slate-800 !text-slate-700 dark:!text-slate-200 border border-slate-200 dark:border-slate-700" @click="sendSuggestion($t('chat.quiz_me_prompt'))">{{ $t('chat.quiz_me') }}</AppButton>
+              <AppButton block variant="secondary" class="shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all bg-white dark:bg-slate-800 !text-slate-700 dark:!text-slate-200 border border-slate-200 dark:border-slate-700" @click="sendSuggestion($t('chat.study_tips_prompt'))">{{ $t('chat.study_tips') }}</AppButton>
+            </div>
+          </div>
 
-      <div class="flex flex-col gap-4 pb-6" v-else>
-        <div 
-          v-for="(msg, index) in messages" 
-          :key="index"
-          class="flex w-full"
-          :class="{ 'justify-end': msg.role === 'user', 'justify-start': msg.role === 'assistant', 'justify-center': msg.role === 'system' }"
-        >
-          <div v-if="msg.role !== 'system'" class="max-w-[85%] py-3.5 px-4.5 rounded-3xl text-[1rem] leading-relaxed shadow-[0_4px_15px_rgba(0,0,0,0.05)] animate-[slideUpFade_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]" :class="msg.role === 'user' ? 'bg-gradient-to-br from-blue-500 to-indigo-500 text-white rounded-br-md shadow-[0_4px_15px_rgba(59,130,246,0.3)]' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 border border-slate-200 dark:border-slate-700 rounded-bl-md'">
-            <div v-if="msg.role === 'assistant'" class="markdown-body m-0 break-words" v-html="renderMarkdown(msg.content)"></div>
-            <div v-else class="m-0 break-words">{{ msg.content }}</div>
-          </div>
-          <div v-else class="text-red-500 text-[0.85rem] font-medium bg-red-50 dark:bg-red-900/30 py-2 px-4 rounded-xl text-center self-center">
-            {{ msg.content }}
-          </div>
-        </div>
+          <div class="flex flex-col gap-5 pb-4 grow" v-else>
+            <div 
+              v-for="(msg, index) in messages" 
+              :key="index"
+              class="flex w-full group"
+              :class="{ 'justify-end': msg.role === 'user', 'justify-start': msg.role === 'assistant', 'justify-center': msg.role === 'system' }"
+            >
+              <div v-if="msg.role !== 'system'" class="max-w-[85%] py-4 px-5 rounded-[24px] text-[1.05rem] leading-relaxed animate-[slideUpFade_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards] transition-all hover:shadow-lg" 
+                   :class="msg.role === 'user' 
+                     ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-br-[8px] shadow-[0_10px_25px_rgba(59,130,246,0.25)]' 
+                     : 'bg-white/90 dark:bg-slate-800/90 backdrop-blur-md text-slate-900 dark:text-slate-50 border border-slate-200/50 dark:border-slate-700/50 rounded-bl-[8px] shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.15)]'">
+                <div v-if="msg.role === 'assistant'" class="markdown-body m-0 break-words" v-html="renderMarkdown(msg.content)"></div>
+                <div v-else class="m-0 break-words font-medium">{{ msg.content }}</div>
+              </div>
+              <div v-else class="text-red-500 text-[0.85rem] font-bold bg-red-50 dark:bg-red-900/20 py-2.5 px-5 rounded-2xl border border-red-100 dark:border-red-800/30 text-center self-center shadow-sm">
+                {{ msg.content }}
+              </div>
+            </div>
 
-        <div v-if="isTyping" class="flex justify-start py-2 px-4 animate-[slideIn_0.3s_ease-out]">
-          <div class="flex items-center gap-2 py-2 px-4 bg-white dark:bg-slate-800 border border-blue-500/30 rounded-full shadow-[0_4px_12px_rgba(59,130,246,0.1)] text-blue-500 text-[0.85rem] font-semibold">
-            <svg class="w-4 h-4 animate-[spinPulse_2s_linear_infinite]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
-            </svg>
-            <span>{{ $t('chat.ai_thinking') }}</span>
+            <div v-if="isTyping" class="flex justify-start py-2 animate-[slideIn_0.3s_ease-out]">
+              <div class="flex items-center gap-2.5 py-2.5 px-5 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-blue-500/20 rounded-full shadow-[0_8px_20px_rgba(59,130,246,0.12)] text-blue-500 text-[0.9rem] font-bold">
+                <svg class="w-4.5 h-4.5 animate-[spinPulse_2s_linear_infinite]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+                </svg>
+                <span class="tracking-wide">{{ $t('chat.ai_thinking') }}</span>
+              </div>
+            </div>
           </div>
+
         </div>
       </div>
     </ion-content>
 
-    <ion-footer class="ion-no-border bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200/50 dark:border-slate-800/50 py-3 px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">
-      <div class="fixed top-0 left-0 w-screen h-screen z-[90]" v-if="isDropdownOpen" @click="isDropdownOpen = false"></div>
-      
-      <div class="flex flex-col bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[20px] p-2.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] transition-all duration-200 focus-within:border-blue-500 focus-within:shadow-[inset_0_2px_4px_rgba(0,0,0,0.02),0_0_0_2px_rgba(59,130,246,0.1)]">
+    <ion-footer class="ion-no-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <div class="max-w-4xl mx-auto w-full px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+        <div class="fixed top-0 left-0 w-screen h-screen z-[90]" v-if="isDropdownOpen" @click="isDropdownOpen = false"></div>
         
-        <div class="flex justify-start pb-1.5 pl-1.5">
-          <div class="relative z-[100]">
-            <AppButton variant="secondary" size="sm" @click="isDropdownOpen = !isDropdownOpen">
-              <span class="text-[1rem]">{{ currentAiIcon }}</span>
-              <span class="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]">{{ currentAiName }}</span>
-              <svg class="text-slate-500 transition-transform duration-300" :class="{ 'rotate-180': isDropdownOpen }" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </AppButton>
-            
-            <div class="absolute bottom-[calc(100%+8px)] left-0 min-w-[240px] bg-white dark:bg-slate-800 rounded-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_-10px_30px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-700 p-2 opacity-0 invisible translate-y-2.5 scale-95 origin-bottom-left transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="{ 'opacity-100 visible translate-y-0 scale-100': isDropdownOpen }">
-              <div class="text-[0.75rem] font-bold uppercase text-slate-400 py-2 px-3 tracking-[0.5px]">{{ $t('chat.select_ai') }}</div>
+        <div class="flex flex-col bg-white/70 dark:bg-slate-800/70 backdrop-blur-2xl border border-slate-200/60 dark:border-slate-700/60 rounded-[28px] p-3 shadow-[0_10px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.2)] transition-all duration-300 focus-within:border-blue-500/50 focus-within:ring-4 focus-within:ring-blue-500/10 hover:shadow-[0_15px_50px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_50px_rgba(0,0,0,0.3)]">
+          
+          <div class="flex justify-start pb-2 pl-2">
+            <div class="relative z-[100]">
+              <AppButton variant="subtle" size="sm" @click="isDropdownOpen = !isDropdownOpen" class="bg-slate-100/50 dark:bg-slate-700/50 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200/50 dark:border-slate-600/50 rounded-xl px-3 py-1.5 shadow-sm">
+                <span class="text-[1.1rem] mr-1.5">{{ currentAiIcon }}</span>
+                <span class="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px] font-bold text-[0.9rem] text-slate-700 dark:text-slate-200">{{ currentAiName }}</span>
+                <svg class="text-slate-400 dark:text-slate-500 transition-transform duration-300 ml-1.5" :class="{ 'rotate-180': isDropdownOpen }" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </AppButton>
               
-              <div class="flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('cloud')" :class="{ 'opacity-50 cursor-not-allowed': !geminiApiKey, 'bg-blue-500/10 text-blue-500': currentDropdownValue === 'cloud' }">
-                <div class="flex items-center justify-center w-8 h-8 rounded-lg text-[1.1rem] bg-sky-500/10">☁️</div>
-                <div class="flex flex-col">
-                  <span class="text-[0.9rem] font-semibold" :class="currentDropdownValue === 'cloud' ? 'text-blue-500' : 'text-slate-900 dark:text-slate-50'">{{ $t('settings.cloud') }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5" v-if="!geminiApiKey">{{ $t('chat.key_required') }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5" v-else>{{ $t('chat.fast_intelligent') }}</span>
+              <div class="absolute bottom-[calc(100%+12px)] left-0 min-w-[260px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border border-slate-200/60 dark:border-slate-700/60 p-2.5 opacity-0 invisible translate-y-4 scale-95 origin-bottom-left transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="{ 'opacity-100 visible translate-y-0 scale-100': isDropdownOpen }">
+                <div class="text-[0.7rem] font-black uppercase text-slate-400 py-2 px-3.5 tracking-wider">{{ $t('chat.select_ai') }}</div>
+                
+                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('cloud')" :class="{ 'opacity-50 cursor-not-allowed': !geminiApiKey, 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === 'cloud' }">
+                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-sky-500/10 shadow-sm">☁️</div>
+                  <div class="flex flex-col">
+                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === 'cloud' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ $t('settings.cloud') }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-if="!geminiApiKey">{{ $t('chat.key_required') }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-else>{{ $t('chat.fast_intelligent') }}</span>
+                  </div>
                 </div>
-              </div>
-              
-              <div class="flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('chrome')" :class="{ 'opacity-50 cursor-not-allowed': !isChromeAiAvailable, 'bg-blue-500/10 text-blue-500': currentDropdownValue === 'chrome' }">
-                <div class="flex items-center justify-center w-8 h-8 rounded-lg text-[1.1rem] bg-emerald-500/10">🌐</div>
-                <div class="flex flex-col">
-                  <span class="text-[0.9rem] font-semibold" :class="currentDropdownValue === 'chrome' ? 'text-blue-500' : 'text-slate-900 dark:text-slate-50'">{{ $t('chat.chrome_native') }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5" v-if="!isChromeAiAvailable">{{ $t('chat.not_available') }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5" v-else>{{ $t('chat.zero_latency') }}</span>
+                
+                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('chrome')" :class="{ 'opacity-50 cursor-not-allowed': !isChromeAiAvailable, 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === 'chrome' }">
+                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-emerald-500/10 shadow-sm">🌐</div>
+                  <div class="flex flex-col">
+                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === 'chrome' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ $t('chat.chrome_native') }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-if="!isChromeAiAvailable">{{ $t('chat.not_available') }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-else>{{ $t('chat.zero_latency') }}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div class="h-px bg-slate-100 dark:bg-slate-700 my-2"></div>
-              <div class="text-[0.75rem] font-bold uppercase text-slate-400 py-2 px-3 tracking-[0.5px]">{{ $t('chat.local_models') }}</div>
-              
-              <div class="flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" v-for="model in downloadedModels" :key="model" @click="selectAi(model)" :class="{ 'bg-blue-500/10 text-blue-500': currentDropdownValue === model }">
-                <div class="flex items-center justify-center w-8 h-8 rounded-lg text-[1.1rem] bg-violet-500/10">💻</div>
-                <div class="flex flex-col">
-                  <span class="text-[0.9rem] font-semibold" :class="currentDropdownValue === model ? 'text-blue-500' : 'text-slate-900 dark:text-slate-50'">{{ formatModelName(model) }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5">{{ $t('chat.runs_on_device') }}</span>
+                <div class="h-px bg-slate-100 dark:bg-slate-700/50 my-2.5 mx-2"></div>
+                <div class="text-[0.7rem] font-black uppercase text-slate-400 py-2 px-3.5 tracking-wider">{{ $t('chat.local_models') }}</div>
+                
+                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" v-for="model in downloadedModels" :key="model" @click="selectAi(model)" :class="{ 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === model }">
+                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-violet-500/10 shadow-sm">💻</div>
+                  <div class="flex flex-col">
+                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === model ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ formatModelName(model) }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5">{{ $t('chat.runs_on_device') }}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div v-if="downloadedModels.length === 0" class="flex items-center gap-3 p-2.5 rounded-xl opacity-50 cursor-not-allowed">
-                <div class="flex items-center justify-center w-8 h-8 rounded-lg text-[1.1rem] bg-violet-500/10 opacity-50">💻</div>
-                <div class="flex flex-col">
-                  <span class="text-[0.9rem] font-semibold text-slate-900 dark:text-slate-50">{{ $t('chat.no_local_models') }}</span>
-                  <span class="text-[0.75rem] text-slate-500 leading-[1.2] mt-0.5">{{ $t('chat.download_one') }}</span>
+                <div v-if="downloadedModels.length === 0" class="flex items-center gap-3.5 p-3 rounded-xl opacity-50 cursor-not-allowed">
+                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-violet-500/10 opacity-50 shadow-sm">💻</div>
+                  <div class="flex flex-col">
+                    <span class="text-[0.95rem] font-bold text-slate-900 dark:text-slate-50">{{ $t('chat.no_local_models') }}</span>
+                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5">{{ $t('chat.download_one') }}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="flex items-end w-full">
-          <textarea
-            ref="inputRef"
-            v-model="inputText"
-            :placeholder="$t('chat.message_ai')"
-            @keydown.enter.prevent="sendMessage"
-            rows="1"
-            class="flex-1 bg-transparent border-none p-1.5 text-[1rem] text-slate-900 dark:text-slate-50 resize-none outline-none max-h-[120px] min-h-[24px] placeholder-slate-400"
-          ></textarea>
-          <AppButton 
-            variant="primary" 
-            fab 
-            class="!w-[38px] !h-[38px] ml-2 shrink-0" 
-            @click="sendMessage"
-            :disabled="isTyping || inputText.trim().length === 0"
-          >
-            <ion-icon :icon="sendOutline" class="text-[1.2rem] ml-0.5"></ion-icon>
-          </AppButton>
+          <div class="flex items-end w-full px-1 relative">
+            <textarea
+              ref="inputRef"
+              v-model="inputText"
+              :placeholder="$t('chat.message_ai')"
+              @keydown.enter.prevent="sendMessage"
+              rows="1"
+              class="flex-1 bg-transparent border-none py-2.5 pl-3 pr-2 text-[1.05rem] font-medium text-slate-900 dark:text-slate-50 resize-none outline-none max-h-[140px] min-h-[28px] placeholder-slate-400 dark:placeholder-slate-500"
+            ></textarea>
+            <button 
+              class="flex items-center justify-center w-10 h-10 ml-1 mb-0.5 shrink-0 rounded-full transition-all duration-300 outline-none group" 
+              :class="(isTyping || inputText.trim().length === 0) ? 'bg-slate-100 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500' : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_4px_15px_rgba(59,130,246,0.25)] hover:shadow-[0_6px_20px_rgba(59,130,246,0.4)] hover:-translate-y-0.5 active:scale-95'"
+              @click="sendMessage"
+              :disabled="isTyping || inputText.trim().length === 0"
+            >
+              <ion-icon :icon="sendOutline" class="text-[1.2rem] ml-[3px] group-active:translate-x-1 group-active:-translate-y-1 transition-transform"></ion-icon>
+            </button>
+          </div>
+          
         </div>
-        
       </div>
     </ion-footer>
   </ion-page>
@@ -143,7 +156,7 @@ import {
 } from '@ionic/vue';
 import { sendOutline, chatbubblesOutline, trashOutline } from 'ionicons/icons';
 import { chatAIStream, ChatMessage } from '@/services/ai';
-import { aiMode, setAiMode, downloadedModels, localModelId, setLocalModelId, geminiApiKey } from '@/store/settings';
+import { aiMode, setAiMode, downloadedModels, localModelId, setLocalModelId, geminiApiKey, isDarkMode } from '@/store/settings';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
