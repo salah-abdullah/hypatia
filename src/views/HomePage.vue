@@ -1,20 +1,26 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="light">
-      <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <div class="relative overflow-hidden flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
         
-        <div class="max-w-5xl mx-auto w-full items-start" v-if="isDbReady">
+        <div class="relative z-10 max-w-5xl mx-auto w-full items-start" v-if="isDbReady">
+          <PageHeader :title="$t('nav.dashboard')" icon="🏠" badge="Dashboard" :layout-ref="layoutRef">
+            <template #actions>
+              <AppButton v-if="layoutRef?.editMode" @click="showWidgetModal = true" variant="secondary" size="sm" class="mr-2">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                {{ $t('home.add_widget') }}
+              </AppButton>
+            </template>
+          </PageHeader>
+
           <EditableLayout
             page-id="home"
             :default-layout="{ left: ['quick-practice', 'insights', 'pipeline'], right: ['topic-mastery'] }"
             ref="layoutRef"
+            :show-toolbar="false"
           >
-            <template #toolbar-actions="{ editMode }">
-              <AppButton v-if="editMode" @click="showWidgetModal = true" variant="secondary" size="sm" class="mr-2">
-                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                {{ $t('home.add_widget') }}
-              </AppButton>
-            </template>
+
 
             <template #quick-practice>
               <div class="relative w-full h-full">
@@ -124,6 +130,8 @@ import { onMounted, computed, ref } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { isDarkMode } from '@/store/settings';
 import EditableLayout from '@/components/EditableLayout.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { topics, isDbReady, loadDatabase } from '@/store/database';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 

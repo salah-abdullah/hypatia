@@ -1,16 +1,15 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="light">
-      <div class="flex flex-col px-4 pt-8 pb-10 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
-          <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          </AppButton>
-          <h1 class="text-[1.8rem] font-bold text-slate-900 dark:text-slate-50 m-0">Edit Topic</h1>
-          <div style="width: 48px"></div>
-        </div>
+      <div class="relative overflow-hidden flex flex-col px-4 pt-8 pb-10 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
+        <PageHeader class="relative z-10" title="Edit Topic">
+          <template #back>
+            <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </AppButton>
+          </template>
+        </PageHeader>
 
         <div v-if="!currentTopic" class="text-center text-slate-500 dark:text-slate-400 text-[1.2rem] p-10">
           Topic not found
@@ -110,6 +109,8 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { computed, ref } from 'vue';
 import { IonContent, IonPage, IonFab } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';

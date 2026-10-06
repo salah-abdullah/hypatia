@@ -1,18 +1,18 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="none">
-      <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
+      <div class="relative overflow-hidden flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
         
-        <!-- Header -->
-        <div class="flex flex-col items-start mb-10 max-w-5xl mx-auto w-full">
-          <h1 class="text-[2.5rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.title') }}</h1>
-        </div>
+        <PageHeader class="relative z-10" :title="$t('settings.title')" :layout-ref="layoutRef" />
 
         <!-- Responsive settings grid wrapper -->
         <EditableLayout
           page-id="settings"
-          class="max-w-5xl mx-auto"
+          class="relative z-10 max-w-5xl mx-auto w-full flex-1"
           :default-layout="{ left: ['appearance', 'timer', 'display', 'generator'], right: ['languages', 'ai', 'data'] }"
+          ref="layoutRef"
+          :show-toolbar="false"
         >
 
         <!-- Appearance -->
@@ -326,7 +326,10 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, computed } from 'vue';
+const layoutRef = ref<any>(null);
 import { IonPage, IonContent, IonItem, IonSelect, IonSelectOption, IonToggle, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import EditableLayout from '@/components/EditableLayout.vue';

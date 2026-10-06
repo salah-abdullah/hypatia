@@ -1,35 +1,30 @@
 <template>
   <ion-page>
-    <ion-content class="ion-padding" :class="isDarkMode ? 'dark bg-slate-900' : 'bg-slate-50'">
-      <div class="max-w-3xl mx-auto pb-24 lg:pb-8 pt-4 lg:pt-8 px-4 lg:px-0">
-
-        <AppButton id="project-back" variant="subtle" size="sm" class="mb-4 -ml-2" @click="router.push('/tabs/projects')">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-          Projects
-        </AppButton>
-
-        <div v-if="!project" class="text-center py-20" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
+    <ion-content class="ion-padding" :class="isDarkMode ? 'dark bg-[#0b1121]' : 'bg-slate-50'">
+      <div class="relative overflow-hidden max-w-3xl mx-auto pb-24 lg:pb-8 pt-4 lg:pt-8 px-4 lg:px-0">
+        <AmbientOrbs />
+        <div v-if="!project" class="relative z-10 text-center py-20" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
           Project not found.
         </div>
 
         <template v-else>
-          <!-- Header card -->
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h1 class="text-2xl font-black tracking-tight break-words" :class="isDarkMode ? 'text-white' : 'text-slate-900'">{{ project.title }}</h1>
-                <span class="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-                  :class="{
-                    'bg-amber-100 text-amber-700': project.status === 'todo',
-                    'bg-blue-100 text-blue-700': project.status === 'in_progress',
-                    'bg-emerald-100 text-emerald-700': project.status === 'done'
-                  }">{{ statusLabel }}</span>
-              </div>
+          <PageHeader :title="project.title" icon="📂" :badge="statusLabel">
+            <template #back>
+              <AppButton id="project-back" variant="subtle" size="sm" class="mb-4 -ml-2" @click="router.push('/tabs/projects')">
+                <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                Projects
+              </AppButton>
+            </template>
+            <template #actions>
               <AppButton id="project-edit" variant="secondary" size="sm" class="shrink-0" @click="edit">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Edit
               </AppButton>
-            </div>
+            </template>
+          </PageHeader>
+
+          <!-- Details card -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 mb-6 mt-2">
 
             <p v-if="project.description" class="mt-4 text-sm leading-relaxed whitespace-pre-line" :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'">{{ project.description }}</p>
 
@@ -90,6 +85,8 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonContent, IonPage } from '@ionic/vue';

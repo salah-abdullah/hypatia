@@ -7,24 +7,26 @@
         :style="{ '--timer-color': currentColor, '--timer-color2': currentColor2 }"
       >
         <!-- Animated Ambient Background Orbs -->
-        <div class="pointer-events-none absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full blur-[120px] opacity-20 blob-1 mix-blend-screen transition-all duration-1000"
+        <div class="pointer-events-none absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full blur-[120px] opacity-20 blob-1 transition-all duration-1000"
              :style="{ background: currentColor }"></div>
-        <div class="pointer-events-none absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full blur-[100px] opacity-15 blob-2 mix-blend-screen transition-all duration-1000"
+        <div class="pointer-events-none absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full blur-[100px] opacity-15 blob-2 transition-all duration-1000"
              :style="{ background: currentColor2 }"></div>
 
         <div class="relative z-10 max-w-6xl mx-auto w-full">
           <!-- Page header -->
-          <header class="mb-8 md:mb-10 flex items-center justify-between">
-            <div>
-              <h1 class="m-0 text-[2rem] md:text-[2.5rem] font-black tracking-tight" :class="txt">{{ $t('focus.title') }}</h1>
-              <p class="m-0 mt-1.5 text-[0.95rem] font-medium" :class="sub">{{ $t('focus.subtitle') }}</p>
-            </div>
-          </header>
+          <PageHeader
+            :title="$t('focus.title')"
+            icon="🎯"
+            badge="Focus Timer"
+            :layout-ref="layoutRef"
+          />
 
           <EditableLayout
             page-id="focus"
             :default-layout="{ left: ['timer'], right: ['stats', 'tasks', 'notes'] }"
             ratio="minmax(0, 5fr) minmax(0, 4fr)"
+            ref="layoutRef"
+            :show-toolbar="false"
           >
             <!-- ===== TIMER ===== -->
             <template #timer>
@@ -316,6 +318,7 @@ import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { isDarkMode } from '@/store/settings';
 import EditableLayout from '@/components/EditableLayout.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import {
   durations, autoStart, soundOn, notifyOn, dailyGoal, tasks, notes, activeTaskId,
   today, last7Days, streak, weekTotal, logSession, uid, modes,
@@ -325,6 +328,8 @@ import AppButton from '@/components/AppButton.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
+
+const layoutRef = ref();
 
 // ── Theme helpers ──
 const txt = computed(() => (isDarkMode.value ? 'text-white' : 'text-slate-900'));

@@ -1,19 +1,20 @@
 <template>
   <ion-page class="library-page">  
     <ion-content :fullscreen="true" color="light">
-      <div class="flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
-        <div class="max-w-5xl mx-auto w-full">
-          <div class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-            <h1 class="text-[2.75rem] font-black text-slate-900 dark:text-white m-0 tracking-tight leading-none">{{ $t('library.title') }}</h1>
-            
-            <div class="relative w-full md:w-80 group">
-              <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl blur-md opacity-20 group-focus-within:opacity-40 transition-opacity duration-300"></div>
-              <div class="relative flex items-center bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-2xl py-3.5 px-5 shadow-sm transition-all duration-300 focus-within:border-blue-500/50 focus-within:ring-4 focus-within:ring-blue-500/10">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-5 h-5 text-slate-400 dark:text-slate-500 mr-3 shrink-0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input type="text" v-model="searchQuery" :placeholder="$t('library.search_placeholder')" class="flex-1 border-none bg-transparent text-[1.05rem] font-semibold text-slate-900 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium" />
+      <div class="relative overflow-hidden flex flex-col px-4 pt-8 pb-24 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
+        <div class="relative z-10 max-w-5xl mx-auto w-full">
+          <PageHeader :title="$t('library.title')" icon="📚" badge="Library">
+            <template #actions>
+              <div class="relative w-full md:w-80 group">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl blur-md opacity-20 group-focus-within:opacity-40 transition-opacity duration-300"></div>
+                <div class="relative flex items-center bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-2xl py-3.5 px-5 shadow-sm transition-all duration-300 focus-within:border-blue-500/50 focus-within:ring-4 focus-within:ring-blue-500/10">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-5 h-5 text-slate-400 dark:text-slate-500 mr-3 shrink-0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                  <input type="text" v-model="searchQuery" :placeholder="$t('library.search_placeholder')" class="flex-1 border-none bg-transparent text-[1.05rem] font-semibold text-slate-900 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium" />
+                </div>
               </div>
-            </div>
-          </div>
+            </template>
+          </PageHeader>
 
           <!-- Loading State -->
           <div v-if="!isDbReady" class="flex flex-col items-center justify-center py-[60px] text-slate-500 dark:text-slate-400">
@@ -108,6 +109,8 @@
 </template>
 
 <script setup lang="ts">
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import { IonPage, IonContent } from '@ionic/vue';
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

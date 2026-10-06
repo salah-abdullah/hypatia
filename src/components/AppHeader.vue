@@ -1,77 +1,82 @@
 <template>
   <!-- ===== GLOBAL STICKY HEADER ===== -->
   <header
-    class="fixed top-0 left-0 right-0 z-[300] h-[60px] border-b transition-all duration-300"
+    class="fixed top-0 left-0 right-0 z-[300] h-[64px] border-b transition-all duration-500"
     :class="isDarkMode
-      ? 'bg-slate-950/90 border-white/[0.06] shadow-[0_1px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl'
-      : 'bg-white/88 border-black/[0.06] shadow-[0_1px_24px_rgba(0,0,0,0.06)] backdrop-blur-xl'"
-    style="backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);"
+      ? 'bg-slate-900/60 border-slate-700/50 shadow-[0_8px_32px_rgba(0,0,0,0.2)] backdrop-blur-2xl'
+      : 'bg-white/70 border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.04)] backdrop-blur-2xl'"
+    style="-webkit-backdrop-filter: blur(24px);"
   >
-    <div class="flex items-center h-full px-3 md:px-5 gap-2 md:gap-3 max-w-[1600px] mx-auto">
+    <div class="flex items-center h-full px-4 md:px-6 gap-3 md:gap-5 max-w-[1600px] mx-auto">
 
       <!-- ── LEFT: Brand + XP bar ── -->
-      <div class="flex items-center gap-2 md:gap-4 shrink-0">
+      <div class="flex items-center gap-3 md:gap-5 shrink-0">
 
         <!-- Brand -->
-        <div class="flex items-center gap-2">
-          <img src="/pwa-icon.svg" alt="Hypatia" class="w-7 h-7 rounded-lg shrink-0" />
-          <span class="hidden md:block text-base font-extrabold tracking-tight bg-gradient-to-br from-indigo-500 to-indigo-400 bg-clip-text text-transparent">
+        <div class="flex items-center gap-2.5 cursor-pointer group" @click="router.push('/tabs/dashboard')">
+          <div class="relative w-8 h-8 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-all group-hover:-translate-y-0.5">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-500 opacity-20 group-hover:opacity-40 transition-opacity"></div>
+            <img src="/pwa-icon.svg" alt="Hypatia" class="w-full h-full object-cover relative z-10" />
+          </div>
+          <span class="hidden md:block text-[1.1rem] font-black tracking-tight bg-gradient-to-br from-indigo-500 via-violet-500 to-indigo-500 bg-clip-text text-transparent bg-[length:200%_auto] animate-[gradient_4s_linear_infinite]">
             Hypatia
           </span>
         </div>
 
         <!-- XP Progress bar -->
         <div
-          class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full cursor-default"
-          :class="isDarkMode ? 'bg-indigo-500/[0.13]' : 'bg-indigo-500/[0.08]'"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl cursor-default transition-colors border"
+          :class="isDarkMode ? 'bg-indigo-500/10 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'"
           title="Your overall progress"
         >
-          <span class="text-sm leading-none">⚡</span>
+          <span class="text-[0.9rem] leading-none drop-shadow-sm">⚡</span>
           <!-- Hidden on mobile, bigger on large screens -->
-          <div class="hidden sm:block w-[80px] lg:w-[140px] h-1.5 rounded-full bg-indigo-500/20 overflow-hidden">
+          <div class="hidden sm:block w-[80px] lg:w-[120px] h-2 rounded-full overflow-hidden shadow-inner" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
             <div
-              class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400 xp-fill"
+              class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-500 xp-fill relative"
               :style="{ width: progressPct + '%' }"
-            ></div>
+            >
+              <div class="absolute inset-0 bg-white/20 w-full h-full"></div>
+            </div>
           </div>
-          <span class="text-[0.74rem] font-bold text-indigo-500 sm:min-w-[28px] text-right">{{ progressPct }}%</span>
+          <span class="text-[0.75rem] font-black text-indigo-600 dark:text-indigo-400 sm:min-w-[32px] text-right">{{ progressPct }}%</span>
         </div>
       </div>
 
       <!-- ── CENTER: Search bar ── -->
       <div
-        class="flex-1 max-w-[440px] relative flex items-center gap-2 h-[38px] rounded-xl border-[1.5px] px-2.5 transition-all duration-200 min-w-0"
+        class="flex-1 max-w-[480px] relative flex items-center gap-2.5 h-[42px] rounded-2xl border px-3 transition-all duration-300 min-w-0 shadow-sm"
         :class="[
           searchFocused
-            ? 'border-indigo-500/50 shadow-[0_0_0_3px_rgba(99,102,241,0.10)] ' + (isDarkMode ? 'bg-slate-950' : 'bg-white')
-            : 'border-transparent ' + (isDarkMode ? 'bg-slate-800' : 'bg-slate-100')
+            ? 'border-indigo-500/40 shadow-[0_0_0_4px_rgba(99,102,241,0.15)] ' + (isDarkMode ? 'bg-slate-800/80' : 'bg-white')
+            : 'border-slate-200 dark:border-slate-700/50 ' + (isDarkMode ? 'bg-slate-800/40 hover:bg-slate-800/60' : 'bg-slate-50 hover:bg-white')
         ]"
       >
         <!-- Search icon -->
-        <svg class="text-slate-400 shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="shrink-0 transition-colors" :class="searchFocused ? 'text-indigo-500' : 'text-slate-400 dark:text-slate-500'" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
           <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
         </svg>
 
         <input
           id="header-search"
           type="text"
-          placeholder="Search..."
+          placeholder="Search topics, cards..."
           autocomplete="off"
           v-model="searchQuery"
           @focus="searchFocused = true"
           @blur="onSearchBlur"
           @keydown.esc="clearSearch"
-          class="flex-1 bg-transparent border-none outline-none text-sm font-medium placeholder:text-slate-400 min-w-0"
-          :class="isDarkMode ? 'text-slate-100 placeholder:text-slate-500' : 'text-slate-900'"
+          class="flex-1 bg-transparent border-none outline-none text-[0.95rem] font-semibold placeholder:font-medium min-w-0"
+          :class="isDarkMode ? 'text-slate-50 placeholder:text-slate-500' : 'text-slate-900 placeholder:text-slate-400'"
         />
 
         <button
           v-if="searchQuery"
           @click="clearSearch"
-          class="flex items-center justify-center p-0.5 rounded opacity-60 hover:opacity-100 transition-opacity border-none bg-transparent cursor-pointer"
-          :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'"
+          class="flex items-center justify-center p-1 rounded-full opacity-60 hover:opacity-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border-none bg-transparent cursor-pointer"
+          :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'"
         >
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
@@ -80,26 +85,31 @@
         <transition name="dropdown">
           <div
             v-if="searchFocused && searchQuery.length > 0"
-            class="absolute top-[calc(100%+8px)] left-0 right-0 rounded-2xl border overflow-hidden z-[9999] shadow-[0_20px_50px_rgba(0,0,0,0.15)]"
-            :class="isDarkMode ? 'bg-slate-800 border-white/[0.07]' : 'bg-white border-black/[0.07]'"
+            class="absolute top-[calc(100%+12px)] left-0 right-0 rounded-[20px] border overflow-hidden z-[9999] shadow-[0_20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl"
+            :class="isDarkMode ? 'bg-slate-800/95 border-slate-700/50' : 'bg-white/95 border-slate-200/80'"
           >
-            <div v-if="searchResults.length === 0" class="px-4 py-4 text-sm text-slate-400 text-center">
-              No results for "<strong>{{ searchQuery }}</strong>"
+            <div v-if="searchResults.length === 0" class="px-5 py-6 text-[0.95rem] font-medium text-slate-500 dark:text-slate-400 text-center">
+              No results for <strong class="text-slate-900 dark:text-white">"{{ searchQuery }}"</strong>
             </div>
             <template v-else>
               <div
                 v-for="result in searchResults"
                 :key="result.id"
-                class="flex items-center gap-2.5 px-3.5 py-2.5 cursor-pointer transition-colors duration-100 border-none w-full text-left bg-transparent"
-                :class="isDarkMode ? 'hover:bg-slate-950' : 'hover:bg-slate-50'"
+                class="flex items-center gap-3.5 px-4 py-3 cursor-pointer transition-colors duration-200 border-none w-full text-left bg-transparent"
+                :class="isDarkMode ? 'hover:bg-slate-700/50' : 'hover:bg-slate-50'"
                 @mousedown.prevent="goToTopic()"
               >
-                <span class="text-xl w-7 text-center">{{ result.icon || '📚' }}</span>
-                <div class="flex-1 flex flex-col gap-px">
-                  <span class="text-sm font-semibold" :class="isDarkMode ? 'text-slate-100' : 'text-slate-900'">{{ result.title }}</span>
-                  <span class="text-[0.73rem] text-slate-400">{{ result.cards?.length || 0 }} cards</span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center text-[1.4rem] shadow-inner shrink-0">
+                  {{ result.icon || '📚' }}
                 </div>
-                <span class="text-[0.8rem] font-bold" :style="{ color: pctColor(result.pct) }">{{ result.pct }}%</span>
+                <div class="flex-1 flex flex-col gap-0.5">
+                  <span class="text-[0.95rem] font-bold" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ result.title }}</span>
+                  <span class="text-[0.75rem] font-medium text-slate-500 dark:text-slate-400">{{ result.cards?.length || 0 }} cards</span>
+                </div>
+                <div class="flex flex-col items-end">
+                  <span class="text-[0.85rem] font-black" :style="{ color: pctColor(result.pct) }">{{ result.pct }}%</span>
+                  <span class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-wider">Mastery</span>
+                </div>
               </div>
             </template>
           </div>
@@ -107,38 +117,38 @@
       </div>
 
       <!-- ── RIGHT: Action buttons ── -->
-      <div class="flex items-center gap-1 md:gap-1.5 shrink-0 ml-auto">
+      <div class="flex items-center gap-2 md:gap-3 shrink-0 ml-auto">
 
         <!-- Today session chip (hidden on mobile) -->
         <div
-          class="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-full text-[0.8rem] font-bold cursor-default whitespace-nowrap"
-          :class="isDarkMode ? 'bg-amber-400/10 text-amber-400' : 'bg-amber-400/10 text-amber-700'"
+          class="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-[0.85rem] font-bold cursor-default whitespace-nowrap shadow-sm border transition-all hover:scale-105"
+          :class="isDarkMode ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-amber-50 text-amber-600 border-amber-200/50'"
           title="Today's session"
         >
-          <span class="text-[0.9rem]">🔥</span>
+          <span class="text-[1rem] drop-shadow-sm">🔥</span>
           <span>{{ currentStreak }}d</span>
-          <span class="opacity-40 mx-0.5">·</span>
-          <span class="text-[0.76rem] opacity-85">{{ dueToday }} due</span>
+          <span class="opacity-30 mx-0.5 font-normal">|</span>
+          <span class="text-[0.8rem] opacity-90">{{ dueToday }} due</span>
         </div>
 
 
         <!-- ── Dark mode toggle ── -->
         <button
           id="header-theme-btn"
-          class="flex items-center justify-center w-[38px] h-[38px] rounded-xl border-none cursor-pointer bg-transparent transition-all duration-150 hover:scale-105 active:scale-95"
-          :class="isDarkMode ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
+          class="flex items-center justify-center w-[40px] h-[40px] rounded-2xl border cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm"
+          :class="isDarkMode ? 'bg-slate-800/50 border-slate-700/50 text-slate-300 hover:bg-slate-700 hover:text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
           :title="isDarkMode ? 'Switch to Light' : 'Switch to Dark'"
           @click="toggleTheme"
         >
           <transition name="spin-icon" mode="out-in">
-            <svg v-if="isDarkMode" key="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <svg v-if="isDarkMode" key="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="5"/>
               <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
               <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
               <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
               <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
             </svg>
-            <svg v-else key="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <svg v-else key="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
           </transition>
@@ -148,13 +158,13 @@
         <div class="relative">
           <button
             id="header-profile-btn"
-            class="relative flex items-center justify-center w-9 h-9 border-2 cursor-pointer bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_2px_8px_rgba(99,102,241,0.35)] overflow-hidden"
-            style="border-radius: 50%;"
-            :class="isDarkMode ? 'border-indigo-500/30' : 'border-indigo-500/20'"
+            class="relative flex items-center justify-center w-10 h-10 border-[2.5px] cursor-pointer bg-gradient-to-br from-indigo-500 via-violet-500 to-indigo-600 shadow-[0_4px_12px_rgba(99,102,241,0.3)] overflow-hidden transition-transform duration-300 hover:scale-105 active:scale-95"
+            style="border-radius: 14px;"
+            :class="isDarkMode ? 'border-slate-800' : 'border-white'"
             title="Profile"
             @click.stop="togglePopover('profile')"
           >
-            <span class="text-sm font-extrabold text-white">{{ userName ? userName.charAt(0).toUpperCase() : 'H' }}</span>
+            <span class="text-[0.95rem] font-black text-white drop-shadow-sm">{{ userName ? userName.charAt(0).toUpperCase() : 'H' }}</span>
           </button>
 
           <!-- Profile dropdown -->

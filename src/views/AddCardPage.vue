@@ -1,18 +1,17 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true" color="light">
-      <div class="flex flex-col px-4 pt-8 pb-10 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
-          <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
-            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-          </AppButton>
-          <h1 class="text-[1.8rem] font-bold text-slate-900 dark:text-slate-50 m-0">Add Card</h1>
-          <div style="width: 48px"></div> <!-- Spacer -->
-        </div>
+      <div class="relative overflow-hidden flex flex-col px-4 pt-8 pb-10 md:px-10 md:pt-10 min-h-full box-border transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
+        <PageHeader class="relative z-10" title="Add Card">
+          <template #back>
+            <AppButton fab variant="subtle" @click="goBack" class="!w-12 !h-12 hover:-translate-x-1 transition-transform">
+              <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </AppButton>
+          </template>
+        </PageHeader>
 
         <div class="flex flex-col gap-6 max-w-[600px] w-full mx-auto">
           <div class="flex bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] gap-2">
@@ -89,6 +88,8 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, computed } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';

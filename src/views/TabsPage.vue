@@ -7,7 +7,7 @@
     <!-- ===== SIDEBAR — fixed, desktop only ===== -->
     <aside
       class="sidebar"
-      :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200']"
+      :class="[sidebarOpen ? 'sidebar--open' : 'sidebar--mini', isDarkMode ? 'bg-[#0b1121] border-slate-800' : 'bg-white border-slate-200']"
       style="top: 60px; height: calc(100% - 60px);"
     >
 

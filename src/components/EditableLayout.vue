@@ -146,7 +146,9 @@ const resetLayout = () => {
   layout.right = props.defaultLayout.right.map(id => ({ id }));
 };
 
-defineExpose({ editMode, layout });
+const toggleEditMode = () => { editMode.value = !editMode.value; };
+
+defineExpose({ editMode, layout, resetLayout, toggleEditMode });
 </script>
 
 <style scoped>

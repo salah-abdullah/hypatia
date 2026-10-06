@@ -1,21 +1,17 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
-      <ion-toolbar class="[--background:transparent] [--border-width:0] overflow-visible px-2 pt-2" style="contain: none;">
-        <ion-title class="text-[1.8rem] font-black text-slate-900 dark:text-white tracking-tight">
-          {{ $t('chat.title') }}
-        </ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="clearChat" fill="clear" color="medium" class="hover:bg-slate-200/50 dark:hover:bg-slate-700/50 rounded-full transition-colors" :title="$t('chat.clear_chat')">
-            <ion-icon :icon="trashOutline" class="text-[1.3rem] text-slate-500 dark:text-slate-400"></ion-icon>
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
     <ion-content ref="contentRef" :fullscreen="true" color="light">
-      <div class="flex flex-col min-h-full px-4 pt-2 pb-6 md:px-10 transition-colors duration-300" :class="isDarkMode ? 'bg-slate-900' : 'bg-slate-50'">
-        <div class="max-w-4xl mx-auto w-full h-full flex flex-col">
+      <div class="relative overflow-hidden flex flex-col min-h-full px-4 pt-8 pb-6 md:px-10 transition-colors duration-300" :class="isDarkMode ? 'bg-[#0b1121]' : 'bg-slate-50'">
+        <AmbientOrbs />
+        <div class="relative z-10 max-w-4xl mx-auto w-full h-full flex flex-col">
+          
+          <PageHeader :title="$t('chat.title')" icon="💬" badge="AI Tutor">
+            <template #actions>
+              <button @click="clearChat" class="flex items-center justify-center p-2 rounded-lg text-rose-500 hover:text-white dark:text-rose-400 hover:bg-rose-500 dark:hover:bg-rose-500 transition-colors border-none cursor-pointer" :title="$t('chat.clear_chat')">
+                <ion-icon :icon="trashOutline" class="text-xl"></ion-icon>
+              </button>
+            </template>
+          </PageHeader>
           
           <div v-if="messages.length === 0" class="flex flex-col items-center justify-center grow text-center px-6 animate-[fadeIn_0.5s_ease-out]">
             <div class="relative w-24 h-24 mb-8">
@@ -149,6 +145,8 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, nextTick, computed } from 'vue';
 import { 
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
