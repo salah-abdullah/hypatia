@@ -24,7 +24,7 @@
             :title="sidebarOpen ? '' : 'Dashboard'"
           >
             <ion-icon :icon="homeOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.dashboard') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.dashboard') }}</span>
           </button>
         </router-link>
 
@@ -36,7 +36,7 @@
             :title="sidebarOpen ? '' : 'Library'"
           >
             <ion-icon :icon="libraryOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.library') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.library') }}</span>
           </button>
         </router-link>
 
@@ -48,7 +48,7 @@
             :title="sidebarOpen ? '' : 'Chat'"
           >
             <ion-icon :icon="chatbubblesOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.chat') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.chat') }}</span>
           </button>
         </router-link>
 
@@ -60,7 +60,7 @@
             :title="sidebarOpen ? '' : 'Focus'"
           >
             <ion-icon :icon="timerOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.focus') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.focus') }}</span>
           </button>
         </router-link>
 
@@ -72,7 +72,7 @@
             :title="sidebarOpen ? '' : 'Projects'"
           >
             <ion-icon :icon="briefcaseOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.projects') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.projects') }}</span>
           </button>
         </router-link>
 
@@ -84,7 +84,7 @@
             :title="sidebarOpen ? '' : 'Settings'"
           >
             <ion-icon :icon="settingsOutline" class="text-[1.25rem] shrink-0" />
-            <span v-if="sidebarOpen" class="truncate">{{ $t('nav.settings') }}</span>
+            <span v-if="sidebarOpen" class="truncate leading-normal pt-0.5 pb-1">{{ $t('nav.settings') }}</span>
           </button>
         </router-link>
       </nav>
