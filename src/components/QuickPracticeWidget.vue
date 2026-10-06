@@ -252,12 +252,16 @@ const updateCurrentCard = () => {
   
   // Sync the Android Native Widget immediately with the exact same card
   import('@/store/database').then(({ updateNativeWidget }) => {
-    updateNativeWidget(quickReviewCard.value);
+    if (quickReviewCard.value) {
+      updateNativeWidget(quickReviewCard.value);
+    }
   });
   
   if (viewTimer) clearTimeout(viewTimer);
   viewTimer = setTimeout(() => {
-    recordView(quickReviewCard.value, quickReviewTopicId.value);
+    if (quickReviewCard.value) {
+      recordView(quickReviewCard.value, quickReviewTopicId.value);
+    }
   }, 500);
 };
 
@@ -295,7 +299,7 @@ const getCardBacks = (card: Card | null) => {
     return backLanguages.value.map(langCode => {
       return {
         lang: getLanguageName(langCode),
-        text: card.words[langCode],
+        text: card.words ? card.words[langCode] : '',
         example: card.examples ? card.examples[langCode] : null
       };
     }).filter(item => item.text);

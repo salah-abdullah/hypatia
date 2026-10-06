@@ -21,6 +21,7 @@ export interface Card {
   topicId?: string;
   learnedCount?: number;
   srs?: SRSData;
+  tags?: string[];
 }
 
 export interface Topic {

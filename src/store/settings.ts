@@ -307,13 +307,17 @@ export const setGeminiApiKey = (key: string) => {
 const updateTheme = () => {
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   
-  if (themeMode.value === 'dark') {
+  if (themeMode.value === 'dark' || themeMode.value === 'oled' || themeMode.value === 'ocean') {
     isDarkMode.value = true;
-  } else if (themeMode.value === 'light') {
+  } else if (themeMode.value === 'light' || themeMode.value === 'sepia') {
     isDarkMode.value = false;
   } else {
     isDarkMode.value = prefersDark; // Auto
   }
+
+  // Remove custom themes
+  document.documentElement.classList.remove('oled', 'ocean', 'sepia');
+  document.body.classList.remove('oled', 'ocean', 'sepia');
 
   if (isDarkMode.value) {
     document.documentElement.classList.add('dark', 'ion-palette-dark');
@@ -321,6 +325,12 @@ const updateTheme = () => {
   } else {
     document.documentElement.classList.remove('dark', 'ion-palette-dark');
     document.body.classList.remove('dark', 'ion-palette-dark');
+  }
+
+  // Apply custom theme
+  if (['oled', 'ocean', 'sepia'].includes(themeMode.value)) {
+    document.documentElement.classList.add(themeMode.value);
+    document.body.classList.add(themeMode.value);
   }
 };
 

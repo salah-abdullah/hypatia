@@ -129,7 +129,7 @@ const loadCardData = () => {
     const card = topic.cards.find((c: any) => String(c.id) === cardId.value);
     if (card) {
       if (card.type) {
-        cardType.value = card.type;
+        cardType.value = card.type as 'standard' | 'language';
       } else if (card.words) {
         cardType.value = 'language';
       } else {

@@ -212,7 +212,7 @@ export const addCardToTopic = async (topicId: string, newCard: Card) => {
     
     await localforage.setItem(String(topic.id), topic);
     
-    const topicIndex = topics.value.findIndex(t => String(t.id) === String(topic.id));
+    const topicIndex = topics.value.findIndex(t => String(t.id) === String(topic?.id));
     if (topicIndex !== -1) {
       topics.value[topicIndex] = JSON.parse(JSON.stringify(topic));
     }

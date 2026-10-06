@@ -22,8 +22,8 @@
                     : (isDarkMode ? 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700' : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300')
                 ]"
               >
-                <div v-html="tab.icon" class="w-[1.15rem] h-[1.15rem] flex items-center justify-center transition-transform duration-300" :class="activeTab === tab.id ? 'scale-110' : 'opacity-80'"></div>
-                {{ tab.label }}
+                <ion-icon :icon="tab.icon" class="text-[1.25rem] transition-transform duration-300" :class="activeTab === tab.id ? 'scale-110' : 'opacity-80'" />
+                <span class="hidden sm:inline">{{ tab.label }}</span>
               </button>
             </div>
           </div>
@@ -48,7 +48,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { IonPage, IonContent } from '@ionic/vue';
+import { IonPage, IonContent, IonIcon } from '@ionic/vue';
+import { settingsOutline, homeOutline, timerOutline, libraryOutline, hardwareChipOutline } from 'ionicons/icons';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
@@ -65,11 +66,11 @@ const { t: $t } = useI18n();
 const activeTab = ref('general');
 
 const settingsTabs = computed(() => [
-  { id: 'general', label: $t('settings.general') || 'General', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>' },
-  { id: 'home', label: 'Home Page', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>' },
-  { id: 'focus', label: $t('nav.focus') || 'Focus Page', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' },
-  { id: 'library', label: $t('nav.library') || 'Library Page', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' },
-  { id: 'ai', label: 'AI Features', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>' }
+  { id: 'general', label: $t('settings.general'), icon: settingsOutline },
+  { id: 'home', label: $t('nav.dashboard'), icon: homeOutline },
+  { id: 'focus', label: $t('nav.focus'), icon: timerOutline },
+  { id: 'library', label: $t('nav.library'), icon: libraryOutline },
+  { id: 'ai', label: $t('settings.ai_features'), icon: hardwareChipOutline }
 ]);
 </script>
 

@@ -22,10 +22,47 @@
   --app-text: #0f172a;
 }
 
+/* Ocean (Dark) */
+.dark.ocean {
+  --app-bg: #0f172a;
+  --app-text: #e2e8f0;
+}
+
+/* Sepia (Light) */
+.sepia {
+  --app-bg: #fdf6e3;
+  --app-text: #1a1612;
+}
+
+.dark.oled {
+  --app-bg: #000000;
+  --app-text: #ffffff;
+}
+
 .dark {
   --app-bg: #0b0f19; /* Very deep blue/black for premium dark mode */
   --app-text: #f1f5f9;
 }
+
+/* --- Global Overrides for Sepia Theme --- */
+.sepia .bg-white { background-color: #f4ebd5 !important; }
+.sepia .bg-slate-50 { background-color: #fdf6e3 !important; }
+.sepia .bg-slate-100 { background-color: #e6dfcc !important; }
+.sepia .from-slate-50 { --tw-gradient-from: #fdf6e3 !important; }
+.sepia .to-slate-100 { --tw-gradient-to: #e6dfcc !important; }
+.sepia .from-slate-100 { --tw-gradient-from: #e6dfcc !important; }
+.sepia .to-slate-200 { --tw-gradient-to: #d6cfbc !important; }
+.sepia .text-white { color: #1a1612 !important; }
+.sepia .text-slate-900,
+.sepia .text-slate-800 { color: #1a1612 !important; }
+.sepia .text-slate-500,
+.sepia .text-slate-400 { color: #6b5c4d !important; }
+.sepia .text-slate-100 { color: #d6cfbc !important; }
+.sepia .border-slate-200 { border-color: #e6dfcc !important; }
+.sepia .border-slate-100 { border-color: #f4ebd5 !important; }
+.sepia .nav-btn--light { color: #5a4d40 !important; }
+.sepia ion-item { --background: transparent !important; }
+.sepia ion-select { color: #1a1612 !important; }
 
 body {
   font-family: var(--font-sans);

@@ -1,30 +1,36 @@
 <template>
   <div class="flex flex-col gap-6">
-    <!-- Appearance -->
+    <!-- General Settings (Theme & Language) -->
     <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-      <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.appearance') }}</h2>
-      <div class="flex items-center gap-5">
-        <span class="text-[0.85rem] font-bold uppercase tracking-wider" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.theme') }}</span>
-        <div class="flex gap-3 flex-wrap">
-          <AppButton :variant="themeMode === 'auto' ? 'primary' : 'ghost'" @click="setThemeMode('auto')">{{ $t('settings.auto') }}</AppButton>
-          <AppButton :variant="themeMode === 'light' ? 'primary' : 'ghost'" @click="setThemeMode('light')">{{ $t('settings.light') }}</AppButton>
-          <AppButton :variant="themeMode === 'dark' ? 'primary' : 'ghost'" @click="setThemeMode('dark')">{{ $t('settings.dark') }}</AppButton>
-        </div>
+      <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.general') }}</h2>
+      
+      <!-- Theme Selection -->
+      <div class="flex flex-col gap-3">
+        <span class="text-[0.95rem] font-semibold" :class="isDarkMode ? 'text-slate-200' : 'text-slate-700'">{{ $t('settings.theme') }}</span>
+        
+        <ion-item class="rounded-xl shadow-sm border" lines="none" :style="isDarkMode ? '--background: #0f172a; border-color: rgba(255,255,255,0.05); --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f8fafc; border-color: #e2e8f0; --padding-start: 12px; --inner-padding-end: 12px;'">
+          <ion-select :value="themeMode" @ionChange="setThemeMode($event.detail.value)" interface="alert" :interface-options="{ header: 'Select Theme' }" class="font-inherit w-full" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
+            <ion-select-option value="auto">{{ $t('settings.auto') }}</ion-select-option>
+            <ion-select-option value="light">{{ $t('settings.light') }}</ion-select-option>
+            <ion-select-option value="dark">{{ $t('settings.dark') }}</ion-select-option>
+            <ion-select-option value="oled">{{ $t('settings.oled') || 'OLED Dark' }}</ion-select-option>
+            <ion-select-option value="ocean">{{ $t('settings.ocean') || 'Ocean (Dark)' }}</ion-select-option>
+            <ion-select-option value="sepia">{{ $t('settings.sepia') || 'Sepia (Light)' }}</ion-select-option>
+          </ion-select>
+        </ion-item>
       </div>
-    </div>
 
-    <!-- App Language -->
-    <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-      <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.app_language') }}</h2>
-      <div class="flex flex-col gap-2 mb-2">
-        <div>
-          <ion-item class="rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05)]" lines="none" :style="isDarkMode ? '--background: #334155; --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f1f5f9; --padding-start: 12px; --inner-padding-end: 12px;'">
-            <ion-select :value="appLanguage" @ionChange="setAppLanguage($event.detail.value)" interface="alert" :interface-options="{ header: 'Select App Language' }" class="font-inherit w-full" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
-              <ion-select-option value="en">English</ion-select-option>
-              <ion-select-option value="de">Deutsch</ion-select-option>
-            </ion-select>
-          </ion-item>
-        </div>
+      <div class="h-px w-full opacity-50" :class="isDarkMode ? 'bg-slate-700' : 'bg-slate-200'"></div>
+
+      <!-- App Language -->
+      <div class="flex flex-col gap-3">
+        <span class="text-[0.95rem] font-semibold" :class="isDarkMode ? 'text-slate-200' : 'text-slate-700'">{{ $t('settings.app_language') }}</span>
+        <ion-item class="rounded-xl shadow-sm border" lines="none" :style="isDarkMode ? '--background: #0f172a; border-color: rgba(255,255,255,0.05); --padding-start: 12px; --inner-padding-end: 12px;' : '--background: #f8fafc; border-color: #e2e8f0; --padding-start: 12px; --inner-padding-end: 12px;'">
+          <ion-select :value="appLanguage" @ionChange="setAppLanguage($event.detail.value)" interface="alert" :interface-options="{ header: 'Select App Language' }" class="font-inherit w-full" :style="isDarkMode ? 'color: #f8fafc; --padding-top: 12px; --padding-bottom: 12px;' : 'color: #0f172a; --padding-top: 12px; --padding-bottom: 12px;'">
+            <ion-select-option value="en">English</ion-select-option>
+            <ion-select-option value="de">Deutsch</ion-select-option>
+          </ion-select>
+        </ion-item>
       </div>
     </div>
 

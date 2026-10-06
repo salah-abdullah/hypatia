@@ -130,7 +130,7 @@
         </div>
       </div>
 
-      <template v-if="topicCards.length > 0">
+      <template v-if="topicCards.length > 0 && currentCard">
       <!-- Progress Bar -->
     <div class="srs-progress-container">
       <div class="srs-progress-bar">
@@ -167,8 +167,8 @@
         <div class="flashcard-face front-face">
           <div class="word-container" v-if="currentCard.type !== 'standard'">
             <div class="word-row" :dir="frontLanguage === 'ar' ? 'rtl' : 'ltr'">
-              <h2 class="main-word">{{ currentCard.words[frontLanguage] }}</h2>
-              <button class="tts-btn" @click.stop="playAudio(currentCard.words[frontLanguage], frontLanguage)" title="Listen">
+              <h2 class="main-word">{{ currentCard.words?.[frontLanguage] }}</h2>
+              <button class="tts-btn" @click.stop="playAudio(currentCard.words?.[frontLanguage] || '', frontLanguage)" title="Listen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
               </button>
             </div>
@@ -261,7 +261,7 @@
       <button class="icon-btn danger-btn" @click="handleDeleteCard" title="Delete Card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
       </button>
-      <button v-if="currentCard.learnedCount > 0" class="icon-btn warning-btn" @click="resetLearned" title="Reset Views">
+      <button v-if="(currentCard.learnedCount || 0) > 0" class="icon-btn warning-btn" @click="resetLearned" title="Reset Views">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
     </div>
@@ -476,6 +476,7 @@ const generateAiExample = async (lang: string) => {
     return;
   }
   if (isGlobalGenerating.value) return;
+  if (!currentCard.value || !currentCard.value.words) return;
   try {
     isGlobalGenerating.value = true;
     globalGeneratingText.value = 'Generating example...';
@@ -485,10 +486,10 @@ const generateAiExample = async (lang: string) => {
     const newSentence = await generateExampleSentence(word, lang, oldExample);
     
     if (newSentence) {
-      const updatedCard = { ...currentCard.value };
+      const updatedCard = { ...currentCard.value } as any;
       if (!updatedCard.examples) updatedCard.examples = {};
       updatedCard.examples[lang] = newSentence;
-      await updateCard(topicId.value, updatedCard);
+      await updateCard(topicId.value, updatedCard as import('@/types/models').Card);
       // UI updates reactively
     }
   } catch (err: any) {
@@ -723,9 +724,9 @@ const handleDeleteCard = async () => {
 
 const resetLearned = async () => {
   if (currentCard.value) {
-    const updatedCard = { ...currentCard.value };
+    const updatedCard = { ...currentCard.value } as any;
     updatedCard.learnedCount = 0;
-    await updateCard(topicId.value, updatedCard);
+    await updateCard(topicId.value, updatedCard as import('@/types/models').Card);
   }
 };
 
@@ -796,6 +797,7 @@ const previousCard = () => {
 
 const gradeSRS = async (quality: number) => {
   const card = currentCard.value;
+  if (!card) return;
   isFlipped.value = false;
   
   await gradeCardSRS(topicId.value, card, quality);

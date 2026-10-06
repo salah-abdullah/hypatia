@@ -76,7 +76,7 @@
                   </div>
                 </div>
                 
-                <div class="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+                <div class="flex items-center gap-0.5 transition-opacity duration-300">
                   <AppButton variant="subtle" size="sm" icon @click.stop="goToEditTopic(topic.id)" :title="$t('library.edit_topic')" class="hover:bg-slate-200 dark:hover:bg-slate-600 scale-90">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   </AppButton>
