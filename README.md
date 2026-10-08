@@ -34,48 +34,11 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 ## 🏗️ Architecture & System Design
 
 ```mermaid
-graph TD
-    subgraph Frontend ["Presentation Layer (Vue 3 + Ionic)"]
-        Views["App Features<br/>(Flashcards, AI Chat, Kanban, Focus Timer)"]
-    end
-
-    subgraph Core ["Application Logic"]
-        State["Reactive State Management"]
-        SM2["SM-2 SRS Engine"]
-        Sanitizer["Regex Output Sanitizer"]
-    end
-
-    subgraph AI ["Hybrid AI System"]
-        Adapter["Multi-Engine API Adapter"]
-        WebGPU["Local In-Browser (WebGPU)"]
-        Cloud["Cloud (Gemini) / Device (window.ai)"]
-    end
-
-    subgraph Persistence ["Data Storage"]
-        IDB[("IndexedDB (localForage)")]
-        Prefs[("Capacitor Preferences")]
-    end
-
-    subgraph Native ["Android OS"]
-        Bridge["Capacitor Java Bridge"]
-        Widget["Home Screen Widget"]
-    end
-
-    %% Flow
-    Frontend --> Core
-    Frontend --> Adapter
-    
-    Adapter --> WebGPU
-    Adapter --> Cloud
-    Adapter --> Sanitizer
-    Sanitizer --> State
-    
-    Core --> Persistence
-    State --> IDB
-    State --> Prefs
-    
-    Prefs -.-> Bridge
-    Bridge --> Widget
+graph LR
+    UI["📱 UI (Vue/Ionic)<br/>Cards, Chat, Timer, Kanban"] --> Logic["⚙️ State & Logic<br/>SM-2 Engine, Parser"]
+    Logic <--> AI["🧠 Hybrid AI<br/>WebGPU, Cloud API"]
+    Logic <--> Storage["💾 Offline Data<br/>IndexedDB, Prefs"]
+    Storage -.-> Native["🟢 Android Native<br/>Home Widget"]
 ```
 
 ---
