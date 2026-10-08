@@ -33,52 +33,25 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ## 🏗️ Architecture & System Design
 
-```mermaid
-graph LR
-    subgraph UI ["📱 Presentation (Vue 3 + Ionic)"]
-        direction TB
-        F1["\`**Flashcard Engine**
-        (Swipe Physics)\`"]
-        F2["\`**AI Chat Tutor**
-        (Conversational Practice)\`"]
-        F3["\`**Productivity Suite**
-        (Kanban & Focus Timer)\`"]
-    end
+### 📱 1. Presentation Layer (Vue 3 + Ionic + Tailwind)
+- **Flashcard Engine:** Handles swipe physics and active recall UI.
+- **AI Chat Tutor:** Conversational interface for language practice and quizzes.
+- **Productivity Suite:** Drag-and-drop Kanban board and animated Focus Timer.
 
-    subgraph Logic ["⚙️ Core Application Logic"]
-        direction TB
-        C1["\`**SM-2 Algorithm**
-        (Spaced Repetition)\`"]
-        C2["\`**Regex Output Sanitizer**
-        (JSON Extraction)\`"]
-        C3["\`**Vue Reactive Stores**
-        (State Management)\`"]
-    end
+### ⚙️ 2. Core Application Logic
+- **State Management:** Reactive global stores using Vue Composition API.
+- **SM-2 Engine:** Mathematical scheduling algorithm for spaced repetition.
+- **Output Sanitizer:** Custom regex parser to extract raw JSON payloads from hallucinated LLM responses.
 
-    subgraph AI ["🧠 Hybrid AI Adapter"]
-        direction TB
-        A1["\`**Local WebGPU Inference**
-        (@mlc-ai/web-llm)\`"]
-        A2["\`**Chrome Prompt API**
-        (window.ai native)\`"]
-        A3["\`**Cloud AI Fallback**
-        (Google Gemini 1.5)\`"]
-    end
+### 🧠 3. Hybrid AI Orchestration
+- **WebGPU Local Inference:** Zero-cost, private, in-browser LLM execution via `@mlc-ai/web-llm`.
+- **Chrome Prompt API:** On-device fallback utilizing `window.ai`.
+- **Cloud Fallback:** High-speed cloud generation via Google Gemini 1.5 Flash.
 
-    subgraph Data ["💾 Storage & 🟢 Native"]
-        direction TB
-        D1["\`**Offline Persistence**
-        (IndexedDB / localForage)\`"]
-        D2["\`**Capacitor Preferences**
-        (Memory Bridge)\`"]
-        D3["\`**Android Home Screen**
-        (Java AppWidgetProvider)\`"]
-    end
-
-    UI ==> Logic
-    Logic ==> AI
-    Logic ==> Data
-```
+### 💾 4. Persistence & Native Bridge (Android)
+- **Offline Storage:** IndexedDB (`localForage`) for offline-first data persistence.
+- **Capacitor Preferences:** Shared memory bridge between the webview and native OS.
+- **Native OS Widget:** Custom Java `AppWidgetProvider` rendering a daily flashcard directly on the Android home screen.
 
 ---
 
