@@ -5,11 +5,11 @@
 
   <p>
     <a href="https://github.com/salah-abdullah/hypatia/actions"><img src="https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square&logo=githubactions" alt="CI Status"></a>
-    <img src="https://img.shields.io/badge/Vue.js-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3">
-    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+    <img src="https://img.shields.io/badge/Vue.js-3.3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3">
+    <img src="https://img.shields.io/badge/TypeScript-5.3-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
     <img src="https://img.shields.io/badge/Ionic_Framework-8.0-3880FF?style=flat-square&logo=ionic&logoColor=white" alt="Ionic">
     <img src="https://img.shields.io/badge/Capacitor-8.4-119EFF?style=flat-square&logo=capacitor&logoColor=white" alt="Capacitor">
-    <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+    <img src="https://img.shields.io/badge/Vite-5.0-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
     <img src="https://img.shields.io/badge/Vitest-Unit_Tests-729B1B?style=flat-square&logo=vitest&logoColor=white" alt="Vitest">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License">
   </p>
@@ -97,12 +97,34 @@ graph TD
 
 ---
 
+## 🎯 Technical Deep Dives & Challenges Solved
+
+This section highlights the core engineering problems solved in this project, which are excellent talking points for technical interviews.
+
+### 1. Resilient AI Output Sanitization
+- **Challenge:** LLMs (especially highly quantized local models) frequently return malformed JSON, wrap responses in markdown (` ```json `), or inject conversational filler.
+- **Solution:** Engineered a custom, regex-based sanitization pipeline that strips markdown artifacts and extracts raw JSON payloads reliably. This guarantees that the Vue reactive state never crashes due to LLM hallucinations.
+
+### 2. Algorithm Safety: Preventing "Ease Hell"
+- **Challenge:** Standard spaced repetition algorithms can trap users in an "ease hell", where struggling with a card forces it to appear too frequently, destroying motivation.
+- **Solution:** Implemented a strictly typed version of the **SuperMemo-2 (SM-2)** algorithm featuring **Minimum Boundary Protection** ($EF \ge 1.3$). The logic is fully covered by Vitest unit tests to ensure interval mathematics remain stable over long-term usage.
+
+### 3. Hybrid AI Orchestration (WebGPU)
+- **Challenge:** Running AI costs money (Cloud APIs) and raises privacy concerns for user data.
+- **Solution:** Implemented the **Adapter Pattern** to create a multi-engine AI service. The app attempts to run **Local In-Browser LLMs via WebGPU** (`@mlc-ai/web-llm`) first for zero-cost, private inference. If hardware is insufficient, it gracefully falls back to the Chrome `window.ai` API or Google Gemini Cloud.
+
+### 4. Bridging Web context and Native Android OS
+- **Challenge:** Standard PWAs cannot drive native Android Home Screen widgets while the app is completely closed.
+- **Solution:** Bypassed the WebView limitations by using **Capacitor Preferences** as a shared memory bridge. Developed a custom **Java `AppWidgetProvider`** that independently reads these preferences to render a daily flashcard directly on the Android OS home screen.
+
+---
+
 ## 🛠 Tech Stack
 
 | Domain | Technologies |
 | :--- | :--- |
-| **Frontend Framework** | [Vue 3](https://vuejs.org/) (Composition API, `<script setup lang="ts">`), [Ionic Vue 8](https://ionicframework.com/) |
-| **Language & Tooling** | [TypeScript 5.9](https://www.typescriptlang.org/), [Vite 5.4](https://vitejs.dev/), [vue-tsc](https://github.com/vuejs/language-tools) |
+| **Frontend Framework** | [Vue 3](https://vuejs.org/) (Composition API), [Ionic Vue 8](https://ionicframework.com/), **Tailwind CSS 4**, [Vue I18n](https://vue-i18n.intlify.dev/) |
+| **Language & Tooling** | [TypeScript 5.3](https://www.typescriptlang.org/), [Vite 5.0](https://vitejs.dev/), [vue-tsc](https://github.com/vuejs/language-tools) |
 | **Native Integration** | [Capacitor 8](https://capacitorjs.com/) (Core, Android, Preferences, Haptics, Status Bar) |
 | **AI & LLM Inference** | [MLC Web-LLM](https://webllm.mlc.ai/) (WebGPU), [Google Generative AI SDK](https://ai.google.dev/), Chrome `window.ai` |
 | **Storage & Offline** | [LocalForage](https://localforage.github.io/localForage/) (IndexedDB), [Capacitor Preferences](https://capacitorjs.com/docs/apis/preferences) |
@@ -122,12 +144,15 @@ hypatia/
 ├── src/
 │   ├── components/          # Reusable Vue components (Flashcard, QuickPracticeWidget)
 │   ├── data/topics/         # Pre-seeded topic decks (JSON)
+│   ├── locales/             # i18n translation files
 │   ├── router/              # Ionic Vue Router route definitions
 │   ├── services/            # Business & external services (AI multi-engine adapter)
 │   ├── store/               # Reactive stores (database, settings, stats, ui)
-│   ├── theme/               # Global CSS tokens, dark mode variables, and animations
-│   ├── views/               # Screen views (Dashboard, Library, Chat, Settings, Add/Edit)
+│   ├── theme/               # Global CSS tokens, dark mode variables (Tailwind)
+│   ├── types/               # TypeScript interface definitions
+│   ├── views/               # Screen views (Dashboard, Library, Chat, Settings)
 │   ├── App.vue              # Root application component
+│   ├── i18n.ts              # Vue i18n configuration
 │   └── main.ts              # App bootstrapping and plugin registrations
 ├── tests/
 │   ├── e2e/                 # Cypress end-to-end integration tests
