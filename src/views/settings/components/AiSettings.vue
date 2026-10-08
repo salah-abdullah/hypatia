@@ -160,19 +160,23 @@ import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonLi
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
-import { 
-  isDarkMode,
-  aiMode, setAiMode, geminiApiKey, setGeminiApiKey,
-  localModelId, setLocalModelId, downloadedModels,
-  frontLanguage, backLanguages, availableLanguages
-} from '@/store/settings';
-import { saveRawTopic } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
 import { initLocalAiEngine, generateTopicJSON, deleteLocalModel } from '@/services/ai';
-import { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } from '@/store/ui';
+import { useUIStore } from '@/store/ui';
 import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { isDarkMode, aiMode, geminiApiKey, localModelId, downloadedModels, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+const { setAiMode, setGeminiApiKey, setLocalModelId, availableLanguages } = settingsStore;
+
 const router = useRouter();
+const uiStore = useUIStore();
+const dbStore = useDatabaseStore();
+const { saveRawTopic } = dbStore;
+const { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } = storeToRefs(uiStore);
 
 const availableLocalModels = computed(() => {
   return prebuiltAppConfig.model_list;

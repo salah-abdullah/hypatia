@@ -114,14 +114,23 @@ import PageHeader from '@/components/PageHeader.vue';
 import { IonPage, IonContent } from '@ionic/vue';
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { topics, isDbReady, loadDatabase, addTopic } from '@/store/database';
-import { isDarkMode } from '@/store/settings';
-import { openModal } from '@/store/modal';
+import { useDatabaseStore } from '@/store/database';
+import { storeToRefs } from 'pinia';
+import { useSettingsStore } from '@/store/settings';
+import { useModalStore } from '@/store/modal';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 const route = useRoute();
 const router = useRouter();
+const modalStore = useModalStore();
+const dbStore = useDatabaseStore();
+const { topics, isDbReady } = storeToRefs(dbStore);
+const { loadDatabase, addTopic } = dbStore;
+const { openModal } = modalStore;
 
 // Ionic keeps previous pages mounted, so gate the button on the active route
 const isLibraryPage = computed(() => route.path.replace(/\/$/, '') === '/tabs/library');

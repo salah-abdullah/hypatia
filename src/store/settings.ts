@@ -1,6 +1,10 @@
 import { ref, watch } from 'vue';
 
-export const availableLanguages = [
+import { defineStore } from 'pinia';
+
+export const useSettingsStore = defineStore('settings', () => {
+
+  const availableLanguages = [
   { code: 'af', name: 'Afrikaans' },
   { code: 'sq', name: 'Albanian' },
   { code: 'am', name: 'Amharic' },
@@ -106,28 +110,28 @@ export const availableLanguages = [
   { code: 'zu', name: 'Zulu' }
 ];
 
-export const frontLanguage = ref('en');
-export const backLanguages = ref(['de', 'ku', 'ar', 'fa', 'fr', 'es']);
+const frontLanguage = ref('en');
+const backLanguages = ref(['de', 'ku', 'ar', 'fa', 'fr', 'es']);
 
-export const appLanguage = ref('en');
+const appLanguage = ref('en');
 
-export const themeMode = ref('auto'); // 'light', 'dark', or 'auto'
-export const isDarkMode = ref(false);
-export const userName = ref('Hypatia User');
+const themeMode = ref('auto'); // 'light', 'dark', or 'auto'
+const isDarkMode = ref(false);
+const userName = ref('Hypatia User');
 
 // AI Settings
-export const aiMode = ref<'cloud' | 'local' | 'chrome'>('cloud');
-export const geminiApiKey = ref('');
-export const localModelId = ref('gemma-2b-it-q4f32_1-MLC');
-export const downloadedModels = ref<string[]>([]);
-export const globalCardFilter = ref('all'); // 'all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'
-export const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn_status', 'most_views', 'easiest'
-export const studyMode = ref<'standard' | 'srs'>('standard');
-export const quickReviewTopics = ref<string[]>([]);
-export const dashboardLayoutLeft = ref<{id: string}[]>([{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
-export const dashboardLayoutRight = ref<{id: string}[]>([{id:'topic-mastery'}]);
-export const quickPracticeHoverReveal = ref(localStorage.getItem('quickPracticeHoverReveal') !== 'false');
-export const setQuickPracticeHoverReveal = (val: boolean) => {
+const aiMode = ref<'cloud' | 'local' | 'chrome'>('cloud');
+const geminiApiKey = ref('');
+const localModelId = ref('gemma-2b-it-q4f32_1-MLC');
+const downloadedModels = ref<string[]>([]);
+const globalCardFilter = ref('all'); // 'all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'
+const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn_status', 'most_views', 'easiest'
+const studyMode = ref<'standard' | 'srs'>('standard');
+const quickReviewTopics = ref<string[]>([]);
+const dashboardLayoutLeft = ref<{id: string}[]>([{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
+const dashboardLayoutRight = ref<{id: string}[]>([{id:'topic-mastery'}]);
+const quickPracticeHoverReveal = ref(localStorage.getItem('quickPracticeHoverReveal') !== 'false');
+const setQuickPracticeHoverReveal = (val: boolean) => {
   quickPracticeHoverReveal.value = val;
 };
 
@@ -262,43 +266,43 @@ watch(dashboardLayoutRight, (newVal) => {
   localStorage.setItem('dashboardLayoutRight', JSON.stringify(newVal.map(w => w.id)));
 }, { deep: true });
 
-export const setStudyMode = (mode: 'standard' | 'srs') => {
+const setStudyMode = (mode: 'standard' | 'srs') => {
   studyMode.value = mode;
   localStorage.setItem('studyMode', mode);
 };
 
-export const setLocalModelId = (modelId: string) => {
+const setLocalModelId = (modelId: string) => {
   localModelId.value = modelId;
   localStorage.setItem('localModelId', modelId);
 };
 
-export const markModelAsDownloaded = (modelId: string) => {
+const markModelAsDownloaded = (modelId: string) => {
   if (!downloadedModels.value.includes(modelId)) {
     downloadedModels.value.push(modelId);
     localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
   }
 };
 
-export const removeDownloadedModel = (modelId: string) => {
+const removeDownloadedModel = (modelId: string) => {
   downloadedModels.value = downloadedModels.value.filter(id => id !== modelId);
   localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
 };
-export const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => {
+const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => {
   aiMode.value = mode;
   localStorage.setItem('aiMode', mode);
 };
 
-export const setGlobalCardFilter = (filter: string) => {
+const setGlobalCardFilter = (filter: string) => {
   globalCardFilter.value = filter;
   localStorage.setItem('globalCardFilter', filter);
 };
 
-export const setGlobalCardSort = (sort: string) => {
+const setGlobalCardSort = (sort: string) => {
   globalCardSort.value = sort;
   localStorage.setItem('globalCardSort', sort);
 };
 
-export const setGeminiApiKey = (key: string) => {
+const setGeminiApiKey = (key: string) => {
   geminiApiKey.value = key;
   localStorage.setItem('geminiApiKey', key);
 };
@@ -346,28 +350,28 @@ if (window.matchMedia) {
 // Initial theme setup
 updateTheme();
 
-export const setThemeMode = (mode: string) => {
+const setThemeMode = (mode: string) => {
   themeMode.value = mode;
   localStorage.setItem('themeMode', mode);
   updateTheme();
 };
 
-export const setFrontLanguage = (lang: string) => {
+const setFrontLanguage = (lang: string) => {
   frontLanguage.value = lang;
   localStorage.setItem('frontLanguage', lang);
 };
 
-export const setAppLanguage = (lang: string) => {
+const setAppLanguage = (lang: string) => {
   appLanguage.value = lang;
   localStorage.setItem('appLanguage', lang);
 };
 
-export const setBackLanguages = (langs: string[]) => {
+const setBackLanguages = (langs: string[]) => {
   backLanguages.value = langs;
   localStorage.setItem('backLanguages', JSON.stringify(langs));
 };
 
-export const toggleBackLanguage = (code: string) => {
+const toggleBackLanguage = (code: string) => {
   if (backLanguages.value.includes(code)) {
     backLanguages.value = backLanguages.value.filter(l => l !== code);
   } else {
@@ -376,3 +380,39 @@ export const toggleBackLanguage = (code: string) => {
   localStorage.setItem('backLanguages', JSON.stringify(backLanguages.value));
 };
 
+
+  return {
+    availableLanguages,
+    frontLanguage,
+    backLanguages,
+    appLanguage,
+    themeMode,
+    isDarkMode,
+    userName,
+    aiMode,
+    geminiApiKey,
+    localModelId,
+    downloadedModels,
+    globalCardFilter,
+    globalCardSort,
+    studyMode,
+    quickReviewTopics,
+    dashboardLayoutLeft,
+    dashboardLayoutRight,
+    quickPracticeHoverReveal,
+    setQuickPracticeHoverReveal,
+    setStudyMode,
+    setLocalModelId,
+    markModelAsDownloaded,
+    removeDownloadedModel,
+    setAiMode,
+    setGlobalCardFilter,
+    setGlobalCardSort,
+    setGeminiApiKey,
+    setThemeMode,
+    setFrontLanguage,
+    setAppLanguage,
+    setBackLanguages,
+    toggleBackLanguage
+  };
+});

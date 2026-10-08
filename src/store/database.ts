@@ -1,7 +1,9 @@
 import localforage from 'localforage';
 import { ref } from 'vue';
 import { Preferences } from '@capacitor/preferences';
-import { quickReviewTopics, frontLanguage, backLanguages } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+
 import type { Topic, Card, SRSData } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
@@ -19,10 +21,15 @@ localforage.config({
   storeName: 'topics'
 });
 
-export const topics = ref<Topic[]>([]);
-export const isDbReady = ref(false);
+import { defineStore } from 'pinia';
 
-export const processWidgetViews = async () => {
+export const useDatabaseStore = defineStore('database', () => {
+  const settingsStore = useSettingsStore();
+  const { quickReviewTopics, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+  const topics = ref<Topic[]>([]);
+const isDbReady = ref(false);
+
+const processWidgetViews = async () => {
   try {
     const { value } = await Preferences.get({ key: 'widget_view_queue' });
     if (value && value !== '[]') {
@@ -43,8 +50,8 @@ export const processWidgetViews = async () => {
         await Preferences.set({ key: 'widget_view_queue', value: '[]' });
         
         if (viewedSomething) {
-          import('./stats').then(({ updateStreak }) => {
-            updateStreak();
+          import('./stats').then(({ useStatsStore }) => {
+            useStatsStore().updateStreak();
           });
         }
       }
@@ -54,7 +61,7 @@ export const processWidgetViews = async () => {
   }
 };
 
-export const loadDatabase = async () => {
+const loadDatabase = async () => {
   try {
     isDbReady.value = false;
     
@@ -130,7 +137,7 @@ export const loadDatabase = async () => {
   }
 };
 
-export const updateCard = async (topicId: string, updatedCard: Card) => {
+const updateCard = async (topicId: string, updatedCard: Card) => {
   try {
     const topicIndex = topics.value.findIndex(t => t.id === topicId);
     if (topicIndex === -1) return;
@@ -151,7 +158,7 @@ export const updateCard = async (topicId: string, updatedCard: Card) => {
   }
 };
 
-export const deleteTopic = async (topicId: string) => {
+const deleteTopic = async (topicId: string) => {
   try {
     await localforage.removeItem(String(topicId));
     topics.value = topics.value.filter(t => t.id !== topicId);
@@ -160,7 +167,7 @@ export const deleteTopic = async (topicId: string) => {
   }
 };
 
-export const updateTopic = async (updatedTopic: Topic) => {
+const updateTopic = async (updatedTopic: Topic) => {
   try {
     const index = topics.value.findIndex(t => t.id === updatedTopic.id);
     if (index === -1) return;
@@ -172,7 +179,7 @@ export const updateTopic = async (updatedTopic: Topic) => {
   }
 };
 
-export const deleteCard = async (topicId: string, cardId: string) => {
+const deleteCard = async (topicId: string, cardId: string) => {
   try {
     const topicIndex = topics.value.findIndex(t => t.id === topicId);
     if (topicIndex === -1) return;
@@ -187,7 +194,7 @@ export const deleteCard = async (topicId: string, cardId: string) => {
   }
 };
 
-export const addCardToTopic = async (topicId: string, newCard: Card) => {
+const addCardToTopic = async (topicId: string, newCard: Card) => {
   try {
     let topic = topics.value.find(t => String(t.id) === topicId);
     
@@ -221,7 +228,7 @@ export const addCardToTopic = async (topicId: string, newCard: Card) => {
   }
 };
 
-export const addTopic = async (title: string, icon: string, tags: string[] = []): Promise<Topic> => {
+const addTopic = async (title: string, icon: string, tags: string[] = []): Promise<Topic> => {
   try {
     const newTopic: Topic = {
       id: 'topic_' + Date.now(),
@@ -241,7 +248,7 @@ export const addTopic = async (title: string, icon: string, tags: string[] = [])
   }
 };
 
-export const saveRawTopic = async (topic: Topic) => {
+const saveRawTopic = async (topic: Topic) => {
   try {
     // If ID is missing, generate one
     if (!topic.id) {
@@ -262,7 +269,7 @@ export const saveRawTopic = async (topic: Topic) => {
   }
 };
 
-export const exportDatabase = async () => {
+const exportDatabase = async () => {
   try {
     const data: any[] = [];
     await localforage.iterate((value) => {
@@ -285,7 +292,7 @@ export const exportDatabase = async () => {
   }
 };
 
-export const gradeCardSRS = async (topicId: string, card: Card, quality: number) => {
+const gradeCardSRS = async (topicId: string, card: Card, quality: number) => {
   // Quality: 1 = Forgot, 3 = Hard, 5 = Easy
   
   if (!card.srs) {
@@ -325,7 +332,7 @@ export const gradeCardSRS = async (topicId: string, card: Card, quality: number)
   await updateCard(topicId, card);
 };
 
-export const importDatabase = async (file: File) => {
+const importDatabase = async (file: File) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -348,17 +355,17 @@ export const importDatabase = async (file: File) => {
   });
 };
 
-export const resetDatabase = async () => {
+const resetDatabase = async () => {
   await localforage.clear();
   await loadDatabase(); // will trigger re-seeding from topics.json
 };
 
-export const getCardsByTopic = (topicId: string): Card[] => {
+const getCardsByTopic = (topicId: string): Card[] => {
   const topic = topics.value.find(t => t.id === topicId);
   return topic ? topic.cards : [];
 };
 
-export const updateNativeWidget = async (specificCard?: Card) => {
+const updateNativeWidget = async (specificCard?: Card) => {
   if (topics.value.length === 0) return;
   
   const targetTopics = quickReviewTopics.value.length > 0 
@@ -423,3 +430,24 @@ export const updateNativeWidget = async (specificCard?: Card) => {
     console.warn("Failed to update widget preferences:", e);
   }
 };
+
+  return {
+    topics,
+    isDbReady,
+    processWidgetViews,
+    loadDatabase,
+    updateCard,
+    deleteTopic,
+    updateTopic,
+    deleteCard,
+    addCardToTopic,
+    addTopic,
+    saveRawTopic,
+    exportDatabase,
+    gradeCardSRS,
+    importDatabase,
+    resetDatabase,
+    getCardsByTopic,
+    updateNativeWidget
+  };
+});

@@ -42,14 +42,18 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { 
+import { useUIStore } from '@/store/ui';
+import { storeToRefs } from 'pinia';
+import { cancelLocalAiDownload } from '@/services/ai';
+
+const uiStore = useUIStore();
+const { 
   isGlobalDownloadingModel, 
   globalAiProgress, 
   globalAiProgressText,
   isGlobalGenerating,
   globalGeneratingText
-} from '@/store/ui';
-import { cancelLocalAiDownload } from '@/services/ai';
+} = storeToRefs(uiStore);
 
 const isVisible = computed(() => {
   return isGlobalDownloadingModel.value || isGlobalGenerating.value;

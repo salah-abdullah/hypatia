@@ -93,10 +93,17 @@ import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, computed } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
-import { availableLanguages, frontLanguage, backLanguages, isDarkMode } from '@/store/settings';
-import { addCardToTopic } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+import { useDatabaseStore } from '@/store/database';
 
 const router = useRouter();
+const settingsStore = useSettingsStore();
+const { frontLanguage, backLanguages, isDarkMode } = storeToRefs(settingsStore);
+const { availableLanguages } = settingsStore;
+
+const dbStore = useDatabaseStore();
+const { addCardToTopic } = dbStore;
 const route = useRoute();
 
 const targetTopicId = computed(() => (route.params.topicId as string) || 'custom_deck');

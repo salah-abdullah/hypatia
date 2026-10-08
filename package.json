@@ -26,6 +26,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "ionicons": "^7.0.0",
     "localforage": "^1.10.0",
+    "pinia": "^4.0.3",
     "sortablejs": "^1.15.7",
     "tailwindcss": "^4.3.3",
     "vue": "^3.3.0",

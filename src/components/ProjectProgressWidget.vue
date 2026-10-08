@@ -77,7 +77,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { projects, tasks, uid, Project } from '@/store/projects';
+import { useProjectsStore, type Project } from '@/store/projects';
+import { storeToRefs } from 'pinia';
 
 const activeProjects = computed(() => projects.value.filter(p => p.status !== 'done'));
 

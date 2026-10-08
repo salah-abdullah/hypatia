@@ -63,13 +63,15 @@ import { ref } from 'vue';
 import { IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
-import { 
-  themeMode, setThemeMode, isDarkMode,
-  appLanguage, setAppLanguage
-} from '@/store/settings';
-import { exportDatabase, importDatabase, resetDatabase } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { themeMode, isDarkMode, appLanguage } = storeToRefs(settingsStore);
+const { setThemeMode, setAppLanguage } = settingsStore;
+
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const handleExport = () => {

@@ -128,16 +128,23 @@
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
 import EditableLayout from '@/components/EditableLayout.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
-import { topics, isDbReady, loadDatabase } from '@/store/database';
+import { useDatabaseStore } from '@/store/database';
 import QuickPracticeWidget from '@/components/QuickPracticeWidget.vue';
 
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
+const dbStore = useDatabaseStore();
+const { topics, isDbReady } = storeToRefs(dbStore);
+const { loadDatabase } = dbStore;
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 const layoutRef = ref();
 const showWidgetModal = ref(false);
 

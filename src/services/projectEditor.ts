@@ -1,5 +1,5 @@
-import { openModal } from '@/store/modal';
-import { projects, tasks, uid, type Project } from '@/store/projects';
+import { useModalStore } from '@/store/modal';
+import { useProjectsStore, type Project } from '@/store/projects';
 
 /**
  * Opens the edit dialog for a project: title, description, status and tasks
@@ -7,7 +7,7 @@ import { projects, tasks, uid, type Project } from '@/store/projects';
  * Returns true if the project was saved.
  */
 export const editProjectDialog = async (p: Project): Promise<boolean> => {
-  const current = tasks.value.filter(t => t.projectId === p.id);
+  const current = useProjectsStore().tasks.filter(t => t.projectId === p.id);
 
   const result = await openModal({
     title: 'Edit project',
@@ -39,11 +39,11 @@ export const editProjectDialog = async (p: Project): Promise<boolean> => {
 
   const edited = (result.tasks as { id?: string; title: string; completed: boolean }[])
     .filter(t => t.title.trim() !== '')
-    .map(t => ({ id: t.id ?? uid(), projectId: p.id, title: t.title.trim(), completed: t.completed }));
+    .map(t => ({ id: t.id ?? useProjectsStore().uid(), projectId: p.id, title: t.title.trim(), completed: t.completed }));
 
-  tasks.value = [...tasks.value.filter(t => t.projectId !== p.id), ...edited];
+  useProjectsStore().tasks = [...useProjectsStore().tasks.filter(t => t.projectId !== p.id), ...edited];
 
-  const target = projects.value.find(x => x.id === p.id);
+  const target = useProjectsStore().projects.find(x => x.id === p.id);
   if (!target) return false;
   target.title = result.title.trim();
   target.description = result.description.trim();

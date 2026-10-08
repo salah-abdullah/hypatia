@@ -1,3 +1,4 @@
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export interface ModalField {
@@ -7,7 +8,6 @@ export interface ModalField {
   placeholder?: string;
   required?: boolean;
   value?: any;
-  /** Choices for `select` fields */
   options?: { value: string; label: string }[];
 }
 
@@ -21,37 +21,41 @@ export interface ModalOptions {
 
 export type ModalResult = Record<string, any>;
 
-export const modalOptions = ref<ModalOptions | null>(null);
-export const modalValues = ref<ModalResult>({});
+export const useModalStore = defineStore('modal', () => {
+  const modalOptions = ref<ModalOptions | null>(null);
+  const modalValues = ref<ModalResult>({});
 
-let resolver: ((value: ModalResult | null) => void) | null = null;
+  let resolver: ((value: ModalResult | null) => void) | null = null;
 
-/**
- * Opens the global modal dialog.
- * Resolves with the field values on confirm, or null if cancelled.
- */
-export const openModal = (options: ModalOptions): Promise<ModalResult | null> => {
-  // Cancel any dialog that's still open
-  resolver?.(null);
+  const openModal = (options: ModalOptions): Promise<ModalResult | null> => {
+    resolver?.(null);
 
-  modalValues.value = Object.fromEntries((options.fields ?? []).map(f => [
-    f.key,
-    f.type === 'list'
-      ? [...((f.value as string[]) ?? [])]
-      : f.type === 'checklist'
-        ? ((f.value as any[]) ?? []).map(item => ({ ...item }))
-        : (f.value as string) ?? '',
-  ]));
-  modalOptions.value = options;
+    modalValues.value = Object.fromEntries((options.fields ?? []).map(f => [
+      f.key,
+      f.type === 'list'
+        ? [...((f.value as string[]) ?? [])]
+        : f.type === 'checklist'
+          ? ((f.value as any[]) ?? []).map((item: any) => ({ ...item }))
+          : (f.value as string) ?? '',
+    ]));
+    modalOptions.value = options;
 
-  return new Promise(resolve => {
-    resolver = resolve;
-  });
-};
+    return new Promise(resolve => {
+      resolver = resolve;
+    });
+  };
 
-export const closeModal = (confirmed: boolean) => {
-  const result = confirmed ? { ...modalValues.value } : null;
-  modalOptions.value = null;
-  resolver?.(result);
-  resolver = null;
-};
+  const closeModal = (confirmed: boolean) => {
+    const result = confirmed ? { ...modalValues.value } : null;
+    modalOptions.value = null;
+    resolver?.(result);
+    resolver = null;
+  };
+
+  return {
+    modalOptions,
+    modalValues,
+    openModal,
+    closeModal
+  };
+});

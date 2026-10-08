@@ -289,16 +289,27 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { availableLanguages, frontLanguage, backLanguages, isDarkMode, aiMode, geminiApiKey, globalCardFilter, globalCardSort, setGlobalCardSort } from '@/store/settings';
-import { isDbReady, loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
 import { generateExampleSentence } from '@/services/ai';
-import { isGlobalGenerating, globalGeneratingText } from '@/store/ui';
+import { useUIStore } from '@/store/ui';
 import { registerPlugin } from '@capacitor/core';
 
 const TranslateIntent = registerPlugin<any>('TranslateIntent');
 
 const route = useRoute();
+const settingsStore = useSettingsStore();
+const { frontLanguage, backLanguages, isDarkMode, aiMode, geminiApiKey, globalCardFilter, globalCardSort } = storeToRefs(settingsStore);
+const { setGlobalCardSort, availableLanguages } = settingsStore;
+
 const router = useRouter();
+
+const uiStore = useUIStore();
+const dbStore = useDatabaseStore();
+const { isDbReady } = storeToRefs(dbStore);
+const { loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } = dbStore;
+const { isGlobalGenerating, globalGeneratingText } = storeToRefs(uiStore);
 
 const currentIndex = ref(0);
 const isFlipped = ref(false);

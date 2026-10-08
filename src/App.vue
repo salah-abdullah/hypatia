@@ -24,7 +24,11 @@
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { appLanguage } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+const settingsStore = useSettingsStore();
+const { appLanguage } = storeToRefs(settingsStore);
+
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
 

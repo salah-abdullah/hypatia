@@ -1,7 +1,9 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CreateMLCEngine, MLCEngine, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
-import { aiMode, geminiApiKey, localModelId, downloadedModels, markModelAsDownloaded, removeDownloadedModel } from '@/store/settings';
-import { isGlobalDownloadingModel, globalAiProgress, globalAiProgressText } from '@/store/ui';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+
+import { useUIStore } from '@/store/ui';
 
 // Shared Local Engine Instance
 let localEngine: MLCEngine | null = null;
@@ -19,37 +21,37 @@ export const cancelLocalAiDownload = () => {
 };
 
 export const initLocalAiEngine = async () => {
-  if (localEngine && currentEngineModelId === localModelId.value) return localEngine;
+  if (localEngine && currentEngineModelId === useSettingsStore().localModelId) return localEngine;
   if (isLocalEngineLoading) {
     throw new Error('ALREADY_DOWNLOADING');
   }
 
-  isLocalEngineLoading = true;
-  isGlobalDownloadingModel.value = true;
+  const uiStore = useUIStore();
+  uiStore.isGlobalDownloadingModel = true;
   try {
     const initProgressCallback = (initProgress: any) => {
       if (initProgress.progress !== undefined) {
-        globalAiProgress.value = initProgress.progress * 100;
-        globalAiProgressText.value = initProgress.text;
+        uiStore.globalAiProgress = initProgress.progress * 100;
+        uiStore.globalAiProgressText = initProgress.text;
       }
     };
 
-    const modelToLoad = localModelId.value;
+    const modelToLoad = useSettingsStore().localModelId;
     localEngine = await CreateMLCEngine(
       modelToLoad,
       { initProgressCallback }
     );
     currentEngineModelId = modelToLoad;
-    markModelAsDownloaded(modelToLoad);
+    useSettingsStore().markModelAsDownloaded(modelToLoad);
     isLocalEngineLoading = false;
-    isGlobalDownloadingModel.value = false;
+    uiStore.isGlobalDownloadingModel = false;
     return localEngine;
   } catch (err) {
     console.error('Failed to initialize local AI', err);
     isLocalEngineLoading = false;
-    isGlobalDownloadingModel.value = false;
-    globalAiProgress.value = 0;
-    globalAiProgressText.value = 'Download failed or cancelled.';
+    uiStore.isGlobalDownloadingModel = false;
+    uiStore.globalAiProgress = 0;
+    uiStore.globalAiProgressText = 'Download failed or cancelled.';
     throw err;
   }
 };
@@ -57,7 +59,7 @@ export const initLocalAiEngine = async () => {
 export const deleteLocalModel = async (modelId: string) => {
   try {
     await deleteModelAllInfoInCache(modelId);
-    removeDownloadedModel(modelId);
+    useSettingsStore().removeDownloadedModel(modelId);
   } catch (err) {
     console.error('Failed to delete model from cache', err);
     throw err;
@@ -65,16 +67,16 @@ export const deleteLocalModel = async (modelId: string) => {
 };
 
 export const askAI = async (prompt: string): Promise<string> => {
-  if (aiMode.value === 'cloud') {
-    if (!geminiApiKey.value) {
+  if (useSettingsStore().aiMode === 'cloud') {
+    if (!useSettingsStore().geminiApiKey) {
       throw new Error('Gemini API key is not set. Please configure it in settings.');
     }
-    const genAI = new GoogleGenerativeAI(geminiApiKey.value);
+    const genAI = new GoogleGenerativeAI(useSettingsStore().geminiApiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     return response.text().trim();
-  } else if (aiMode.value === 'chrome') {
+  } else if (useSettingsStore().aiMode === 'chrome') {
     if (!window.ai) {
       throw new Error('Chrome Built-in AI is not supported in this browser. Please enable the required chrome://flags or use a different AI engine.');
     }
@@ -96,8 +98,8 @@ export const askAI = async (prompt: string): Promise<string> => {
     return reply.trim();
   } else {
     // Local WebGPU Mode
-    if (!localEngine || currentEngineModelId !== localModelId.value) {
-      if (downloadedModels.value.includes(localModelId.value)) {
+    if (!localEngine || currentEngineModelId !== useSettingsStore().localModelId) {
+      if (useSettingsStore().downloadedModels.includes(useSettingsStore().localModelId)) {
         // Automatically load it into GPU memory since it is already cached on disk
         await initLocalAiEngine();
         if (!localEngine) throw new Error('Failed to load local AI from cache.');
@@ -120,11 +122,11 @@ export interface ChatMessage {
 export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGenerator<string, void, unknown> {
   if (messages.length === 0) return;
   
-  if (aiMode.value === 'cloud') {
-    if (!geminiApiKey.value) {
+  if (useSettingsStore().aiMode === 'cloud') {
+    if (!useSettingsStore().geminiApiKey) {
       throw new Error('Gemini API key is not set.');
     }
-    const genAI = new GoogleGenerativeAI(geminiApiKey.value);
+    const genAI = new GoogleGenerativeAI(useSettingsStore().geminiApiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     
     const lastMessage = messages[messages.length - 1];
@@ -144,7 +146,7 @@ export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGener
       yield fullText;
     }
     
-  } else if (aiMode.value === 'chrome') {
+  } else if (useSettingsStore().aiMode === 'chrome') {
     if (!window.ai) {
       throw new Error('Chrome Built-in AI is not supported.');
     }
@@ -174,8 +176,8 @@ export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGener
     
   } else {
     // Local WebGPU Mode
-    if (!localEngine || currentEngineModelId !== localModelId.value) {
-      if (downloadedModels.value.includes(localModelId.value)) {
+    if (!localEngine || currentEngineModelId !== useSettingsStore().localModelId) {
+      if (useSettingsStore().downloadedModels.includes(useSettingsStore().localModelId)) {
         await initLocalAiEngine();
         if (!localEngine) throw new Error('Failed to load local AI from cache.');
       } else {

@@ -6,5 +6,9 @@
 </template>
 
 <script setup lang="ts">
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 </script>

@@ -1,8 +1,19 @@
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-export const isGlobalDownloadingModel = ref(false);
-export const globalAiProgress = ref(0);
-export const globalAiProgressText = ref('');
+export const useUIStore = defineStore('ui', () => {
+  const isGlobalDownloadingModel = ref(false);
+  const globalAiProgress = ref(0);
+  const globalAiProgressText = ref('');
 
-export const isGlobalGenerating = ref(false);
-export const globalGeneratingText = ref('Generating...');
+  const isGlobalGenerating = ref(false);
+  const globalGeneratingText = ref('Generating...');
+
+  return {
+    isGlobalDownloadingModel,
+    globalAiProgress,
+    globalAiProgressText,
+    isGlobalGenerating,
+    globalGeneratingText
+  };
+});

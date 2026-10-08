@@ -93,11 +93,19 @@ import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, computed, onMounted, watch } from 'vue';
 import { IonContent, IonPage, onIonViewWillEnter } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
-import { availableLanguages, frontLanguage, backLanguages, isDarkMode } from '@/store/settings';
-import { topics, updateCard, isDbReady, loadDatabase } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
 
 const route = useRoute();
+const settingsStore = useSettingsStore();
+const { frontLanguage, backLanguages, isDarkMode } = storeToRefs(settingsStore);
+const { availableLanguages } = settingsStore;
+
 const router = useRouter();
+const dbStore = useDatabaseStore();
+const { topics, isDbReady } = storeToRefs(dbStore);
+const { updateCard, loadDatabase } = dbStore;
 
 const topicId = computed(() => route.params.topicId as string);
 const cardId = computed(() => route.params.cardId as string);

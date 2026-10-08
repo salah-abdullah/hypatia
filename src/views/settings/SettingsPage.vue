@@ -53,7 +53,8 @@ import { settingsOutline, homeOutline, timerOutline, libraryOutline, hardwareChi
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
 
 // Import the sub-components
 import GeneralSettings from './components/GeneralSettings.vue';
@@ -63,6 +64,9 @@ import LibrarySettings from './components/LibrarySettings.vue';
 import AiSettings from './components/AiSettings.vue';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 const activeTab = ref('general');
 
 const settingsTabs = computed(() => [

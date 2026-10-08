@@ -154,10 +154,15 @@ import {
 } from '@ionic/vue';
 import { sendOutline, chatbubblesOutline, trashOutline } from 'ionicons/icons';
 import { chatAIStream, ChatMessage } from '@/services/ai';
-import { aiMode, setAiMode, downloadedModels, localModelId, setLocalModelId, geminiApiKey, isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { aiMode, downloadedModels, localModelId, geminiApiKey, isDarkMode } = storeToRefs(settingsStore);
+const { setAiMode, setLocalModelId } = settingsStore;
+
 
 const isChromeAiAvailable = computed(() => {
   return !!(window as any).ai;

@@ -98,7 +98,12 @@
 
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue';
-import { modalOptions, modalValues, closeModal } from '@/store/modal';
+import { useModalStore } from '@/store/modal';
+import { storeToRefs } from 'pinia';
+
+const modalStore = useModalStore();
+const { modalOptions, modalValues } = storeToRefs(modalStore);
+const { closeModal } = modalStore;
 
 const firstInput = ref<HTMLElement | null>(null);
 const pending = reactive<Record<string, string>>({});

@@ -205,13 +205,27 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { isDarkMode, setThemeMode, userName } from '@/store/settings';
-import { topics } from '@/store/database';
-import { projects } from '@/store/projects';
-import { currentStreak, totalMastered, totalWordsInApp } from '@/store/stats';
-import { openModal } from '@/store/modal';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
+import { useProjectsStore } from '@/store/projects';
+import { useStatsStore } from '@/store/stats';
+import { useModalStore } from '@/store/modal';
 
 const router = useRouter();
+const settingsStore = useSettingsStore();
+const { isDarkMode, userName } = storeToRefs(settingsStore);
+const { setThemeMode } = settingsStore;
+
+
+const modalStore = useModalStore();
+const { openModal } = modalStore;
+const projectsStore = useProjectsStore();
+const { projects } = storeToRefs(projectsStore);
+const dbStore = useDatabaseStore();
+const { topics } = storeToRefs(dbStore);
+const statsStore = useStatsStore();
+const { currentStreak, totalMastered, totalWordsInApp } = storeToRefs(statsStore);
 
 // ── Search ──────────────────────────────────────────────────────────────
 const searchQuery = ref('');

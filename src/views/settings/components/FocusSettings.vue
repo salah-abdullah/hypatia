@@ -49,12 +49,16 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
 import {
   durations, autoStart, soundOn, notifyOn, dailyGoal, modes, type ModeId
 } from '@/store/focus';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 
 const adjustDuration = (id: ModeId, delta: number) => {
   durations[id] = Math.min(180, Math.max(1, durations[id] + delta));

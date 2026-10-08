@@ -316,7 +316,8 @@
 <script setup lang="ts">
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
 import EditableLayout from '@/components/EditableLayout.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import {
@@ -328,6 +329,9 @@ import AppButton from '@/components/AppButton.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 
 const layoutRef = ref();
 

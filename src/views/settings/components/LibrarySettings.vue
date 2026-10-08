@@ -37,10 +37,12 @@
 import { computed } from 'vue';
 import { IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
-import { 
-  isDarkMode,
-  frontLanguage, backLanguages, availableLanguages
-} from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+
+const settingsStore = useSettingsStore();
+const { isDarkMode, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+const { availableLanguages } = settingsStore;
 
 const { t: $t } = useI18n();
 

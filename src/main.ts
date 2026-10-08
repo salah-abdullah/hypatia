@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router';
 import AppButton from './components/AppButton.vue';
@@ -36,8 +37,10 @@ import '@ionic/vue/css/palettes/dark.class.css';
 import './theme/variables.css';
 import { i18n } from './i18n';
 
+const pinia = createPinia();
 const app = createApp(App)
   .use(IonicVue)
+  .use(pinia)
   .use(router)
   .use(i18n);
 

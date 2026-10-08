@@ -137,11 +137,18 @@ import { ref, watch, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonModal } from '@ionic/vue';
 import { Preferences } from '@capacitor/preferences';
-import { quickReviewTopics, frontLanguage, backLanguages, availableLanguages, quickPracticeHoverReveal } from '@/store/settings';
-import { topics, isDbReady } from '@/store/database';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
 import type { Card, Topic } from '@/types/models';
 
 const router = useRouter();
+const settingsStore = useSettingsStore();
+const { quickReviewTopics, frontLanguage, backLanguages, quickPracticeHoverReveal } = storeToRefs(settingsStore);
+const { availableLanguages } = settingsStore;
+
+const dbStore = useDatabaseStore();
+const { topics, isDbReady } = storeToRefs(dbStore);
 
 const isHoverRevealEnabled = computed(() => quickPracticeHoverReveal.value);
 
@@ -234,12 +241,14 @@ const recordView = async (card: Card, topicId: string) => {
   if (card && topicId) {
     card.learnedCount = (card.learnedCount || 0) + 1;
     const updatedCard = { ...card };
-    import('@/store/database').then(({ updateCard, updateNativeWidget }) => {
+    import('@/store/database').then(({ useDatabaseStore }) => {
+      const { updateCard, updateNativeWidget } = useDatabaseStore();
       updateCard(topicId, updatedCard);
       updateNativeWidget(updatedCard);
     });
-    import('@/store/stats').then(({ updateStreak }) => {
-      updateStreak();
+    import('@/store/stats').then(({ useStatsStore }) => {
+      const statsStore = useStatsStore();
+      statsStore.updateStreak();
     });
   }
 };
@@ -251,7 +260,8 @@ const updateCurrentCard = () => {
   quickReviewTopicId.value = current.topicId;
   
   // Sync the Android Native Widget immediately with the exact same card
-  import('@/store/database').then(({ updateNativeWidget }) => {
+  import('@/store/database').then(({ useDatabaseStore }) => {
+      const { updateNativeWidget } = useDatabaseStore();
     if (quickReviewCard.value) {
       updateNativeWidget(quickReviewCard.value);
     }

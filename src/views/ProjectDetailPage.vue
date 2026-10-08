@@ -90,12 +90,21 @@ import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonContent, IonPage } from '@ionic/vue';
-import { isDarkMode } from '@/store/settings';
-import { projects, tasks, uid } from '@/store/projects';
-import { openModal } from '@/store/modal';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+import { useProjectsStore, type Project } from '@/store/projects';
+import { useModalStore } from '@/store/modal';
 import { editProjectDialog } from '@/services/projectEditor';
 
 const route = useRoute();
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
+const projectsStore = useProjectsStore();
+const { projects, tasks } = storeToRefs(projectsStore);
+const { uid } = projectsStore;
+const modalStore = useModalStore();
+const { openModal } = modalStore;
 const router = useRouter();
 
 const project = computed(() => projects.value.find(p => p.id === route.params.id));

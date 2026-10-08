@@ -159,13 +159,17 @@
 <script setup lang="ts">
 import { computed, reactive, watch, ref } from 'vue';
 import draggable from 'vuedraggable';
-import { projects, tasks, uid, type Project } from '@/store/projects';
-import { openModal } from '@/store/modal';
+import { useProjectsStore, type Project } from '@/store/projects';
+import { storeToRefs } from 'pinia';
+import { useModalStore } from '@/store/modal';
 import { editProjectDialog } from '@/services/projectEditor';
 import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
 const router = useRouter();
+
+const projectsStore = useProjectsStore();
+const { projects } = storeToRefs(projectsStore);
 
 const goToProject = (id: string) => {
   router.push('/tabs/projects/' + id);

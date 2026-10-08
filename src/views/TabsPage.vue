@@ -171,7 +171,11 @@ import { ref, watch } from 'vue';
 import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouterOutlet } from '@ionic/vue';
 import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline, timerOutline, briefcaseOutline } from 'ionicons/icons';
 import AppHeader from '@/components/AppHeader.vue';
-import { isDarkMode } from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';;
+const settingsStore = useSettingsStore();
+const { isDarkMode } = storeToRefs(settingsStore);
+
 
 const saved = localStorage.getItem('hypatia-sidebar-open');
 const sidebarOpen = ref(saved !== null ? saved === 'true' : true);

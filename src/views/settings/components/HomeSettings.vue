@@ -20,10 +20,12 @@
 import { computed } from 'vue';
 import { IonToggle } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
-import { 
-  isDarkMode,
-  quickPracticeHoverReveal, setQuickPracticeHoverReveal
-} from '@/store/settings';
+import { useSettingsStore } from '@/store/settings';
+import { storeToRefs } from 'pinia';
+
+const settingsStore = useSettingsStore();
+const { isDarkMode, quickPracticeHoverReveal } = storeToRefs(settingsStore);
+const { setQuickPracticeHoverReveal } = settingsStore;
 
 const { t: $t } = useI18n();
 
