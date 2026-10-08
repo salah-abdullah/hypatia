@@ -35,10 +35,29 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ```mermaid
 graph LR
-    UI["📱 UI (Vue/Ionic)<br/>Cards, Chat, Timer, Kanban"] --> Logic["⚙️ State & Logic<br/>SM-2 Engine, Parser"]
-    Logic <--> AI["🧠 Hybrid AI<br/>WebGPU, Cloud API"]
-    Logic <--> Storage["💾 Offline Data<br/>IndexedDB, Prefs"]
-    Storage -.-> Native["🟢 Android Native<br/>Home Widget"]
+    subgraph UI ["📱 Frontend (Vue/Ionic)"]
+        direction TB
+        F1[Flashcards]
+        F2[AI Chat Tutor]
+        F3[Kanban & Timer]
+    end
+
+    subgraph Core ["⚙️ Application Logic"]
+        direction TB
+        C1[State Management]
+        C2[SM-2 Algorithm]
+        C3[Regex Sanitizer]
+    end
+
+    subgraph External ["🌐 Storage & Services"]
+        direction TB
+        S1[Hybrid AI Engine]
+        S2[Offline DB / Prefs]
+        S3[Android OS Widget]
+    end
+
+    UI --> Core
+    Core --> External
 ```
 
 ---
