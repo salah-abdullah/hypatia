@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { gradeCardSRS, SRSData } from '@/store/database';
+import { setActivePinia, createPinia } from 'pinia';
+import { useDatabaseStore } from '@/store/database';
+import type { SRSData } from '@/types/models';
 
 // Mock localforage to avoid filesystem/IndexedDB dependencies during unit tests
 vi.mock('localforage', () => ({
@@ -25,16 +27,18 @@ vi.mock('@capacitor/preferences', () => ({
 describe('Spaced Repetition System (SM-2 Algorithm)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
   });
 
   it('initializes default SRS data for a brand new card on first review', async () => {
+    const store = useDatabaseStore();
     const card: { id: string; front: string; srs?: SRSData } = {
       id: 'card_1',
       front: 'die Hypothese',
     };
 
     // Grade with Easy (quality = 5)
-    await gradeCardSRS('topic_1', card, 5);
+    await store.gradeCardSRS('topic_1', card as any, 5);
 
     expect(card.srs).toBeDefined();
     expect(card.srs?.repetition).toBe(1);
@@ -44,6 +48,7 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
   });
 
   it('schedules second successful review for 6 days (repetition = 2)', async () => {
+    const store = useDatabaseStore();
     const card: { id: string; srs: SRSData } = {
       id: 'card_2',
       srs: {
@@ -54,13 +59,14 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
       }
     };
 
-    await gradeCardSRS('topic_1', card, 4);
+    await store.gradeCardSRS('topic_1', card as any, 4);
 
     expect(card.srs.repetition).toBe(2);
     expect(card.srs.interval).toBe(6); // Second repetition interval is 6 days in SM-2
   });
 
   it('multiplies interval by ease factor for third and subsequent successful reviews', async () => {
+    const store = useDatabaseStore();
     const card: { id: string; srs: SRSData } = {
       id: 'card_3',
       srs: {
@@ -71,7 +77,7 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
       }
     };
 
-    await gradeCardSRS('topic_1', card, 5);
+    await store.gradeCardSRS('topic_1', card as any, 5);
 
     expect(card.srs.repetition).toBe(3);
     // In SM-2, new interval = round(previous_interval * easeFactor) = round(6 * 2.5) = 15
@@ -80,6 +86,7 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
   });
 
   it('resets repetition and interval back to 1 upon lapse/failure (quality < 3)', async () => {
+    const store = useDatabaseStore();
     const card: { id: string; srs: SRSData } = {
       id: 'card_4',
       srs: {
@@ -91,7 +98,7 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
     };
 
     // User forgot the card (quality = 1)
-    await gradeCardSRS('topic_1', card, 1);
+    await store.gradeCardSRS('topic_1', card as any, 1);
 
     expect(card.srs.repetition).toBe(0);
     expect(card.srs.interval).toBe(1);
@@ -99,6 +106,7 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
   });
 
   it('never drops easeFactor below minimum floor of 1.3', async () => {
+    const store = useDatabaseStore();
     const card: { id: string; srs: SRSData } = {
       id: 'card_5',
       srs: {
@@ -110,10 +118,10 @@ describe('Spaced Repetition System (SM-2 Algorithm)', () => {
     };
 
     // Repeated failures with quality = 0
-    await gradeCardSRS('topic_1', card, 0);
+    await store.gradeCardSRS('topic_1', card as any, 0);
     expect(card.srs.easeFactor).toBe(1.3);
 
-    await gradeCardSRS('topic_1', card, 0);
+    await store.gradeCardSRS('topic_1', card as any, 0);
     expect(card.srs.easeFactor).toBe(1.3);
   });
 });

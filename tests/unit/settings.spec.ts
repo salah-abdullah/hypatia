@@ -1,49 +1,49 @@
-import { describe, expect, it } from 'vitest';
-import { 
-  availableLanguages, 
-  themeMode, 
-  setThemeMode, 
-  isDarkMode, 
-  aiMode, 
-  setAiMode,
-  globalCardFilter,
-  setGlobalCardFilter 
-} from '@/store/settings';
+import { describe, expect, it, beforeEach } from 'vitest';
+import { setActivePinia, createPinia } from 'pinia';
+import { useSettingsStore } from '@/store/settings';
 
 describe('Settings & App State Management', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
   it('provides a comprehensive list of available ISO languages', () => {
-    expect(availableLanguages.length).toBeGreaterThan(50);
-    const german = availableLanguages.find(l => l.code === 'de');
+    const store = useSettingsStore();
+    expect(store.availableLanguages.length).toBeGreaterThan(50);
+    const german = store.availableLanguages.find(l => l.code === 'de');
     expect(german).toBeDefined();
     expect(german?.name).toBe('German');
   });
 
   it('updates theme mode and computes isDarkMode appropriately', () => {
-    setThemeMode('dark');
-    expect(themeMode.value).toBe('dark');
-    expect(isDarkMode.value).toBe(true);
+    const store = useSettingsStore();
+    store.setThemeMode('dark');
+    expect(store.themeMode).toBe('dark');
+    expect(store.isDarkMode).toBe(true);
 
-    setThemeMode('light');
-    expect(themeMode.value).toBe('light');
-    expect(isDarkMode.value).toBe(false);
+    store.setThemeMode('light');
+    expect(store.themeMode).toBe('light');
+    expect(store.isDarkMode).toBe(false);
   });
 
   it('allows switching between cloud, local WebGPU, and Chrome AI modes', () => {
-    setAiMode('local');
-    expect(aiMode.value).toBe('local');
+    const store = useSettingsStore();
+    store.setAiMode('local');
+    expect(store.aiMode).toBe('local');
 
-    setAiMode('cloud');
-    expect(aiMode.value).toBe('cloud');
+    store.setAiMode('cloud');
+    expect(store.aiMode).toBe('cloud');
 
-    setAiMode('chrome');
-    expect(aiMode.value).toBe('chrome');
+    store.setAiMode('chrome');
+    expect(store.aiMode).toBe('chrome');
   });
 
   it('updates global card filtering preferences', () => {
-    setGlobalCardFilter('not_learned');
-    expect(globalCardFilter.value).toBe('not_learned');
+    const store = useSettingsStore();
+    store.setGlobalCardFilter('not_learned');
+    expect(store.globalCardFilter).toBe('not_learned');
 
-    setGlobalCardFilter('all');
-    expect(globalCardFilter.value).toBe('all');
+    store.setGlobalCardFilter('all');
+    expect(store.globalCardFilter).toBe('all');
   });
 });
