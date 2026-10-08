@@ -25,7 +25,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 const settingsStore = useSettingsStore();
 const { appLanguage } = storeToRefs(settingsStore);
 

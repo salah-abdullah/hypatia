@@ -69,6 +69,8 @@ import { useDatabaseStore } from '@/store/database';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
+const dbStore = useDatabaseStore();
+const { exportDatabase, importDatabase, resetDatabase } = dbStore;
 const { themeMode, isDarkMode, appLanguage } = storeToRefs(settingsStore);
 const { setThemeMode, setAppLanguage } = settingsStore;
 

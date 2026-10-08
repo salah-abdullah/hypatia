@@ -94,7 +94,7 @@ import { ref, computed } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 import { useDatabaseStore } from '@/store/database';
 
 const router = useRouter();

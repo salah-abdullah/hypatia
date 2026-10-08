@@ -149,13 +149,13 @@ import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, nextTick, computed } from 'vue';
 import { 
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
-  IonFooter, IonIcon, IonButtons, IonButton 
+  IonPage, IonContent,
+  IonFooter, IonIcon 
 } from '@ionic/vue';
 import { sendOutline, chatbubblesOutline, trashOutline } from 'ionicons/icons';
 import { chatAIStream, ChatMessage } from '@/services/ai';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();

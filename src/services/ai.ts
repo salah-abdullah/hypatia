@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CreateMLCEngine, MLCEngine, deleteModelAllInfoInCache } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+
 
 import { useUIStore } from '@/store/ui';
 

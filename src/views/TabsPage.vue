@@ -172,7 +172,7 @@ import { IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonPage, IonRouter
 import { homeOutline, libraryOutline, settingsOutline, chatbubblesOutline, timerOutline, briefcaseOutline } from 'ionicons/icons';
 import AppHeader from '@/components/AppHeader.vue';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 const settingsStore = useSettingsStore();
 const { isDarkMode } = storeToRefs(settingsStore);
 

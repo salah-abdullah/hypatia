@@ -2,7 +2,7 @@ import localforage from 'localforage';
 import { ref } from 'vue';
 import { Preferences } from '@capacitor/preferences';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 
 import type { Topic, Card, SRSData } from '@/types/models';
 

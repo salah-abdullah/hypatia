@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { IonContent, IonPage } from '@ionic/vue';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 const settingsStore = useSettingsStore();
 const { isDarkMode } = storeToRefs(settingsStore);
 

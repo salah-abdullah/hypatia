@@ -317,7 +317,7 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 import EditableLayout from '@/components/EditableLayout.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import {

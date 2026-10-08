@@ -92,7 +92,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { IonContent, IonPage } from '@ionic/vue';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
-import { useProjectsStore, type Project } from '@/store/projects';
+import { useProjectsStore } from '@/store/projects';
 import { useModalStore } from '@/store/modal';
 import { editProjectDialog } from '@/services/projectEditor';
 

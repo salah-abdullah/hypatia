@@ -54,7 +54,7 @@ import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 
 // Import the sub-components
 import GeneralSettings from './components/GeneralSettings.vue';

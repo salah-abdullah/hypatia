@@ -77,12 +77,16 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useProjectsStore, type Project } from '@/store/projects';
+import { useProjectsStore, type Project, type Task } from '@/store/projects';
 import { storeToRefs } from 'pinia';
 
-const activeProjects = computed(() => projects.value.filter(p => p.status !== 'done'));
+const projectsStore = useProjectsStore();
+const { projects, tasks } = storeToRefs(projectsStore);
+const { uid } = projectsStore;
 
-const getProjectTasks = (projectId: string) => tasks.value.filter(m => m.projectId === projectId);
+const activeProjects = computed(() => projects.value.filter((p: Project) => p.status !== 'done'));
+
+const getProjectTasks = (projectId: string) => tasks.value.filter((m: Task) => m.projectId === projectId);
 
 const addTask = (p: Project) => {
   const title = prompt('Task name:');
@@ -92,7 +96,7 @@ const addTask = (p: Project) => {
   }
 };
 
-const toggleTask = (m: any, p: Project) => {
+const toggleTask = (m: Task, p: Project) => {
   m.completed = !m.completed;
   updateProgress(p);
 };

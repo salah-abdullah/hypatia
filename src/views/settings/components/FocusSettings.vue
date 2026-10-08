@@ -50,7 +50,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
 import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';;
+import { storeToRefs } from 'pinia';
 import {
   durations, autoStart, soundOn, notifyOn, dailyGoal, modes, type ModeId
 } from '@/store/focus';

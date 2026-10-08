@@ -169,7 +169,9 @@ const route = useRoute();
 const router = useRouter();
 
 const projectsStore = useProjectsStore();
-const { projects } = storeToRefs(projectsStore);
+const { projects, tasks } = storeToRefs(projectsStore);
+const { uid } = projectsStore;
+const modalStore = useModalStore();
 
 const goToProject = (id: string) => {
   router.push('/tabs/projects/' + id);
@@ -217,7 +219,7 @@ const onDragEnd = () => {
 };
 
 const addProject = async () => {
-  const result = await openModal({
+  const result = await modalStore.openModal({
     title: 'New project',
     confirmText: 'Create',
     fields: [

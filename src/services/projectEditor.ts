@@ -9,7 +9,7 @@ import { useProjectsStore, type Project } from '@/store/projects';
 export const editProjectDialog = async (p: Project): Promise<boolean> => {
   const current = useProjectsStore().tasks.filter(t => t.projectId === p.id);
 
-  const result = await openModal({
+  const result = await useModalStore().openModal({
     title: 'Edit project',
     confirmText: 'Save',
     fields: [
