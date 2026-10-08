@@ -35,46 +35,68 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ```mermaid
 graph TD
-    subgraph UI ["Presentation Layer (Vue 3 + Ionic 8)"]
-        A[Dashboard / HomePage]
-        B[Flashcard Engine / Swipe Physics]
-        C[Library & Custom Decks]
-        D[AI Chat Tutor & Deck Generator]
-        E[Settings & Model Manager]
+    classDef ui fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1e1e1e;
+    classDef core fill:#f0fdf4,stroke:#22c55e,stroke-width:2px,color:#1e1e1e;
+    classDef storage fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#1e1e1e;
+    classDef ai fill:#f5f3ff,stroke:#8b5cf6,stroke-width:2px,color:#1e1e1e;
+    classDef native fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e1e1e;
+
+    subgraph UI ["🎨 Presentation Layer (Vue 3 + Ionic + Tailwind)"]
+        direction TB
+        A[Flashcard Engine]
+        B[AI Chat Tutor]
+        C[Focus Timer]
+        D[Kanban Projects]
+        E[Dashboard & Library]
     end
 
-    subgraph State ["Reactive State & Persistence Layer"]
-        F[Database Store]
-        G[SRS Scheduling Engine SM-2]
-        H[LocalForage / IndexedDB]
-        I[Capacitor Preferences Storage]
+    subgraph Core ["⚙️ State & Logic Layer"]
+        direction TB
+        F[Reactive Stores]
+        G[SM-2 SRS Engine]
+        H[Regex Sanitizer]
     end
 
-    subgraph AI ["Hybrid AI Orchestration Service"]
-        J[AI Multi-Engine Adapter]
-        K["Local WebGPU Engine (@mlc-ai/web-llm)"]
-        L["Chrome Built-in AI (window.ai)"]
-        M["Cloud Provider (Google Gemini 1.5 Flash)"]
+    subgraph AI ["🧠 Hybrid AI Adapter"]
+        direction TB
+        I{Multi-Engine API}
+        J[WebGPU Local LLM]
+        K[Chrome window.ai]
+        L[Gemini Cloud API]
     end
 
-    subgraph Native ["Native Mobile Bridge (Android)"]
-        N[Capacitor Android Runtime]
-        O["Native AppWidgetProvider (Java)"]
-        P[Android Home Screen Widget]
+    subgraph Storage ["💾 Offline Persistence"]
+        direction TB
+        M[(IndexedDB / localForage)]
+        N[(Capacitor Preferences)]
     end
 
-    UI --> State
-    UI --> AI
-    State --> H
-    State --> I
-    I --> N
-    N --> O
-    O --> P
-    AI --> J
-    J --> K
-    J --> L
-    J --> M
-    G --> F
+    subgraph Native ["📱 Native Android OS"]
+        direction TB
+        O[Capacitor Bridge]
+        P[Java AppWidgetProvider]
+        Q[Home Screen Widget]
+    end
+
+    %% Data Flow
+    UI --> Core
+    B --> I
+    I --> J & K & L
+    I --> H
+    H --> Core
+    Core --> Storage
+    F & G --> M
+    F --> N
+    N <--> O
+    O <--> P
+    P --> Q
+
+    %% Styles
+    class A,B,C,D,E ui;
+    class F,G,H core;
+    class I,J,K,L ai;
+    class M,N storage;
+    class O,P,Q native;
 ```
 
 ---
