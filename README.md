@@ -35,29 +35,37 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ```mermaid
 graph LR
-    subgraph UI ["📱 Frontend (Vue/Ionic)"]
+    subgraph UI ["📱 Presentation (Vue 3 + Ionic)"]
         direction TB
-        F1[Flashcards]
-        F2[AI Chat Tutor]
-        F3[Kanban & Timer]
+        F1["Flashcard Engine<br/>(Swipe Physics)"]
+        F2["AI Chat Tutor<br/>(Conversational Practice)"]
+        F3["Productivity Suite<br/>(Kanban & Focus Timer)"]
     end
 
-    subgraph Core ["⚙️ Application Logic"]
+    subgraph Logic ["⚙️ Core Application Logic"]
         direction TB
-        C1[State Management]
-        C2[SM-2 Algorithm]
-        C3[Regex Sanitizer]
+        C1["SM-2 Algorithm<br/>(Spaced Repetition)"]
+        C2["Regex Output Sanitizer<br/>(JSON Extraction)"]
+        C3["Vue Reactive Stores<br/>(State Management)"]
     end
 
-    subgraph External ["🌐 Storage & Services"]
+    subgraph AI ["🧠 Hybrid AI Adapter"]
         direction TB
-        S1[Hybrid AI Engine]
-        S2[Offline DB / Prefs]
-        S3[Android OS Widget]
+        A1["Local WebGPU Inference<br/>(@mlc-ai/web-llm)"]
+        A2["Chrome Prompt API<br/>(window.ai native)"]
+        A3["Cloud AI Fallback<br/>(Google Gemini 1.5)"]
     end
 
-    UI --> Core
-    Core --> External
+    subgraph Data ["💾 Storage & 🟢 Native"]
+        direction TB
+        D1["Offline Persistence<br/>(IndexedDB / localForage)"]
+        D2["Capacitor Preferences<br/>(Memory Bridge)"]
+        D3["Android Home Screen<br/>(Java AppWidgetProvider)"]
+    end
+
+    UI ==> Logic
+    Logic ==> AI
+    Logic ==> Data
 ```
 
 ---
