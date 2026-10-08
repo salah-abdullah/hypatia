@@ -37,30 +37,42 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 graph LR
     subgraph UI ["📱 Presentation (Vue 3 + Ionic)"]
         direction TB
-        F1["Flashcard Engine<br/>(Swipe Physics)"]
-        F2["AI Chat Tutor<br/>(Conversational Practice)"]
-        F3["Productivity Suite<br/>(Kanban & Focus Timer)"]
+        F1["\`**Flashcard Engine**
+        (Swipe Physics)\`"]
+        F2["\`**AI Chat Tutor**
+        (Conversational Practice)\`"]
+        F3["\`**Productivity Suite**
+        (Kanban & Focus Timer)\`"]
     end
 
     subgraph Logic ["⚙️ Core Application Logic"]
         direction TB
-        C1["SM-2 Algorithm<br/>(Spaced Repetition)"]
-        C2["Regex Output Sanitizer<br/>(JSON Extraction)"]
-        C3["Vue Reactive Stores<br/>(State Management)"]
+        C1["\`**SM-2 Algorithm**
+        (Spaced Repetition)\`"]
+        C2["\`**Regex Output Sanitizer**
+        (JSON Extraction)\`"]
+        C3["\`**Vue Reactive Stores**
+        (State Management)\`"]
     end
 
     subgraph AI ["🧠 Hybrid AI Adapter"]
         direction TB
-        A1["Local WebGPU Inference<br/>(@mlc-ai/web-llm)"]
-        A2["Chrome Prompt API<br/>(window.ai native)"]
-        A3["Cloud AI Fallback<br/>(Google Gemini 1.5)"]
+        A1["\`**Local WebGPU Inference**
+        (@mlc-ai/web-llm)\`"]
+        A2["\`**Chrome Prompt API**
+        (window.ai native)\`"]
+        A3["\`**Cloud AI Fallback**
+        (Google Gemini 1.5)\`"]
     end
 
     subgraph Data ["💾 Storage & 🟢 Native"]
         direction TB
-        D1["Offline Persistence<br/>(IndexedDB / localForage)"]
-        D2["Capacitor Preferences<br/>(Memory Bridge)"]
-        D3["Android Home Screen<br/>(Java AppWidgetProvider)"]
+        D1["\`**Offline Persistence**
+        (IndexedDB / localForage)\`"]
+        D2["\`**Capacitor Preferences**
+        (Memory Bridge)\`"]
+        D3["\`**Android Home Screen**
+        (Java AppWidgetProvider)\`"]
     end
 
     UI ==> Logic
