@@ -35,68 +35,47 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ```mermaid
 graph TD
-    classDef ui fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1e1e1e;
-    classDef core fill:#f0fdf4,stroke:#22c55e,stroke-width:2px,color:#1e1e1e;
-    classDef storage fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#1e1e1e;
-    classDef ai fill:#f5f3ff,stroke:#8b5cf6,stroke-width:2px,color:#1e1e1e;
-    classDef native fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e1e1e;
-
-    subgraph UI ["🎨 Presentation Layer (Vue 3 + Ionic + Tailwind)"]
-        direction TB
-        A[Flashcard Engine]
-        B[AI Chat Tutor]
-        C[Focus Timer]
-        D[Kanban Projects]
-        E[Dashboard & Library]
+    subgraph Frontend ["Presentation Layer (Vue 3 + Ionic)"]
+        Views["App Features<br/>(Flashcards, AI Chat, Kanban, Focus Timer)"]
     end
 
-    subgraph Core ["⚙️ State & Logic Layer"]
-        direction TB
-        F[Reactive Stores]
-        G[SM-2 SRS Engine]
-        H[Regex Sanitizer]
+    subgraph Core ["Application Logic"]
+        State["Reactive State Management"]
+        SM2["SM-2 SRS Engine"]
+        Sanitizer["Regex Output Sanitizer"]
     end
 
-    subgraph AI ["🧠 Hybrid AI Adapter"]
-        direction TB
-        I{Multi-Engine API}
-        J[WebGPU Local LLM]
-        K[Chrome window.ai]
-        L[Gemini Cloud API]
+    subgraph AI ["Hybrid AI System"]
+        Adapter["Multi-Engine API Adapter"]
+        WebGPU["Local In-Browser (WebGPU)"]
+        Cloud["Cloud (Gemini) / Device (window.ai)"]
     end
 
-    subgraph Storage ["💾 Offline Persistence"]
-        direction TB
-        M[(IndexedDB / localForage)]
-        N[(Capacitor Preferences)]
+    subgraph Persistence ["Data Storage"]
+        IDB[("IndexedDB (localForage)")]
+        Prefs[("Capacitor Preferences")]
     end
 
-    subgraph Native ["📱 Native Android OS"]
-        direction TB
-        O[Capacitor Bridge]
-        P[Java AppWidgetProvider]
-        Q[Home Screen Widget]
+    subgraph Native ["Android OS"]
+        Bridge["Capacitor Java Bridge"]
+        Widget["Home Screen Widget"]
     end
 
-    %% Data Flow
-    UI --> Core
-    B --> I
-    I --> J & K & L
-    I --> H
-    H --> Core
-    Core --> Storage
-    F & G --> M
-    F --> N
-    N <--> O
-    O <--> P
-    P --> Q
-
-    %% Styles
-    class A,B,C,D,E ui;
-    class F,G,H core;
-    class I,J,K,L ai;
-    class M,N storage;
-    class O,P,Q native;
+    %% Flow
+    Frontend --> Core
+    Frontend --> Adapter
+    
+    Adapter --> WebGPU
+    Adapter --> Cloud
+    Adapter --> Sanitizer
+    Sanitizer --> State
+    
+    Core --> Persistence
+    State --> IDB
+    State --> Prefs
+    
+    Prefs -.-> Bridge
+    Bridge --> Widget
 ```
 
 ---
