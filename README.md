@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/pwa-icon.svg" alt="Hypatia Logo" width="110" height="110">
-  <h1>Hypatia Vocabulary</h1>
-  <p><strong>Offline-First Cross-Platform Vocabulary App with Local WebGPU AI, Spaced Repetition (SM-2), and Native Android Widgets.</strong></p>
+  <h1>Hypatia</h1>
+  <p><strong>Offline-First Cross-Platform Study Toolkit with AI Tutor, Spaced Repetition (SM-2), Kanban Projects, Focus Timer, and Native Android Widgets.</strong></p>
 
   <p>
     <a href="https://github.com/salah-abdullah/hypatia/actions"><img src="https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square&logo=githubactions" alt="CI Status"></a>
@@ -19,9 +19,15 @@
 
 ## 📖 Overview
 
-**Hypatia** is an engineering-driven, offline-first vocabulary and language mastery application. Built with **Vue 3 (Composition API)**, **TypeScript**, **Ionic 8**, and **Capacitor**, it bridges the gap between high-performance web applications and native mobile capabilities.
+**Hypatia** is an engineering-driven, offline-first comprehensive learning and productivity toolkit. Built with **Vue 3 (Composition API)**, **TypeScript**, **Ionic 8**, and **Capacitor**, it bridges the gap between high-performance web applications and native mobile capabilities.
 
-The project implements the proven **SuperMemo-2 (SM-2) Spaced Repetition algorithm** for active recall retention, a **multi-provider AI engine** (In-Browser WebGPU Local LLM inference via MLC-LLM, Chrome Prompt API, and Google Gemini Cloud), offline data persistence via **IndexedDB (LocalForage)**, and a **custom Android Native Widget** (`AppWidgetProvider`) with background preference synchronization.
+The project goes beyond simple vocabulary flashcards by integrating a full suite of study tools:
+- **Spaced Repetition (SM-2)** for active recall retention.
+- **AI Chat Tutor** for conversational language practice.
+- **Focus Timer (Pomodoro)** for deep work sessions.
+- **Kanban Board** for tracking project and study goals.
+
+It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC-LLM, Chrome Prompt API, and Google Gemini Cloud), offline data persistence via **IndexedDB (LocalForage)**, and a **custom Android Native Widget** (`AppWidgetProvider`) with background preference synchronization.
 
 ---
 
@@ -94,6 +100,11 @@ graph TD
 - Fully functional offline via Service Worker caching (`vite-plugin-pwa` and Workbox).
 - All vocabulary decks, custom definitions, and mastery progress reside on-device in `IndexedDB`.
 - Full JSON backup export and import for user data sovereignty.
+
+### 🎯 5. Comprehensive Productivity Suite
+- **Interactive AI Tutor:** A dedicated chat interface to practice languages, ask for grammar rules, or get study tips directly from the LLM.
+- **Focus Timer:** Built-in Pomodoro timer with animated ambient backgrounds to keep users engaged during deep work sessions.
+- **Kanban Board:** A fully functional drag-and-drop Kanban board (via `vuedraggable` / `sortablejs`) to manage study tasks and projects alongside learning materials.
 
 ---
 
