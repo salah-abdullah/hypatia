@@ -39,7 +39,8 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 - **Productivity Suite:** Drag-and-drop Kanban board and animated Focus Timer.
 
 ### ⚙️ 2. Core Application Logic
-- **State Management:** Reactive global stores using Vue Composition API.
+- **State Management:** Modular, type-safe global state management using Pinia.
+- **Internationalization (i18n):** Multi-language support (Locales) using Vue I18n.
 - **SM-2 Engine:** Mathematical scheduling algorithm for spaced repetition.
 - **Output Sanitizer:** Custom regex parser to extract raw JSON payloads from hallucinated LLM responses.
 
@@ -110,7 +111,8 @@ This section highlights the core engineering problems solved in this project, wh
 
 | Domain | Technologies |
 | :--- | :--- |
-| **Frontend Framework** | [Vue 3](https://vuejs.org/) (Composition API), [Ionic Vue 8](https://ionicframework.com/), **Tailwind CSS 4**, [Vue I18n](https://vue-i18n.intlify.dev/) |
+| **Frontend Framework** | [Vue 3](https://vuejs.org/) (Composition API), [Ionic Vue 8](https://ionicframework.com/), **Tailwind CSS 4** |
+| **State & i18n**       | [Pinia](https://pinia.vuejs.org/), [Vue I18n](https://vue-i18n.intlify.dev/) |
 | **Language & Tooling** | [TypeScript 5.3](https://www.typescriptlang.org/), [Vite 5.0](https://vitejs.dev/), [vue-tsc](https://github.com/vuejs/language-tools) |
 | **Native Integration** | [Capacitor 8](https://capacitorjs.com/) (Core, Android, Preferences, Haptics, Status Bar) |
 | **AI & LLM Inference** | [MLC Web-LLM](https://webllm.mlc.ai/) (WebGPU), [Google Generative AI SDK](https://ai.google.dev/), Chrome `window.ai` |
@@ -129,15 +131,16 @@ hypatia/
 │   └── app/src/main/java/   # Includes HypatiaWidgetProvider.java
 ├── public/                  # Static assets and PWA icons
 ├── src/
-│   ├── components/          # Reusable Vue components (Flashcard, QuickPracticeWidget)
+│   ├── components/          # Reusable Vue components (Flashcard, ProjectKanbanWidget, etc.)
 │   ├── data/topics/         # Pre-seeded topic decks (JSON)
 │   ├── locales/             # i18n translation files
 │   ├── router/              # Ionic Vue Router route definitions
-│   ├── services/            # Business & external services (AI multi-engine adapter)
-│   ├── store/               # Reactive stores (database, settings, stats, ui)
+│   ├── services/            # Business & external services (AI, Project Editor)
+│   ├── store/               # Pinia state stores (database, projects, settings, focus, etc.)
 │   ├── theme/               # Global CSS tokens, dark mode variables (Tailwind)
 │   ├── types/               # TypeScript interface definitions
-│   ├── views/               # Screen views (Dashboard, Library, Chat, Settings)
+│   ├── views/               # Screen views (HomePage, Library, Projects, Chat, Settings)
+│   │   └── settings/        # Settings-specific views and subcomponents
 │   ├── App.vue              # Root application component
 │   ├── i18n.ts              # Vue i18n configuration
 │   └── main.ts              # App bootstrapping and plugin registrations
