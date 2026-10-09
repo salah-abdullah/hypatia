@@ -1,9 +1,4 @@
-export interface SRSData {
-  interval: number; // days
-  repetition: number;
-  easeFactor: number;
-  dueDate: number; // timestamp in ms
-}
+
 
 export interface Card {
   id: string;
@@ -20,7 +15,6 @@ export interface Card {
   // Appended metadata (optional because it might be missing in raw JSON)
   topicId?: string;
   learnedCount?: number;
-  srs?: SRSData;
   tags?: string[];
 }
 

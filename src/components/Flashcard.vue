@@ -18,7 +18,7 @@
           <div class="filter-controls">
             <button class="icon-select-wrapper" title="Filter Cards" @click="showFilterMenu = true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-              <div class="filter-badge" v-if="activeStatusFilter.length > 0 || activeDifficultyFilter.length > 0 || activeTagFilter.length > 0"></div>
+              <div class="filter-badge" v-if="activeStatusFilter.length > 0 || activeTagFilter.length > 0"></div>
             </button>
             <button class="icon-select-wrapper" title="Sort Cards" @click="showSortMenu = true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12m-9 6h6"/></svg>
@@ -31,11 +31,6 @@
           <!-- Progress Badge (Views) -->
           <div class="progress-badge">
             👁️ Views: {{ currentCard?.learnedCount || 0 }}
-          </div>
-          
-          <!-- SRS Status Badge -->
-          <div class="srs-status-badge" :class="currentCardStatus.class">
-            {{ currentCardStatus.icon }} {{ currentCardStatus.label }}
           </div>
 
         </div>
@@ -62,22 +57,6 @@
               </button>
               <button class="filter-option-btn" :class="{ active: activeStatusFilter.includes('learned') }" @click="toggleStatusFilter('learned')">
                 Learned
-              </button>
-            </div>
-
-            <h4 class="dropdown-section-title" style="margin-top: 24px;">Difficulty</h4>
-            <div class="filter-options">
-              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.length === 0 }" @click="toggleDifficultyFilter('all')">
-                All Difficulties
-              </button>
-              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('hard') }" @click="toggleDifficultyFilter('hard')">
-                🔴 Hard
-              </button>
-              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('ok') }" @click="toggleDifficultyFilter('ok')">
-                🟡 OK
-              </button>
-              <button class="filter-option-btn" :class="{ active: activeDifficultyFilter.includes('easy') }" @click="toggleDifficultyFilter('easy')">
-                🟢 Easy (Mastered)
               </button>
             </div>
 
@@ -113,12 +92,6 @@
               <button class="filter-option-btn" :class="{ active: globalCardSort === 'default' }" @click="setSortMode('default')">
                 Default Order
               </button>
-              <button class="filter-option-btn" :class="{ active: globalCardSort === 'difficulty' }" @click="setSortMode('difficulty')">
-                Hardest First
-              </button>
-              <button class="filter-option-btn" :class="{ active: globalCardSort === 'easiest' }" @click="setSortMode('easiest')">
-                Easiest First
-              </button>
               <button class="filter-option-btn" :class="{ active: globalCardSort === 'learn_status' }" @click="setSortMode('learn_status')">
                 Least Viewed First
               </button>
@@ -131,22 +104,6 @@
       </div>
 
       <template v-if="topicCards.length > 0 && currentCard">
-      <!-- Progress Bar -->
-    <div class="srs-progress-container">
-      <div class="srs-progress-bar">
-        <div class="srs-progress-segment forgot" :style="{ width: srsStats.forgotPct + '%' }" :title="`Forgot: ${srsStats.forgot}`"></div>
-        <div class="srs-progress-segment hard" :style="{ width: srsStats.hardPct + '%' }" :title="`Hard: ${srsStats.hard}`"></div>
-        <div class="srs-progress-segment easy" :style="{ width: srsStats.easyPct + '%' }" :title="`Easy: ${srsStats.easy}`"></div>
-        <div class="srs-progress-segment unstudied" :style="{ width: srsStats.unstudiedPct + '%' }" :title="`New: ${srsStats.unstudied}`"></div>
-      </div>
-      <div class="srs-progress-labels">
-        <span class="label-forgot" v-if="srsStats.forgot > 0">{{ srsStats.forgot }}</span>
-        <span class="label-hard" v-if="srsStats.hard > 0">{{ srsStats.hard }}</span>
-        <span class="label-easy" v-if="srsStats.easy > 0">{{ srsStats.easy }}</span>
-        <span class="label-unstudied" v-if="srsStats.unstudied > 0">{{ srsStats.unstudied }}</span>
-      </div>
-    </div>
-
     <!-- The Card -->
     <div class="card-scene">
       <div class="swipe-wrapper" 
@@ -158,9 +115,6 @@
            @mousemove="handleMouseMove"
            @mouseup="handleMouseUp"
            @mouseleave="handleMouseLeave">
-        <div class="swipe-overlay srs-easy-overlay" :style="{ opacity: srsEasyOpacity }">EASY</div>
-        <div class="swipe-overlay srs-hard-overlay" :style="{ opacity: srsHardOpacity }">HARD</div>
-        <div class="swipe-overlay srs-ok-overlay" :style="{ opacity: srsOkOpacity }">OK</div>
 
         <div class="flashcard" :class="{ 'is-flipped': isFlipped }" @click="flipCard">
         <!-- Front -->
@@ -221,23 +175,6 @@
       </div>
       </div>
     </div>
-
-    <!-- Grading Bar -->
-    <div class="srs-grading-bar">
-      <button class="srs-btn srs-forgot" @click="simulateSwipeAndGrade('left', 1)" title="Hard (Swipe Left)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="srs-icon"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span class="srs-label">Hard</span>
-      </button>
-      <button class="srs-btn srs-hard" @click="simulateSwipeAndGrade('up', 3)" title="OK (Swipe Up)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="srs-icon"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        <span class="srs-label">OK</span>
-      </button>
-      <button class="srs-btn srs-easy" @click="simulateSwipeAndGrade('right', 5)" title="Easy (Swipe Right)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="srs-icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        <span class="srs-label">Easy</span>
-      </button>
-    </div>
-    
     <!-- Navigation -->
     <div class="nav-minimal">
       <button class="icon-btn" @click="previousCard" :disabled="currentIndex === 0">
@@ -308,7 +245,7 @@ const router = useRouter();
 const uiStore = useUIStore();
 const dbStore = useDatabaseStore();
 const { isDbReady } = storeToRefs(dbStore);
-const { loadDatabase, getCardsByTopic, updateCard, gradeCardSRS, deleteCard } = dbStore;
+const { loadDatabase, getCardsByTopic, updateCard, deleteCard } = dbStore;
 const { isGlobalGenerating, globalGeneratingText } = storeToRefs(uiStore);
 
 const currentIndex = ref(0);
@@ -342,9 +279,7 @@ const swipeStyle = computed(() => {
   };
 });
 
-const srsEasyOpacity = computed(() => Math.min(Math.max(dragDistanceX.value / SWIPE_THRESHOLD, 0), 1));
-const srsHardOpacity = computed(() => Math.min(Math.max(-dragDistanceX.value / SWIPE_THRESHOLD, 0), 1));
-const srsOkOpacity = computed(() => Math.min(Math.max(-dragDistanceY.value / SWIPE_THRESHOLD, 0), 1));
+
 
 const startDrag = (clientX: number, clientY: number, e?: Event) => {
   isDragging.value = true;
@@ -420,18 +355,13 @@ const endDrag = () => {
   }
   if (!isDragging.value) return;
   isDragging.value = false;
-  
   if (dragDistanceX.value > SWIPE_THRESHOLD) {
-    dragCurrentX.value = dragStartX.value + 800; // Fly right (Easy)
-    gradeSRS(5);
+    dragCurrentX.value = dragStartX.value + 800; // Fly right
+    nextCard();
     setTimeout(() => resetSwipePosition(), 500);
   } else if (dragDistanceX.value < -SWIPE_THRESHOLD) {
-    dragCurrentX.value = dragStartX.value - 800; // Fly left (Hard)
-    gradeSRS(1);
-    setTimeout(() => resetSwipePosition(), 500);
-  } else if (dragDistanceY.value < -SWIPE_THRESHOLD) {
-    dragCurrentY.value = dragStartY.value - 800; // Fly up (OK)
-    gradeSRS(3);
+    dragCurrentX.value = dragStartX.value - 800; // Fly left
+    previousCard();
     setTimeout(() => resetSwipePosition(), 500);
   } else {
     dragStartX.value = 0;
@@ -452,18 +382,7 @@ const resetSwipePosition = () => {
   }, 50);
 };
 
-const simulateSwipeAndGrade = (direction: 'left' | 'right' | 'up', quality: number) => {
-  if (isDragging.value) return; // prevent triggering if already swiping manually
-  dragStartX.value = 0;
-  dragStartY.value = 0;
-  
-  if (direction === 'left') dragCurrentX.value = -800;
-  else if (direction === 'right') dragCurrentX.value = 800;
-  else if (direction === 'up') dragCurrentY.value = -800;
-  
-  gradeSRS(quality);
-  setTimeout(() => resetSwipePosition(), 500);
-};
+
 
 const handleTouchStart = (e: TouchEvent) => startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
 const handleTouchMove = (e: TouchEvent) => moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
@@ -520,42 +439,11 @@ const rawTopicCards = computed(() => {
   return getCardsByTopic(topicId.value);
 });
 
-const srsStats = computed(() => {
-  const cards = rawTopicCards.value;
-  let forgot = 0;
-  let hard = 0;
-  let easy = 0;
-  let unstudied = 0;
-  
-  cards.forEach((c: any) => {
-    if (!c.srs) unstudied++;
-    else if (c.srs.repetition === 0) forgot++;
-    else if (c.srs.repetition === 1) hard++;
-    else easy++;
-  });
-  
-  const total = cards.length || 1;
-  return {
-    forgot,
-    hard,
-    easy,
-    unstudied,
-    forgotPct: (forgot / total) * 100,
-    hardPct: (hard / total) * 100,
-    easyPct: (easy / total) * 100,
-    unstudiedPct: (unstudied / total) * 100
-  };
-});
 
-const currentCardStatus = computed(() => {
-  if (!currentCard.value) return { label: 'New', class: 'unstudied', icon: '⚪' };
-  const srs = currentCard.value.srs;
-  if (!srs) return { label: 'New', class: 'unstudied', icon: '⚪' };
   
-  if (srs.repetition === 0) return { label: 'Hard', class: 'forgot', icon: '🔴' };
-  if (srs.repetition === 1) return { label: 'OK', class: 'hard', icon: '🟡' };
-  return { label: 'Easy', class: 'easy', icon: '🟢' };
-});
+
+
+
 
 const safeParseLocal = (key: string, fallback: string[]) => {
   const saved = localStorage.getItem(key);
@@ -574,13 +462,11 @@ const activeTagFilter = ref<string[]>(safeParseLocal('activeTagFilter', []));
 const activeStatusFilter = ref<string[]>(
   safeParseLocal('activeStatusFilter', ['not_learned', 'learned'].includes(globalCardFilter.value) ? [globalCardFilter.value] : [])
 );
-const activeDifficultyFilter = ref<string[]>(
-  safeParseLocal('activeDifficultyFilter', ['hard', 'ok', 'easy', 'mastered'].includes(globalCardFilter.value) ? (globalCardFilter.value === 'mastered' ? ['easy'] : [globalCardFilter.value]) : [])
-);
+
 
 watch(activeTagFilter, (newVal) => localStorage.setItem('activeTagFilter', JSON.stringify(newVal)), { deep: true });
 watch(activeStatusFilter, (newVal) => localStorage.setItem('activeStatusFilter', JSON.stringify(newVal)), { deep: true });
-watch(activeDifficultyFilter, (newVal) => localStorage.setItem('activeDifficultyFilter', JSON.stringify(newVal)), { deep: true });
+
 
 const toggleStatusFilter = (status: string) => {
   if (status === 'all') {
@@ -594,17 +480,7 @@ const toggleStatusFilter = (status: string) => {
   }
 };
 
-const toggleDifficultyFilter = (difficulty: string) => {
-  if (difficulty === 'all') {
-    activeDifficultyFilter.value = [];
-    return;
-  }
-  if (activeDifficultyFilter.value.includes(difficulty)) {
-    activeDifficultyFilter.value = activeDifficultyFilter.value.filter(d => d !== difficulty);
-  } else {
-    activeDifficultyFilter.value.push(difficulty);
-  }
-};
+
 
 const toggleTagFilter = (tag: string) => {
   if (activeTagFilter.value.includes(tag)) {
@@ -636,33 +512,11 @@ const topicCards = computed(() => {
     });
   }
 
-  if (activeDifficultyFilter.value.length > 0) {
-    cards = cards.filter((c: any) => {
-      let match = false;
-      if (activeDifficultyFilter.value.includes('hard') && c.srs && c.srs.repetition === 0) match = true;
-      if (activeDifficultyFilter.value.includes('ok') && c.srs && c.srs.repetition === 1) match = true;
-      if (activeDifficultyFilter.value.includes('easy') && c.srs && c.srs.repetition >= 2) match = true;
-      return match;
-    });
-  }
-  
   if (activeTagFilter.value.length > 0) {
     cards = cards.filter((c: any) => c.tags && c.tags.some((t: string) => activeTagFilter.value.includes(t)));
   }
   
-  if (globalCardSort.value === 'difficulty') {
-    cards.sort((a: any, b: any) => {
-      const aRep = a.srs ? a.srs.repetition : -1;
-      const bRep = b.srs ? b.srs.repetition : -1;
-      return aRep - bRep; // Lowest repetition first (hardest)
-    });
-  } else if (globalCardSort.value === 'easiest') {
-    cards.sort((a: any, b: any) => {
-      const aRep = a.srs ? a.srs.repetition : -1;
-      const bRep = b.srs ? b.srs.repetition : -1;
-      return bRep - aRep; // Highest repetition first (easiest)
-    });
-  } else if (globalCardSort.value === 'learn_status') {
+  if (globalCardSort.value === 'learn_status') {
     cards.sort((a: any, b: any) => {
       const aLearned = a.learnedCount || 0;
       const bLearned = b.learnedCount || 0;
@@ -681,7 +535,7 @@ const topicCards = computed(() => {
 
 watch(globalCardFilter, (newVal) => {
   activeStatusFilter.value = ['not_learned', 'learned'].includes(newVal) ? [newVal] : [];
-  activeDifficultyFilter.value = ['hard', 'ok', 'easy', 'mastered'].includes(newVal) ? (newVal === 'mastered' ? ['easy'] : [newVal]) : [];
+  
   currentIndex.value = 0;
   isFlipped.value = false;
 });
@@ -806,22 +660,7 @@ const previousCard = () => {
   }
 };
 
-const gradeSRS = async (quality: number) => {
-  const card = currentCard.value;
-  if (!card) return;
-  isFlipped.value = false;
-  
-  await gradeCardSRS(topicId.value, card, quality);
-  
-  if (currentIndex.value < topicCards.value.length - 1) {
-    setTimeout(() => { currentIndex.value++; }, 500);
-  } else {
-    // End of deck
-    if (currentIndex.value >= topicCards.value.length) {
-      currentIndex.value = Math.max(0, topicCards.value.length - 1);
-    }
-  }
-};
+
 </script>
 
 <style scoped>

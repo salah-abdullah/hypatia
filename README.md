@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/pwa-icon.svg" alt="Hypatia Logo" width="110" height="110">
   <h1>Hypatia</h1>
-  <p><strong>Offline-First Cross-Platform Study Toolkit with AI Tutor, Spaced Repetition (SM-2), Kanban Projects, Focus Timer, and Native Android Widgets.</strong></p>
+  <p><strong>Offline-First Cross-Platform Study Toolkit with AI Tutor, Kanban Projects, Focus Timer, and Native Android Widgets.</strong></p>
 
   <p>
     <a href="https://github.com/salah-abdullah/hypatia/actions"><img src="https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square&logo=githubactions" alt="CI Status"></a>
@@ -22,7 +22,6 @@
 **Hypatia** is an engineering-driven, offline-first comprehensive learning and productivity toolkit. Built with **Vue 3 (Composition API)**, **TypeScript**, **Ionic 8**, and **Capacitor**, it bridges the gap between high-performance web applications and native mobile capabilities.
 
 The project goes beyond simple vocabulary flashcards by integrating a full suite of study tools:
-- **Spaced Repetition (SM-2)** for active recall retention.
 - **AI Chat Tutor** for conversational language practice.
 - **Focus Timer (Pomodoro)** for deep work sessions.
 - **Kanban Board** for tracking project and study goals.
@@ -41,7 +40,6 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 ### ⚙️ 2. Core Application Logic
 - **State Management:** Modular, type-safe global state management using Pinia.
 - **Internationalization (i18n):** Multi-language support (Locales) using Vue I18n.
-- **SM-2 Engine:** Mathematical scheduling algorithm for spaced repetition.
 - **Output Sanitizer:** Custom regex parser to extract raw JSON payloads from hallucinated LLM responses.
 
 ### 🧠 3. Hybrid AI Orchestration
@@ -58,27 +56,22 @@ It leverages a **multi-provider AI engine** (In-Browser WebGPU Local LLM via MLC
 
 ## ✨ Key Features & Technical Highlights
 
-### 🧠 1. Spaced Repetition System (SuperMemo-2)
-- Implements the mathematical SM-2 interval scheduling algorithm (`interval = interval * easeFactor`).
-- Dynamic ease-factor adjustments with minimum boundary protection ($EF \ge 1.3$) to prevent ease hell.
-- Lapse tracking resetting review intervals to day 1 upon failed retrieval.
-
-### 🤖 2. Hybrid Multi-Engine AI Architecture
+### 🤖 1. Hybrid Multi-Engine AI Architecture
 - **Local In-Browser LLM (WebGPU):** Uses `@mlc-ai/web-llm` to execute quantized open-weights models (such as Llama 3, Phi-3, Gemma) entirely inside the user's browser GPU via WebGPU without sending user data over the network.
 - **Chrome Prompt API:** Native on-device Gemini Nano integration via `window.ai`.
 - **Cloud Fallback:** High-speed streaming synthesis via Google Gemini 1.5 Flash (`@google/generative-ai`).
 - **Resilient Output Sanitization:** Custom parsing engine that strips markdown code fences, inline comments, and syntax quirks to reliably extract JSON payloads from LLM generations.
 
-### 📱 3. Native Android Widget & Bridge
+### 📱 2. Native Android Widget & Bridge
 - Two-way background data exchange between web storage and native Android `SharedPreferences`.
 - Custom Java `AppWidgetProvider` rendering a "Word of the Day" flashcard on the Android home screen that increments progress even when the main app is closed.
 
-### 📦 4. Offline-First PWA Architecture
+### 📦 3. Offline-First PWA Architecture
 - Fully functional offline via Service Worker caching (`vite-plugin-pwa` and Workbox).
 - All vocabulary decks, custom definitions, and mastery progress reside on-device in `IndexedDB`.
 - Full JSON backup export and import for user data sovereignty.
 
-### 🎯 5. Comprehensive Productivity Suite
+### 🎯 4. Comprehensive Productivity Suite
 - **Interactive AI Tutor:** A dedicated chat interface to practice languages, ask for grammar rules, or get study tips directly from the LLM.
 - **Focus Timer:** Built-in Pomodoro timer with animated ambient backgrounds to keep users engaged during deep work sessions.
 - **Kanban Board:** A fully functional drag-and-drop Kanban board (via `vuedraggable` / `sortablejs`) to manage study tasks and projects alongside learning materials.
@@ -93,15 +86,11 @@ This section highlights the core engineering problems solved in this project, wh
 - **Challenge:** LLMs (especially highly quantized local models) frequently return malformed JSON, wrap responses in markdown (` ```json `), or inject conversational filler.
 - **Solution:** Engineered a custom, regex-based sanitization pipeline that strips markdown artifacts and extracts raw JSON payloads reliably. This guarantees that the Vue reactive state never crashes due to LLM hallucinations.
 
-### 2. Algorithm Safety: Preventing "Ease Hell"
-- **Challenge:** Standard spaced repetition algorithms can trap users in an "ease hell", where struggling with a card forces it to appear too frequently, destroying motivation.
-- **Solution:** Implemented a strictly typed version of the **SuperMemo-2 (SM-2)** algorithm featuring **Minimum Boundary Protection** ($EF \ge 1.3$). The logic is fully covered by Vitest unit tests to ensure interval mathematics remain stable over long-term usage.
-
-### 3. Hybrid AI Orchestration (WebGPU)
+### 2. Hybrid AI Orchestration (WebGPU)
 - **Challenge:** Running AI costs money (Cloud APIs) and raises privacy concerns for user data.
 - **Solution:** Implemented the **Adapter Pattern** to create a multi-engine AI service. The app attempts to run **Local In-Browser LLMs via WebGPU** (`@mlc-ai/web-llm`) first for zero-cost, private inference. If hardware is insufficient, it gracefully falls back to the Chrome `window.ai` API or Google Gemini Cloud.
 
-### 4. Bridging Web context and Native Android OS
+### 3. Bridging Web context and Native Android OS
 - **Challenge:** Standard PWAs cannot drive native Android Home Screen widgets while the app is completely closed.
 - **Solution:** Bypassed the WebView limitations by using **Capacitor Preferences** as a shared memory bridge. Developed a custom **Java `AppWidgetProvider`** that independently reads these preferences to render a daily flashcard directly on the Android OS home screen.
 
@@ -146,7 +135,7 @@ hypatia/
 │   └── main.ts              # App bootstrapping and plugin registrations
 ├── tests/
 │   ├── e2e/                 # Cypress end-to-end integration tests
-│   └── unit/                # Vitest unit test suite (SM-2 algorithm, AI parser, Settings)
+│   └── unit/                # Vitest unit test suite (AI parser, Settings)
 ├── capacitor.config.ts      # Native runtime configuration
 ├── vite.config.ts           # Build pipeline and PWA service worker config
 └── tsconfig.json            # Strict TypeScript configuration
@@ -182,7 +171,7 @@ npm run lint
 # TypeScript verification & production bundle
 npm run build
 
-# Unit test suite (SM-2, AI, Settings)
+# Unit test suite (AI, Settings)
 npm run test:unit -- --run
 ```
 

@@ -4,7 +4,7 @@ import { Preferences } from '@capacitor/preferences';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 
-import type { Topic, Card, SRSData } from '@/types/models';
+import type { Topic, Card } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
 const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
@@ -292,45 +292,7 @@ const exportDatabase = async () => {
   }
 };
 
-const gradeCardSRS = async (topicId: string, card: Card, quality: number) => {
-  // Quality: 1 = Forgot, 3 = Hard, 5 = Easy
-  
-  if (!card.srs) {
-    card.srs = {
-      interval: 0,
-      repetition: 0,
-      easeFactor: 2.5,
-      dueDate: Date.now()
-    };
-  }
 
-  const srs = card.srs as SRSData;
-
-  // SM-2 Math
-  if (quality < 3) {
-    srs.repetition = 0;
-    srs.interval = 1;
-  } else {
-    if (srs.repetition === 0) {
-      srs.interval = 1;
-    } else if (srs.repetition === 1) {
-      srs.interval = 6;
-    } else {
-      srs.interval = Math.round(srs.interval * srs.easeFactor);
-    }
-    srs.repetition += 1;
-  }
-
-  srs.easeFactor = srs.easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-  if (srs.easeFactor < 1.3) {
-    srs.easeFactor = 1.3;
-  }
-
-  // Calculate next due date
-  srs.dueDate = Date.now() + (srs.interval * 24 * 60 * 60 * 1000);
-
-  await updateCard(topicId, card);
-};
 
 const importDatabase = async (file: File) => {
   return new Promise((resolve, reject) => {
@@ -444,7 +406,6 @@ const updateNativeWidget = async (specificCard?: Card) => {
     addTopic,
     saveRawTopic,
     exportDatabase,
-    gradeCardSRS,
     importDatabase,
     resetDatabase,
     getCardsByTopic,
