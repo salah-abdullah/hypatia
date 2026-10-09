@@ -16,11 +16,11 @@
     "topic_mastery": "Themenbeherrschung",
     "loading": "Dashboard wird geladen...",
     "add_widgets_title": "Widgets hinzufügen",
-    "insight_welcome": "Willkommen! Fügen Sie einige Themen in Ihrer Bibliothek hinzu, um zu beginnen.",
-    "insight_almost": "Sie haben '{title}' zu {pct}% abgeschlossen. Nur noch {remaining} Karte(n) bis zur vollständigen Beherrschung!",
-    "insight_new": "Sie haben '{title}' noch nicht begonnen. Tauchen Sie ein, um Ihren Wortschatz zu erweitern!",
-    "insight_mastered": "Fantastisch! Sie haben {count} Themen vollständig gemeistert!",
-    "insight_keep_up": "Machen Sie weiter so! Beständigkeit ist der Schlüssel zum Lernen."
+    "insight_welcome": "Willkommen! Füge Themen zu deiner Bibliothek hinzu, um loszulegen.",
+    "insight_almost": "Du hast '{title}' zu {pct}% abgeschlossen. Nur noch {remaining} Karte(n) bis zur vollständigen Beherrschung!",
+    "insight_new": "Du hast '{title}' noch nicht begonnen. Tauche ein, um deinen Wortschatz zu erweitern!",
+    "insight_mastered": "Fantastisch! Du hast {count} Themen vollständig gemeistert!",
+    "insight_keep_up": "Mach weiter so! Beständigkeit ist der Schlüssel zum Erfolg."
   },
   "settings": {
     "title": "Einstellungen",
@@ -97,16 +97,16 @@
     "total": "Gesamt",
     "tasks": "Aufgaben",
     "done": "Erledigt",
-    "what_are_you_working": "Woran arbeiten Sie?",
+    "what_are_you_working": "Woran arbeitest du?",
     "press_enter": "Eingabe drücken",
     "no_tasks": "Noch keine Aufgaben",
-    "add_a_task": "Fügen Sie eine Aufgabe hinzu und wählen Sie sie aus.",
+    "add_a_task": "Füge eine Aufgabe hinzu und wähle sie aus.",
     "brain_dump": "Gedankenablage",
     "clear_all": "Alles löschen",
-    "distracting": "Ablenkender Gedanke? Hier ablegen und fokussiert bleiben.",
+    "distracting": "Ablenkende Gedanken? Notiere sie hier und bleibe fokussiert.",
     "jot_it_down": "Notieren…",
     "save": "Speichern",
-    "mind_is_clear": "Ihr Kopf ist frei.",
+    "mind_is_clear": "Dein Kopf ist frei.",
     "focus_session_complete": "Fokus-Sitzung beendet. Zeit für eine Pause!",
     "break_is_over": "Die Pause ist vorbei. Bereit zum Fokussieren?"
   },
@@ -114,7 +114,7 @@
     "title": "Chat",
     "clear_chat": "Chat leeren",
     "start_conversation": "Eine Unterhaltung beginnen",
-    "ask_questions": "Stellen Sie Fragen zu Ihren Karteikarten, üben Sie Ihre Sprachkenntnisse oder plaudern Sie einfach mit der KI.",
+    "ask_questions": "Stelle Fragen zu deinen Karteikarten, übe deine Sprachkenntnisse oder chatte einfach mit der KI.",
     "practice_spanish": "Spanisch üben",
     "practice_spanish_prompt": "Lass uns ein paar spanische Sätze üben.",
     "quiz_me": "Frag mich ab",
@@ -136,6 +136,6 @@
   },
   "projects": {
     "title": "Projekte",
-    "subtitle": "Verwalten Sie Ihre Lernprojekte und Ziele"
+    "subtitle": "Verwalte deine Lernprojekte und Ziele"
   }
 }
