@@ -35,6 +35,8 @@ coverage/
 .vitest/
 cypress/videos/
 cypress/screenshots/
+tests/e2e/videos/
+tests/e2e/screenshots/
 
 # 5. Native Mobile & Android Builds
 android/app/build/
