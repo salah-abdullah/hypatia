@@ -24,6 +24,7 @@
     "@ionic/vue-router": "^8.0.0",
     "@mlc-ai/web-llm": "^0.2.46",
     "@tailwindcss/vite": "^4.3.3",
+    "@vueuse/core": "^15.0.0",
     "ionicons": "^7.0.0",
     "localforage": "^1.10.0",
     "pinia": "^4.0.3",

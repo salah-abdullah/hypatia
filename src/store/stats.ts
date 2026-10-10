@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 import { useDatabaseStore } from './database';
 
 export const useStatsStore = defineStore('stats', () => {
-  const currentStreak = ref(Number(localStorage.getItem('streak')) || 0);
-  const lastActiveDate = ref(localStorage.getItem('lastActiveDate') || '');
+  const currentStreak = useLocalStorage('streak', 0);
+  const lastActiveDate = useLocalStorage('lastActiveDate', '');
 
   const checkStreakOnLoad = () => {
     const storedDate = lastActiveDate.value;
@@ -20,7 +21,6 @@ export const useStatsStore = defineStore('stats', () => {
       if (diffDays > 1 && currentStreak.value > 0) {
         // Streak broken by passing of time, reset to 0
         currentStreak.value = 0;
-        localStorage.setItem('streak', '0');
       }
     }
   };
@@ -52,8 +52,6 @@ export const useStatsStore = defineStore('stats', () => {
     }
     
     lastActiveDate.value = today;
-    localStorage.setItem('streak', currentStreak.value.toString());
-    localStorage.setItem('lastActiveDate', lastActiveDate.value);
   };
 
   const totalMastered = computed(() => {

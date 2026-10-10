@@ -1,4 +1,5 @@
-import { ref, watch } from 'vue';
+import { ref, watch, onUnmounted } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 
 import { defineStore } from 'pinia';
 
@@ -110,202 +111,49 @@ export const useSettingsStore = defineStore('settings', () => {
   { code: 'zu', name: 'Zulu' }
 ];
 
-const frontLanguage = ref('en');
-const backLanguages = ref(['de', 'ku', 'ar', 'fa', 'fr', 'es']);
+const frontLanguage = useLocalStorage('frontLanguage', 'en');
+const backLanguages = useLocalStorage<string[]>('backLanguages', ['de', 'ku', 'ar', 'fa', 'fr', 'es']);
 
-const appLanguage = ref('en');
+const appLanguage = useLocalStorage('appLanguage', 'en');
 
-const themeMode = ref('auto'); // 'light', 'dark', or 'auto'
+const themeMode = useLocalStorage('themeMode', 'auto');
 const isDarkMode = ref(false);
-const userName = ref('Hypatia User');
+const userName = useLocalStorage('userName', 'Hypatia User');
 
-// AI Settings
-const aiMode = ref<'cloud' | 'local' | 'chrome'>('cloud');
-const geminiApiKey = ref('');
-const localModelId = ref('gemma-2b-it-q4f32_1-MLC');
-const downloadedModels = ref<string[]>([]);
-const globalCardFilter = ref('all'); // 'all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'
-const globalCardSort = ref('default'); // 'default', 'difficulty', 'learn_status', 'most_views', 'easiest'
-const studyMode = ref<'standard' | 'srs'>('standard');
-const quickReviewTopics = ref<string[]>([]);
-const dashboardLayoutLeft = ref<{id: string}[]>([{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
-const dashboardLayoutRight = ref<{id: string}[]>([{id:'topic-mastery'}]);
-const quickPracticeHoverReveal = ref(localStorage.getItem('quickPracticeHoverReveal') !== 'false');
-const setQuickPracticeHoverReveal = (val: boolean) => {
-  quickPracticeHoverReveal.value = val;
-};
+const aiMode = useLocalStorage<'cloud' | 'local' | 'chrome'>('aiMode', 'cloud');
+const geminiApiKey = useLocalStorage('geminiApiKey', '');
+const localModelId = useLocalStorage('localModelId', 'gemma-2b-it-q4f32_1-MLC');
+const downloadedModels = useLocalStorage<string[]>('downloadedModels', []);
+const globalCardFilter = useLocalStorage('globalCardFilter', 'all');
+const globalCardSort = useLocalStorage('globalCardSort', 'default');
+const studyMode = useLocalStorage<'standard' | 'srs'>('studyMode', 'standard');
+const quickReviewTopics = useLocalStorage<string[]>('quickReviewTopics', []);
+const dashboardLayoutLeft = useLocalStorage<{id: string}[]>('dashboardLayoutLeft', [{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
+const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRight', [{id:'topic-mastery'}]);
+const quickPracticeHoverReveal = useLocalStorage('quickPracticeHoverReveal', true);
 
-// Load persisted settings
-const loadPersistedSettings = () => {
-  const savedFrontLang = localStorage.getItem('frontLanguage');
-  if (savedFrontLang) frontLanguage.value = savedFrontLang;
-
-  const savedBackLangs = localStorage.getItem('backLanguages');
-  if (savedBackLangs) {
-    try {
-      backLanguages.value = JSON.parse(savedBackLangs);
-    } catch (_e) {
-      // ignore parse error
+if (!localStorage.getItem('dashboardLayoutLeft') && localStorage.getItem('dashboardLayout')) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('dashboardLayout') || '[]');
+    if (Array.isArray(parsed)) {
+      const filtered = parsed.filter(w => w !== 'hero-stats');
+      const half = Math.ceil(filtered.length / 2);
+      dashboardLayoutLeft.value = filtered.slice(0, half).map(id => typeof(id) === 'string' ? {id} : id);
+      dashboardLayoutRight.value = filtered.slice(half).map(id => typeof(id) === 'string' ? {id} : id);
+      localStorage.removeItem('dashboardLayout');
     }
-  }
+  } catch (_e) { }
+}
 
-  const savedAppLang = localStorage.getItem('appLanguage');
-  if (savedAppLang) appLanguage.value = savedAppLang;
-
-  const savedTheme = localStorage.getItem('themeMode');
-  if (savedTheme) themeMode.value = savedTheme;
-
-  const savedUserName = localStorage.getItem('userName');
-  if (savedUserName) userName.value = savedUserName;
-
-  const savedAiMode = localStorage.getItem('aiMode');
-  if (savedAiMode === 'cloud' || savedAiMode === 'local' || savedAiMode === 'chrome') aiMode.value = savedAiMode;
-  
-  const savedApiKey = localStorage.getItem('geminiApiKey');
-  if (savedApiKey) geminiApiKey.value = savedApiKey;
-  
-  const savedModelId = localStorage.getItem('localModelId');
-  if (savedModelId) localModelId.value = savedModelId;
-
-  const savedDownloaded = localStorage.getItem('downloadedModels');
-  if (savedDownloaded) {
-    try {
-      downloadedModels.value = JSON.parse(savedDownloaded);
-    } catch (e) {
-      downloadedModels.value = [];
-    }
-  }
-
-  const savedFilter = localStorage.getItem('globalCardFilter');
-  if (savedFilter && ['all', 'not_learned', 'learned', 'mastered', 'hard', 'ok', 'easy'].includes(savedFilter)) {
-    globalCardFilter.value = savedFilter;
-  }
-  
-  const savedSort = localStorage.getItem('globalCardSort');
-  if (savedSort && ['default', 'difficulty', 'learn_status', 'most_views', 'easiest'].includes(savedSort)) {
-    globalCardSort.value = savedSort;
-  }
-
-  const savedStudyMode = localStorage.getItem('studyMode');
-  if (savedStudyMode === 'standard' || savedStudyMode === 'srs') {
-    studyMode.value = savedStudyMode;
-  }
-
-  const savedQRT = localStorage.getItem('quickReviewTopics');
-  if (savedQRT) {
-    try {
-      quickReviewTopics.value = JSON.parse(savedQRT);
-    } catch (_e) {
-      // ignore parse error
-    }
-  }
-
-  const savedLayoutLeft = localStorage.getItem('dashboardLayoutLeft');
-  const savedLayoutRight = localStorage.getItem('dashboardLayoutRight');
-  
-  if (savedLayoutLeft && savedLayoutRight) {
-    try {
-      const parsedLeft = JSON.parse(savedLayoutLeft);
-      const parsedRight = JSON.parse(savedLayoutRight);
-      if (Array.isArray(parsedLeft)) {
-        dashboardLayoutLeft.value = parsedLeft.filter(w => w !== 'hero-stats').map(id => typeof id === 'string' ? {id} : id);
-      }
-      if (Array.isArray(parsedRight)) {
-        dashboardLayoutRight.value = parsedRight.filter(w => w !== 'hero-stats').map(id => typeof id === 'string' ? {id} : id);
-      }
-    } catch (_e) { /* ignore */ }
-  } else {
-    // Migration from old single array
-    const savedLayout = localStorage.getItem('dashboardLayout');
-    if (savedLayout) {
-      try {
-        const parsed = JSON.parse(savedLayout);
-        if (Array.isArray(parsed)) {
-          const filtered = parsed.filter(w => w !== 'hero-stats');
-          // split it roughly in half
-          const half = Math.ceil(filtered.length / 2);
-          dashboardLayoutLeft.value = filtered.slice(0, half).map(id => typeof id === 'string' ? {id} : id);
-          dashboardLayoutRight.value = filtered.slice(half).map(id => typeof id === 'string' ? {id} : id);
-        }
-      } catch (_e) { /* ignore */ }
-    }
-  }
-};
-loadPersistedSettings();
-
-// Auto-save watchers for v-model bindings
-watch(userName, (newVal) => {
-  localStorage.setItem('userName', newVal);
-});
-
-watch(frontLanguage, (newVal) => {
-  localStorage.setItem('frontLanguage', newVal);
-});
-
-watch(backLanguages, (newVal) => {
-  localStorage.setItem('backLanguages', JSON.stringify(newVal));
-}, { deep: true });
-
-watch(appLanguage, (newVal) => {
-  localStorage.setItem('appLanguage', newVal);
-});
-
-watch(quickReviewTopics, (newVal) => {
-  localStorage.setItem('quickReviewTopics', JSON.stringify(newVal));
-}, { deep: true });
-
-watch(quickPracticeHoverReveal, (newVal) => {
-  localStorage.setItem('quickPracticeHoverReveal', String(newVal));
-});
-
-watch(dashboardLayoutLeft, (newVal) => {
-  localStorage.setItem('dashboardLayoutLeft', JSON.stringify(newVal.map(w => w.id)));
-}, { deep: true });
-
-watch(dashboardLayoutRight, (newVal) => {
-  localStorage.setItem('dashboardLayoutRight', JSON.stringify(newVal.map(w => w.id)));
-}, { deep: true });
-
-const setStudyMode = (mode: 'standard' | 'srs') => {
-  studyMode.value = mode;
-  localStorage.setItem('studyMode', mode);
-};
-
-const setLocalModelId = (modelId: string) => {
-  localModelId.value = modelId;
-  localStorage.setItem('localModelId', modelId);
-};
-
-const markModelAsDownloaded = (modelId: string) => {
-  if (!downloadedModels.value.includes(modelId)) {
-    downloadedModels.value.push(modelId);
-    localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
-  }
-};
-
-const removeDownloadedModel = (modelId: string) => {
-  downloadedModels.value = downloadedModels.value.filter(id => id !== modelId);
-  localStorage.setItem('downloadedModels', JSON.stringify(downloadedModels.value));
-};
-const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => {
-  aiMode.value = mode;
-  localStorage.setItem('aiMode', mode);
-};
-
-const setGlobalCardFilter = (filter: string) => {
-  globalCardFilter.value = filter;
-  localStorage.setItem('globalCardFilter', filter);
-};
-
-const setGlobalCardSort = (sort: string) => {
-  globalCardSort.value = sort;
-  localStorage.setItem('globalCardSort', sort);
-};
-
-const setGeminiApiKey = (key: string) => {
-  geminiApiKey.value = key;
-  localStorage.setItem('geminiApiKey', key);
-};
+const setQuickPracticeHoverReveal = (val: boolean) => quickPracticeHoverReveal.value = val;
+const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;
+const setLocalModelId = (modelId: string) => localModelId.value = modelId;
+const markModelAsDownloaded = (modelId: string) => { if (!downloadedModels.value.includes(modelId)) downloadedModels.value.push(modelId); };
+const removeDownloadedModel = (modelId: string) => { downloadedModels.value = downloadedModels.value.filter(id => id !== modelId); };
+const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => aiMode.value = mode;
+const setGlobalCardFilter = (filter: string) => globalCardFilter.value = filter;
+const setGlobalCardSort = (sort: string) => globalCardSort.value = sort;
+const setGeminiApiKey = (key: string) => geminiApiKey.value = key;
 
 // Function to update the actual dark mode state based on settings and system
 const updateTheme = () => {
@@ -352,23 +200,19 @@ updateTheme();
 
 const setThemeMode = (mode: string) => {
   themeMode.value = mode;
-  localStorage.setItem('themeMode', mode);
   updateTheme();
 };
 
 const setFrontLanguage = (lang: string) => {
   frontLanguage.value = lang;
-  localStorage.setItem('frontLanguage', lang);
 };
 
 const setAppLanguage = (lang: string) => {
   appLanguage.value = lang;
-  localStorage.setItem('appLanguage', lang);
 };
 
 const setBackLanguages = (langs: string[]) => {
   backLanguages.value = langs;
-  localStorage.setItem('backLanguages', JSON.stringify(langs));
 };
 
 const toggleBackLanguage = (code: string) => {
@@ -377,7 +221,6 @@ const toggleBackLanguage = (code: string) => {
   } else {
     backLanguages.value.push(code);
   }
-  localStorage.setItem('backLanguages', JSON.stringify(backLanguages.value));
 };
 
 
