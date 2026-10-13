@@ -2,11 +2,11 @@ import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 
-const GEMINI_MODEL = 'gemini-1.5-flash';
+const GEMINI_MODEL = 'gemini-3.8-flash';
 
 // Both SDKs are large; load them on first use so they stay out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
-const loadGemini = () => import('@google/generative-ai');
+const loadGemini = () => import('@google/genai');
 
 export const listLocalModels = async () => (await loadWebLlm()).prebuiltAppConfig.model_list;
 
@@ -86,13 +86,20 @@ export const syncDownloadedModels = async () => {
   }
 };
 
-const getGeminiModel = async () => {
+const getGeminiClient = async () => {
   const { geminiApiKey } = useSettingsStore();
   if (!geminiApiKey) {
     throw new Error('Gemini API key is not set. Please configure it in settings.');
   }
-  const { GoogleGenerativeAI } = await loadGemini();
-  return new GoogleGenerativeAI(geminiApiKey).getGenerativeModel({ model: GEMINI_MODEL });
+  const { GoogleGenAI } = await loadGemini();
+  return new GoogleGenAI({ apiKey: geminiApiKey });
+};
+
+// Re-throws Gemini errors with the API key stripped, since messages end up in UI alerts.
+const redactGeminiError = (e: unknown): Error => {
+  const { geminiApiKey } = useSettingsStore();
+  const message = getErrorMessage(e);
+  return new Error(geminiApiKey ? message.split(geminiApiKey).join('[redacted]') : message);
 };
 
 const createChromeSession = async () => {
@@ -123,9 +130,13 @@ export const askAI = async (prompt: string): Promise<string> => {
   const { aiMode } = useSettingsStore();
 
   if (aiMode === 'cloud') {
-    const result = await (await getGeminiModel()).generateContent(prompt);
-    const response = await result.response;
-    return response.text().trim();
+    const ai = await getGeminiClient();
+    try {
+      const response = await ai.models.generateContent({ model: GEMINI_MODEL, contents: prompt });
+      return (response.text ?? '').trim();
+    } catch (e) {
+      throw redactGeminiError(e);
+    }
   }
 
   if (aiMode === 'chrome') {
@@ -152,19 +163,23 @@ export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGener
 
   if (aiMode === 'cloud') {
     const lastMessage = messages[messages.length - 1];
-    const model = await getGeminiModel();
-    const chat = model.startChat({
+    const ai = await getGeminiClient();
+    const chat = ai.chats.create({
+      model: GEMINI_MODEL,
       history: messages.slice(0, -1).map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }]
       })),
     });
 
-    const result = await chat.sendMessageStream(lastMessage.content);
-    let fullText = '';
-    for await (const chunk of result.stream) {
-      fullText += chunk.text();
-      yield fullText;
+    try {
+      let fullText = '';
+      for await (const chunk of await chat.sendMessageStream({ message: lastMessage.content })) {
+        fullText += chunk.text ?? '';
+        yield fullText;
+      }
+    } catch (e) {
+      throw redactGeminiError(e);
     }
     return;
   }
