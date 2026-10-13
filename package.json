@@ -55,5 +55,5 @@
     "vitest": "^0.34.6",
     "vue-tsc": "^2.1.10"
   },
-  "description": "An Ionic project"
+  "description": "Offline-first study app: flashcards, AI tutor, focus timer and projects"
 }

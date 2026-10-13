@@ -1,6 +1,7 @@
 import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
+import { getErrorMessage } from '@/utils/error';
 
 const GEMINI_MODEL = 'gemini-3.8-flash';
 
@@ -23,8 +24,6 @@ export const cancelLocalAiDownload = () => {
     window.location.reload();
   }
 };
-
-const getErrorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const initLocalAiEngine = async () => {
   const settingsStore = useSettingsStore();

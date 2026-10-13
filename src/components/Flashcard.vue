@@ -224,6 +224,7 @@
 
 
 <script setup lang="ts">
+import { getErrorMessage } from '@/utils/error';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSettingsStore } from '@/store/settings';
@@ -422,8 +423,8 @@ const generateAiExample = async (lang: string) => {
       await updateCard(topicId.value, updatedCard as import('@/types/models').Card);
       // UI updates reactively
     }
-  } catch (err: any) {
-    alert("Failed to generate example: " + err.message);
+  } catch (err: unknown) {
+    alert("Failed to generate example: " + getErrorMessage(err));
   } finally {
     isGlobalGenerating.value = false;
   }

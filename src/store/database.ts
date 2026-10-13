@@ -13,11 +13,11 @@ import { buildWidgetPool } from '@/services/widgetPool';
 import type { Topic, Card } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
-const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
+const topicFiles = import.meta.glob<{ default?: Topic | Topic[] }>('../data/topics/*.json', { eager: true });
 
 // Convert the imported modules into an array of topic objects, flattening any nested arrays
-const defaultData: Topic[] = Object.values(topicFiles).flatMap((mod: any) => {
-  const data = mod.default || mod;
+const defaultData: Topic[] = Object.values(topicFiles).flatMap(mod => {
+  const data = mod.default || (mod as unknown as Topic | Topic[]);
   return Array.isArray(data) ? data : [data];
 });
 
@@ -319,7 +319,7 @@ export const useDatabaseStore = defineStore('database', () => {
 
   const exportDatabase = async () => {
     try {
-      const data: any[] = [];
+      const data: unknown[] = [];
       await localforage.iterate((value, key) => {
         if (key !== DB_KEYS.SYNC_VERSION) {
           data.push(value);

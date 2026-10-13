@@ -155,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import { getErrorMessage } from '@/utils/error';
 import { ref, computed, onMounted } from 'vue';
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonItem, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
@@ -389,9 +390,9 @@ const generateTopic = async () => {
     }
     alert('Topic generated and saved successfully! Check your Library.');
     router.push('/library');
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(err);
-    alert('Failed to generate topic: ' + err.message);
+    alert('Failed to generate topic: ' + getErrorMessage(err));
   } finally {
     isGlobalGenerating.value = false;
   }
@@ -412,9 +413,9 @@ const startLocalAiDownload = async () => {
   isDownloadingModel.value = true;
   try {
     await initLocalAiEngine();
-  } catch (err: any) {
-    if (err.message !== 'ALREADY_DOWNLOADING') {
-      alert("Download failed: " + err.message);
+  } catch (err: unknown) {
+    if (getErrorMessage(err) !== 'ALREADY_DOWNLOADING') {
+      alert("Download failed: " + getErrorMessage(err));
     }
   }
 };
@@ -425,8 +426,8 @@ const handleDeleteLocalModel = async (modelId: string) => {
     isDeletingModel.value = modelId;
     try {
       await deleteLocalModel(modelId);
-    } catch (e: any) {
-      alert('Error deleting model: ' + e.message);
+    } catch (e: unknown) {
+      alert('Error deleting model: ' + getErrorMessage(e));
     } finally {
       isDeletingModel.value = null;
     }

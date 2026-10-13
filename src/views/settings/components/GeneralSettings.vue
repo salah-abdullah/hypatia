@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { getErrorMessage } from '@/utils/error';
 import { ref } from 'vue';
 import { IonItem, IonSelect, IonSelectOption } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
@@ -91,8 +92,8 @@ const handleImport = async (event: Event) => {
     try {
       await importDatabase(file);
       alert('Database imported successfully!');
-    } catch (e: any) {
-      alert('Error importing file: ' + e.message);
+    } catch (e: unknown) {
+      alert('Error importing file: ' + getErrorMessage(e));
     }
     target.value = '';
   }
@@ -105,8 +106,8 @@ const handleReset = async () => {
       localStorage.clear();
       alert('All data has been reset successfully. The app will now reload.');
       window.location.reload();
-    } catch (e: any) {
-      alert('Error resetting data: ' + e.message);
+    } catch (e: unknown) {
+      alert('Error resetting data: ' + getErrorMessage(e));
     }
   }
 };
