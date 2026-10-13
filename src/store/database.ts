@@ -6,6 +6,8 @@ import { storeToRefs } from 'pinia';
 import { toastController } from '@ionic/vue';
 import { WIDGET_KEYS, DB_KEYS } from '@/constants';
 
+import { normalizeTopic, normalizeTopics } from '@/services/topicValidation';
+import { uid } from '@/utils/id';
 import type { Topic, Card } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
@@ -16,6 +18,9 @@ const defaultData: Topic[] = Object.values(topicFiles).flatMap((mod: any) => {
   const data = mod.default || mod;
   return Array.isArray(data) ? data : [data];
 });
+
+// Fingerprint of the bundled seed data: "<topicCount>-<totalCardCount>"
+const seedVersion = `${defaultData.length}-${defaultData.reduce((acc, t) => acc + t.cards.length, 0)}`;
 
 // Initialize localforage
 localforage.config({
@@ -80,8 +85,8 @@ export const useDatabaseStore = defineStore('database', () => {
       const dbLength = await localforage.length();
       const dataToSeed = structuredClone(defaultData);
       const syncVersion = await localforage.getItem(DB_KEYS.SYNC_VERSION);
-      const currentVersion = String(dataToSeed.length) + "-" + String(dataToSeed.reduce((acc, t) => acc + t.cards.length, 0));
-      
+      const currentVersion = seedVersion;
+
       if (dbLength === 0) {
         console.log('Seeding database from topics folder...');
         const promises = dataToSeed.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
@@ -271,20 +276,17 @@ export const useDatabaseStore = defineStore('database', () => {
     }
   };
 
-  const saveRawTopic = async (topic: Topic) => {
+  // Saves an untrusted topic (e.g. LLM output) as a new topic; never overwrites an existing one.
+  const saveRawTopic = async (rawTopic: unknown) => {
     try {
-      // If ID is missing, generate one
-      if (!topic.id) {
-        topic.id = 'topic_' + Date.now() + Math.random().toString(36).substring(7);
+      const topic = normalizeTopic(rawTopic);
+      if (!topic) throw new Error('Invalid topic: expected an object with a cards array');
+      if (topics.value.some(t => t.id === topic.id) || topic.id === DB_KEYS.SYNC_VERSION) {
+        topic.id = uid();
       }
-      await localforage.setItem(String(topic.id), topic);
-      
-      const index = topics.value.findIndex((t: Topic) => t.id === topic.id);
-      if (index !== -1) {
-        topics.value[index] = topic;
-      } else {
-        topics.value.push(topic);
-      }
+
+      await localforage.setItem(String(topic.id), structuredClone(topic));
+      topics.value.push(topic);
       return topic;
     } catch (error) {
       console.error('Error saving raw topic:', error);
@@ -320,28 +322,23 @@ export const useDatabaseStore = defineStore('database', () => {
   };
 
   const importDatabase = async (file: File) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = JSON.parse(e.target?.result as string);
-          if (Array.isArray(data)) {
-            await localforage.clear();
-            const promises = data.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
-            await Promise.all(promises);
-            await loadDatabase(); // reload state
-            resolve(true);
-          } else {
-            showToast('Invalid format: Expected an array of topics');
-            reject(new Error('Invalid format: Expected an array of topics'));
-          }
-        } catch (err) {
-          showToast('Failed to import database file.');
-          reject(err);
-        }
-      };
-      reader.readAsText(file);
-    });
+    try {
+      // Validate everything before touching the existing data.
+      const imported = normalizeTopics(JSON.parse(await file.text()));
+      const importedKeys = new Set(imported.map(t => String(t.id)));
+
+      await Promise.all(imported.map(t => localforage.setItem(String(t.id), t)));
+      const staleKeys = (await localforage.keys()).filter(k => k !== DB_KEYS.SYNC_VERSION && !importedKeys.has(k));
+      await Promise.all(staleKeys.map(k => localforage.removeItem(k)));
+      // Mark seeds as synced so loadDatabase doesn't re-add seed content the backup removed.
+      await localforage.setItem(DB_KEYS.SYNC_VERSION, seedVersion);
+      await loadDatabase();
+      return true;
+    } catch (err) {
+      console.error('Error importing database:', err);
+      showToast('Failed to import database file.');
+      throw err;
+    }
   };
 
   const resetDatabase = async () => {

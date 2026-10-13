@@ -164,6 +164,7 @@ import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useDatabaseStore } from '@/store/database';
 import { initLocalAiEngine, generateTopicJSON, deleteLocalModel } from '@/services/ai';
+import { normalizeTopics } from '@/services/topicValidation';
 import { useUIStore } from '@/store/ui';
 import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
@@ -376,17 +377,14 @@ const generateTopic = async () => {
   isGlobalGenerating.value = true;
   globalGeneratingText.value = 'Generating flashcards...';
   try {
-    const generatedTopics = await generateTopicJSON(aiPromptText.value);
-    
-    if (Array.isArray(generatedTopics) && generatedTopics.length > 0) {
-      for (const t of generatedTopics) {
-        await saveRawTopic(t);
-      }
-      alert('Topic generated and saved successfully! Check your Library.');
-      router.push('/library');
-    } else {
-      throw new Error('AI returned an empty or invalid array.');
+    // LLM output is untrusted: drop malformed topics/cards before anything is stored.
+    const generatedTopics = normalizeTopics(await generateTopicJSON(aiPromptText.value));
+    // Sequential on purpose: saveRawTopic's id-collision check must see earlier saves.
+    for (const t of generatedTopics) {
+      await saveRawTopic(t);
     }
+    alert('Topic generated and saved successfully! Check your Library.');
+    router.push('/library');
   } catch (err: any) {
     console.error(err);
     alert('Failed to generate topic: ' + err.message);
