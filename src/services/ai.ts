@@ -1,10 +1,14 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { CreateMLCEngine, MLCEngine, deleteModelAllInfoInCache, hasModelInCache } from '@mlc-ai/web-llm';
-import type { InitProgressReport } from '@mlc-ai/web-llm';
+import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 
 const GEMINI_MODEL = 'gemini-1.5-flash';
+
+// Both SDKs are large; load them on first use so they stay out of the main bundle.
+const loadWebLlm = () => import('@mlc-ai/web-llm');
+const loadGemini = () => import('@google/generative-ai');
+
+export const listLocalModels = async () => (await loadWebLlm()).prebuiltAppConfig.model_list;
 
 // Shared Local Engine Instance
 let localEngine: MLCEngine | null = null;
@@ -40,6 +44,7 @@ export const initLocalAiEngine = async () => {
       }
     };
 
+    const { CreateMLCEngine } = await loadWebLlm();
     const modelToLoad = settingsStore.localModelId;
     localEngine = await CreateMLCEngine(modelToLoad, { initProgressCallback });
     currentEngineModelId = modelToLoad;
@@ -58,6 +63,7 @@ export const initLocalAiEngine = async () => {
 
 export const deleteLocalModel = async (modelId: string) => {
   try {
+    const { deleteModelAllInfoInCache } = await loadWebLlm();
     await deleteModelAllInfoInCache(modelId);
     useSettingsStore().removeDownloadedModel(modelId);
   } catch (err) {
@@ -69,6 +75,8 @@ export const deleteLocalModel = async (modelId: string) => {
 /** Drops models from the "downloaded" list whose files were evicted (e.g. site data was cleared). */
 export const syncDownloadedModels = async () => {
   const settingsStore = useSettingsStore();
+  if (settingsStore.downloadedModels.length === 0) return;
+  const { hasModelInCache } = await loadWebLlm();
   for (const modelId of [...settingsStore.downloadedModels]) {
     try {
       if (!(await hasModelInCache(modelId))) settingsStore.removeDownloadedModel(modelId);
@@ -78,11 +86,12 @@ export const syncDownloadedModels = async () => {
   }
 };
 
-const getGeminiModel = () => {
+const getGeminiModel = async () => {
   const { geminiApiKey } = useSettingsStore();
   if (!geminiApiKey) {
     throw new Error('Gemini API key is not set. Please configure it in settings.');
   }
+  const { GoogleGenerativeAI } = await loadGemini();
   return new GoogleGenerativeAI(geminiApiKey).getGenerativeModel({ model: GEMINI_MODEL });
 };
 
@@ -114,7 +123,7 @@ export const askAI = async (prompt: string): Promise<string> => {
   const { aiMode } = useSettingsStore();
 
   if (aiMode === 'cloud') {
-    const result = await getGeminiModel().generateContent(prompt);
+    const result = await (await getGeminiModel()).generateContent(prompt);
     const response = await result.response;
     return response.text().trim();
   }
@@ -143,7 +152,8 @@ export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGener
 
   if (aiMode === 'cloud') {
     const lastMessage = messages[messages.length - 1];
-    const chat = getGeminiModel().startChat({
+    const model = await getGeminiModel();
+    const chat = model.startChat({
       history: messages.slice(0, -1).map(m => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }]

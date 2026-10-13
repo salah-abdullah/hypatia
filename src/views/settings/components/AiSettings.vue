@@ -155,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonItem, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -163,10 +163,9 @@ import AppButton from '@/components/AppButton.vue';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useDatabaseStore } from '@/store/database';
-import { initLocalAiEngine, generateTopicJSON, deleteLocalModel } from '@/services/ai';
+import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, listLocalModels } from '@/services/ai';
 import { normalizeTopics } from '@/services/topicValidation';
 import { useUIStore } from '@/store/ui';
-import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
@@ -179,8 +178,13 @@ const dbStore = useDatabaseStore();
 const { saveRawTopic } = dbStore;
 const { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } = storeToRefs(uiStore);
 
-const availableLocalModels = computed(() => {
-  return prebuiltAppConfig.model_list;
+const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
+onMounted(async () => {
+  try {
+    availableLocalModels.value = await listLocalModels();
+  } catch (e) {
+    console.warn('Failed to load local model list', e);
+  }
 });
 
 const formatModelLabel = (id: string) => {
