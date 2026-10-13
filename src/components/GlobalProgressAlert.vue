@@ -10,7 +10,7 @@
             <span v-else class="text-[0.95rem] font-semibold text-slate-900 dark:text-slate-100">Downloading Model...</span>
             <span class="text-[0.85rem] font-bold text-blue-500 bg-blue-500/10 px-2 py-1 rounded-lg">{{ Math.round(globalAiProgress) }}%</span>
           </div>
-          <button type="button" @click.prevent="cancelLocalAiDownload" class="flex items-center gap-1 bg-red-500/10 hover:bg-red-500/20 border-none text-red-500 cursor-pointer text-[0.85rem] font-semibold py-1.5 px-3 rounded-lg transition-colors">
+          <button type="button" @click.prevent="confirmCancelDownload" class="flex items-center gap-1 bg-red-500/10 hover:bg-red-500/20 border-none text-red-500 cursor-pointer text-[0.85rem] font-semibold py-1.5 px-3 rounded-lg transition-colors">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
             Cancel
           </button>
@@ -58,6 +58,12 @@ const {
 const isVisible = computed(() => {
   return isGlobalDownloadingModel.value || isGlobalGenerating.value;
 });
+
+const confirmCancelDownload = () => {
+  if (confirm('Are you sure you want to cancel the download? This will reload the app to cleanly stop background processes.')) {
+    cancelLocalAiDownload();
+  }
+};
 
 const cancelGenerating = () => {
   isGlobalGenerating.value = false;

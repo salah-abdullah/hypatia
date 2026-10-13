@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
+import { uid } from '@/utils/id';
 
 export interface Project {
   id: string;
@@ -49,8 +50,6 @@ export const useProjectsStore = defineStore('projects', () => {
     },
     { deep: true }
   );
-
-  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
   return { projects, tasks, uid };
 });
