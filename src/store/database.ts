@@ -8,6 +8,8 @@ import { WIDGET_KEYS, DB_KEYS } from '@/constants';
 
 import { normalizeTopic, normalizeTopics } from '@/services/topicValidation';
 import { uid } from '@/utils/id';
+import { clonePlain } from '@/utils/clone';
+import { buildWidgetPool } from '@/services/widgetPool';
 import type { Topic, Card } from '@/types/models';
 
 // Use Vite glob import to fetch all json files in src/data/topics/
@@ -18,6 +20,8 @@ const defaultData: Topic[] = Object.values(topicFiles).flatMap((mod: any) => {
   const data = mod.default || mod;
   return Array.isArray(data) ? data : [data];
 });
+
+const CUSTOM_DECK_ID = 'custom_deck';
 
 // Fingerprint of the bundled seed data: "<topicCount>-<totalCardCount>"
 const seedVersion = `${defaultData.length}-${defaultData.reduce((acc, t) => acc + t.cards.length, 0)}`;
@@ -35,6 +39,7 @@ export const useDatabaseStore = defineStore('database', () => {
   const { quickReviewTopics, frontLanguage, backLanguages } = storeToRefs(settingsStore);
   const topics = ref<Topic[]>([]);
   const isDbReady = ref(false);
+  const loadError = ref(false);
 
   const showToast = async (message: string, color: 'danger' | 'success' | 'warning' = 'danger') => {
     const toast = await toastController.create({
@@ -46,55 +51,88 @@ export const useDatabaseStore = defineStore('database', () => {
     await toast.present();
   };
 
+  // Persists a topic, then publishes it to reactive state. Throws if the write fails,
+  // so state never shows data that was not saved.
+  const commitTopic = async (topic: Topic) => {
+    await localforage.setItem(String(topic.id), topic);
+    const index = topics.value.findIndex(t => t.id === topic.id);
+    if (index !== -1) topics.value[index] = topic;
+    else topics.value.push(topic);
+  };
+
+  // Counts the views the widget queued while the app was closed, per topic and card.
+  const countQueuedViews = (queue: { tId: string; id: string }[]) => {
+    const viewsByTopic = new Map<string, Map<string, number>>();
+    for (const item of queue) {
+      const cardViews = viewsByTopic.get(item.tId) ?? new Map<string, number>();
+      cardViews.set(item.id, (cardViews.get(item.id) ?? 0) + 1);
+      viewsByTopic.set(item.tId, cardViews);
+    }
+    return viewsByTopic;
+  };
+
   const processWidgetViews = async () => {
     try {
       const { value } = await Preferences.get({ key: WIDGET_KEYS.VIEW_QUEUE });
-      if (value && value !== '[]') {
-        const queue = JSON.parse(value);
-        if (queue.length > 0) {
-          let viewedSomething = false;
-          for (const item of queue) {
-            const topic = topics.value.find(t => t.id === item.tId);
-            if (topic) {
-              const card = topic.cards.find((c: Card) => c.id === item.id);
-              if (card) {
-                card.learnedCount = (card.learnedCount || 0) + 1;
-                await updateCard(item.tId, card);
-                viewedSomething = true;
-              }
-            }
-          }
-          await Preferences.set({ key: WIDGET_KEYS.VIEW_QUEUE, value: '[]' });
-          
-          if (viewedSomething) {
-            import('./stats').then(({ useStatsStore }) => {
-              useStatsStore().updateStreak();
-            });
-          }
+      if (!value || value === '[]') return;
+      const queue = JSON.parse(value);
+      if (!Array.isArray(queue) || queue.length === 0) return;
+
+      let viewedSomething = false;
+      let allSaved = true;
+      for (const [topicId, cardViews] of countQueuedViews(queue)) {
+        const current = topics.value.find(t => t.id === topicId);
+        if (!current) continue;
+
+        const topic = clonePlain(current);
+        let touched = false;
+        for (const card of topic.cards) {
+          const views = cardViews.get(card.id);
+          if (!views) continue;
+          card.learnedCount = (card.learnedCount || 0) + views;
+          touched = true;
         }
+        if (!touched) continue;
+
+        try {
+          await commitTopic(topic);
+          viewedSomething = true;
+        } catch (e) {
+          allSaved = false;
+          console.warn(`Failed to save widget views for topic ${topicId}`, e);
+        }
+      }
+
+      // Keep the queue if anything failed to save so the views aren't lost.
+      if (allSaved) {
+        await Preferences.set({ key: WIDGET_KEYS.VIEW_QUEUE, value: '[]' });
+      }
+      if (viewedSomething) {
+        import('./stats').then(({ useStatsStore }) => {
+          useStatsStore().updateStreak();
+        });
       }
     } catch (e) {
       console.warn("Failed to process widget views", e);
     }
   };
 
-  const loadDatabase = async () => {
+  const runLoadDatabase = async () => {
     try {
       isDbReady.value = false;
-      
+      loadError.value = false;
+
       const dbLength = await localforage.length();
       const dataToSeed = structuredClone(defaultData);
       const syncVersion = await localforage.getItem(DB_KEYS.SYNC_VERSION);
       const currentVersion = seedVersion;
 
       if (dbLength === 0) {
-        console.log('Seeding database from topics folder...');
         const promises = dataToSeed.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
         await Promise.all(promises);
         await localforage.setItem(DB_KEYS.SYNC_VERSION, currentVersion);
       } else if (syncVersion !== currentVersion) {
-        console.log('Syncing database with topics folder...');
-        
+
         const syncPromises = dataToSeed.map(async (sourceTopic: Topic) => {
           const existingTopic: Topic | null = await localforage.getItem(String(sourceTopic.id));
           
@@ -155,26 +193,31 @@ export const useDatabaseStore = defineStore('database', () => {
       await updateNativeWidget();
     } catch (error) {
       console.error('Error loading database:', error);
+      loadError.value = true;
       showToast('Error loading database. Some data might be missing.');
     }
   };
 
+  // Several views call loadDatabase() on mount; share one in-flight load between them.
+  let loadPromise: Promise<void> | null = null;
+  const loadDatabase = () => {
+    loadPromise ??= runLoadDatabase().finally(() => {
+      loadPromise = null;
+    });
+    return loadPromise;
+  };
+
   const updateCard = async (topicId: string, updatedCard: Card) => {
     try {
-      const topicIndex = topics.value.findIndex(t => t.id === topicId);
-      if (topicIndex === -1) return;
+      const current = topics.value.find(t => t.id === topicId);
+      if (!current) return;
 
-      // Clone topic to mutate
-      const topic = structuredClone(topics.value[topicIndex]) as Topic;
+      const topic = clonePlain(current);
       const cardIndex = topic.cards.findIndex((c: Card) => c.id === updatedCard.id);
-      
-      if (cardIndex !== -1) {
-        topic.cards[cardIndex] = structuredClone(updatedCard);
-        // Save back to IndexedDB
-        await localforage.setItem(String(topic.id), topic);
-        // Update local reactive state
-        topics.value[topicIndex] = topic;
-      }
+      if (cardIndex === -1) return;
+
+      topic.cards[cardIndex] = clonePlain(updatedCard);
+      await commitTopic(topic);
     } catch (error) {
       console.error('Error updating card:', error);
       showToast('Failed to update flashcard. Please check storage.');
@@ -193,11 +236,8 @@ export const useDatabaseStore = defineStore('database', () => {
 
   const updateTopic = async (updatedTopic: Topic) => {
     try {
-      const index = topics.value.findIndex(t => t.id === updatedTopic.id);
-      if (index === -1) return;
-      
-      await localforage.setItem(String(updatedTopic.id), structuredClone(updatedTopic));
-      topics.value[index] = updatedTopic;
+      if (!topics.value.some(t => t.id === updatedTopic.id)) return;
+      await commitTopic(clonePlain(updatedTopic));
     } catch (error) {
       console.error('Error updating topic:', error);
       showToast('Failed to update topic. Please check storage.');
@@ -206,14 +246,12 @@ export const useDatabaseStore = defineStore('database', () => {
 
   const deleteCard = async (topicId: string, cardId: string) => {
     try {
-      const topicIndex = topics.value.findIndex(t => t.id === topicId);
-      if (topicIndex === -1) return;
+      const current = topics.value.find(t => t.id === topicId);
+      if (!current) return;
 
-      const topic = structuredClone(topics.value[topicIndex]) as Topic;
+      const topic = clonePlain(current);
       topic.cards = topic.cards.filter((c: Card) => c.id !== cardId);
-      
-      await localforage.setItem(String(topic.id), topic);
-      topics.value[topicIndex] = topic;
+      await commitTopic(topic);
     } catch (error) {
       console.error('Error deleting card:', error);
       showToast('Failed to delete flashcard. Please check storage.');
@@ -222,33 +260,19 @@ export const useDatabaseStore = defineStore('database', () => {
 
   const addCardToTopic = async (topicId: string, newCard: Card) => {
     try {
-      let topic = topics.value.find(t => String(t.id) === topicId);
-      
-      if (!topic && topicId === 'custom_deck') {
-        topic = {
-          id: 'custom_deck',
-          title: 'My Custom Deck',
-          icon: '✍️',
-          description: 'Your manually added custom flashcards.',
-          cards: []
-        };
-        topics.value.push(topic);
-      } else if (!topic) {
-        return;
-      }
-      
-      if (!newCard.id) {
-        newCard.id = 'custom_' + Date.now();
-      }
-      
-      topic.cards.push(newCard);
-      
-      await localforage.setItem(String(topic.id), topic);
-      
-      const topicIndex = topics.value.findIndex(t => String(t.id) === String(topic?.id));
-      if (topicIndex !== -1) {
-        topics.value[topicIndex] = structuredClone(topic);
-      }
+      const existing = topics.value.find(t => String(t.id) === topicId);
+      if (!existing && topicId !== CUSTOM_DECK_ID) return;
+
+      // Build the new state off to the side; commitTopic publishes it only after the write succeeds.
+      const topic: Topic = existing ? clonePlain(existing) : {
+        id: CUSTOM_DECK_ID,
+        title: 'My Custom Deck',
+        icon: '✍️',
+        description: 'Your manually added custom flashcards.',
+        cards: []
+      };
+      topic.cards.push({ ...clonePlain(newCard), id: newCard.id || uid() });
+      await commitTopic(topic);
     } catch (error) {
       console.error('Error adding card to topic:', error);
       showToast('Failed to add flashcard. Please check storage.');
@@ -258,7 +282,7 @@ export const useDatabaseStore = defineStore('database', () => {
   const addTopic = async (title: string, icon: string, tags: string[] = []): Promise<Topic> => {
     try {
       const newTopic: Topic = {
-        id: 'topic_' + Date.now(),
+        id: uid(),
         title,
         icon,
         description: '',
@@ -266,8 +290,7 @@ export const useDatabaseStore = defineStore('database', () => {
         cards: []
       };
       
-      await localforage.setItem(newTopic.id, newTopic);
-      topics.value.push(newTopic);
+      await commitTopic(newTopic);
       return newTopic;
     } catch (error) {
       console.error('Error adding topic:', error);
@@ -285,8 +308,7 @@ export const useDatabaseStore = defineStore('database', () => {
         topic.id = uid();
       }
 
-      await localforage.setItem(String(topic.id), structuredClone(topic));
-      topics.value.push(topic);
+      await commitTopic(topic);
       return topic;
     } catch (error) {
       console.error('Error saving raw topic:', error);
@@ -362,55 +384,20 @@ export const useDatabaseStore = defineStore('database', () => {
       return (t?.cards || []).map((c: Card) => ({ ...c, topicId: t.id }));
     });
     if (allCards.length === 0) return;
-    
-    const getFront = (card: Card) => {
-      if (card.front) return card.front;
-      if (card.words && card.words[frontLanguage.value]) return card.words[frontLanguage.value];
-      if (card.words) return Object.values(card.words)[0];
-      return '';
-    };
 
-    const getBack = (card: Card) => {
-      const result: string[] = [];
-      if (card.back) {
-        result.push(Array.isArray(card.back) ? card.back.join('\n') : card.back);
-      } else if (card.words) {
-        if (backLanguages.value.length > 0) {
-          for (const langCode of backLanguages.value) {
-            if (card.words[langCode]) {
-              let line = card.words[langCode];
-              if (card.examples && card.examples[langCode]) {
-                line += '\n"' + card.examples[langCode] + '"';
-              }
-              result.push(line);
-            }
-          }
-        }
-        if (result.length === 0) {
-          const vals = Object.values(card.words);
-          result.push(String(vals.length > 1 ? vals[1] : vals[0]));
-        }
-      }
-      return result.join('\n\n') || '';
-    };
+    const widgetPool = buildWidgetPool(
+      allCards,
+      { frontLanguage: frontLanguage.value, backLanguages: backLanguages.value },
+      specificCard
+    );
+    // The widget starts at index 0, so the displayed word always comes from pool[0].
+    const current = widgetPool[0];
 
-    const poolSize = Math.min(allCards.length, 50);
-    const shuffled = [...allCards].sort(() => 0.5 - Math.random());
-    const widgetPool = shuffled.slice(0, poolSize).map(card => ({
-      f: String(getFront(card)),
-      b: String(getBack(card)),
-      id: card.id,
-      tId: card.topicId,
-      v: card.learnedCount || 0
-    }));
-    
-    const currentCard = specificCard ? specificCard : shuffled[0];
-    
     try {
       await Preferences.set({ key: WIDGET_KEYS.CURRENT_INDEX, value: '0' });
-      await Preferences.set({ key: WIDGET_KEYS.WORD, value: String(getFront(currentCard)) });
-      await Preferences.set({ key: WIDGET_KEYS.DEFINITION, value: String(getBack(currentCard)) });
-      await Preferences.set({ key: WIDGET_KEYS.VIEWS, value: String(currentCard.learnedCount || 0) });
+      await Preferences.set({ key: WIDGET_KEYS.WORD, value: current.f });
+      await Preferences.set({ key: WIDGET_KEYS.DEFINITION, value: current.b });
+      await Preferences.set({ key: WIDGET_KEYS.VIEWS, value: String(current.v) });
       await Preferences.set({ key: WIDGET_KEYS.POOL, value: JSON.stringify(widgetPool) });
     } catch (e) {
       console.warn("Failed to update widget preferences:", e);
@@ -420,6 +407,7 @@ export const useDatabaseStore = defineStore('database', () => {
   return {
     topics,
     isDbReady,
+    loadError,
     processWidgetViews,
     loadDatabase,
     updateCard,
