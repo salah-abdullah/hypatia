@@ -21,7 +21,7 @@ npm run test:e2e                 # Cypress (tests/e2e/specs)
 npm run build && npx cap sync android && npx cap open android
 ```
 
-CI (`.github/workflows/ci.yml`, Node 20) runs `lint`, `build`, then `test:unit -- --run`; all three must pass.
+CI (`.github/workflows/ci.yml`, Node 22) runs `lint`, `build`, then `test:unit -- --run`; all three must pass.
 
 Path alias: `@/` → `src/`. Vitest uses `globals: true` with a jsdom environment (configured in `vite.config.ts`).
 

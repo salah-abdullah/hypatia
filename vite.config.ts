@@ -38,6 +38,18 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Loaded on demand by services/ai.ts; intentionally too large to precache.
+          if (id.includes('node_modules/@mlc-ai')) return 'web-llm';
+          if (id.includes('node_modules/@ionic') || id.includes('node_modules/@stencil') || id.includes('node_modules/ionicons')) return 'ionic';
+          if (id.includes('node_modules/vue') || id.includes('node_modules/@vue') || id.includes('node_modules/pinia') || id.includes('node_modules/vue-i18n') || id.includes('node_modules/@intlify')) return 'vue';
+        }
+      }
+    }
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

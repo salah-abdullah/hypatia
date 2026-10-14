@@ -31,6 +31,7 @@ const { appLanguage } = storeToRefs(settingsStore);
 
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
+import { syncDownloadedModels } from '@/services/ai';
 
 const deferredPrompt = ref<any>(null);
 
@@ -40,6 +41,7 @@ watch(appLanguage, (newLang) => {
 }, { immediate: true });
 
 onMounted(() => {
+  syncDownloadedModels();
   window.addEventListener('beforeinstallprompt', (e) => {
     // Prevent Chrome 67 and earlier from automatically showing the prompt
     e.preventDefault();
@@ -53,12 +55,7 @@ const installPWA = async () => {
   // Show the install prompt
   deferredPrompt.value.prompt();
   // Wait for the user to respond to the prompt
-  const { outcome } = await deferredPrompt.value.userChoice;
-  if (outcome === 'accepted') {
-    console.log('User accepted the install prompt');
-  } else {
-    console.log('User dismissed the install prompt');
-  }
+  await deferredPrompt.value.userChoice;
   // We've used the prompt, and can't use it again, throw it away
   deferredPrompt.value = null;
 };

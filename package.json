@@ -1,6 +1,9 @@
 {
   "name": "hypatia",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "version": "0.0.1",
   "type": "module",
   "scripts": {
@@ -19,7 +22,7 @@
     "@capacitor/keyboard": "8.0.5",
     "@capacitor/preferences": "8.0.0",
     "@capacitor/status-bar": "8.0.3",
-    "@google/generative-ai": "^0.1.2",
+    "@google/genai": "^2.29.1",
     "@ionic/vue": "^8.0.0",
     "@ionic/vue-router": "^8.0.0",
     "@mlc-ai/web-llm": "^0.2.46",
@@ -52,5 +55,5 @@
     "vitest": "^0.34.6",
     "vue-tsc": "^2.1.10"
   },
-  "description": "An Ionic project"
+  "description": "Offline-first study app: flashcards, AI tutor, focus timer and projects"
 }

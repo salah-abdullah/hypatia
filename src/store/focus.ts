@@ -1,4 +1,5 @@
 import { ref, reactive, computed, watch } from 'vue';
+import { uid } from '@/utils/id';
 
 export type ModeId = 'focus' | 'short' | 'long';
 
@@ -80,7 +81,7 @@ export const dateKey = (d = new Date()) => {
   return `${y}-${m}-${day}`;
 };
 
-export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+export { uid };
 
 export const logSession = (minutes: number) => {
   const k = dateKey();

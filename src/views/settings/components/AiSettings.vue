@@ -155,7 +155,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { getErrorMessage } from '@/utils/error';
+import { ref, computed, onMounted } from 'vue';
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonItem, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -163,9 +164,9 @@ import AppButton from '@/components/AppButton.vue';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useDatabaseStore } from '@/store/database';
-import { initLocalAiEngine, generateTopicJSON, deleteLocalModel } from '@/services/ai';
+import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, listLocalModels } from '@/services/ai';
+import { normalizeTopics } from '@/services/topicValidation';
 import { useUIStore } from '@/store/ui';
-import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
@@ -178,8 +179,13 @@ const dbStore = useDatabaseStore();
 const { saveRawTopic } = dbStore;
 const { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } = storeToRefs(uiStore);
 
-const availableLocalModels = computed(() => {
-  return prebuiltAppConfig.model_list;
+const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
+onMounted(async () => {
+  try {
+    availableLocalModels.value = await listLocalModels();
+  } catch (e) {
+    console.warn('Failed to load local model list', e);
+  }
 });
 
 const formatModelLabel = (id: string) => {
@@ -376,20 +382,17 @@ const generateTopic = async () => {
   isGlobalGenerating.value = true;
   globalGeneratingText.value = 'Generating flashcards...';
   try {
-    const generatedTopics = await generateTopicJSON(aiPromptText.value);
-    
-    if (Array.isArray(generatedTopics) && generatedTopics.length > 0) {
-      for (const t of generatedTopics) {
-        await saveRawTopic(t);
-      }
-      alert('Topic generated and saved successfully! Check your Library.');
-      router.push('/library');
-    } else {
-      throw new Error('AI returned an empty or invalid array.');
+    // LLM output is untrusted: drop malformed topics/cards before anything is stored.
+    const generatedTopics = normalizeTopics(await generateTopicJSON(aiPromptText.value));
+    // Sequential on purpose: saveRawTopic's id-collision check must see earlier saves.
+    for (const t of generatedTopics) {
+      await saveRawTopic(t);
     }
-  } catch (err: any) {
+    alert('Topic generated and saved successfully! Check your Library.');
+    router.push('/library');
+  } catch (err: unknown) {
     console.error(err);
-    alert('Failed to generate topic: ' + err.message);
+    alert('Failed to generate topic: ' + getErrorMessage(err));
   } finally {
     isGlobalGenerating.value = false;
   }
@@ -410,9 +413,9 @@ const startLocalAiDownload = async () => {
   isDownloadingModel.value = true;
   try {
     await initLocalAiEngine();
-  } catch (err: any) {
-    if (err.message !== 'ALREADY_DOWNLOADING') {
-      alert("Download failed: " + err.message);
+  } catch (err: unknown) {
+    if (getErrorMessage(err) !== 'ALREADY_DOWNLOADING') {
+      alert("Download failed: " + getErrorMessage(err));
     }
   }
 };
@@ -423,8 +426,8 @@ const handleDeleteLocalModel = async (modelId: string) => {
     isDeletingModel.value = modelId;
     try {
       await deleteLocalModel(modelId);
-    } catch (e: any) {
-      alert('Error deleting model: ' + e.message);
+    } catch (e: unknown) {
+      alert('Error deleting model: ' + getErrorMessage(e));
     } finally {
       isDeletingModel.value = null;
     }

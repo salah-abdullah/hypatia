@@ -46,4 +46,16 @@ describe('Settings & App State Management', () => {
     store.setGlobalCardFilter('all');
     expect(store.globalCardFilter).toBe('all');
   });
+
+  it('migrates the legacy dashboardLayout key into left and right columns', () => {
+    localStorage.removeItem('dashboardLayoutLeft');
+    localStorage.removeItem('dashboardLayoutRight');
+    localStorage.setItem('dashboardLayout', JSON.stringify(['hero-stats', 'a', 'b', 'c']));
+
+    const store = useSettingsStore();
+
+    expect(store.dashboardLayoutLeft).toEqual([{ id: 'a' }, { id: 'b' }]);
+    expect(store.dashboardLayoutRight).toEqual([{ id: 'c' }]);
+    expect(localStorage.getItem('dashboardLayout')).toBeNull();
+  });
 });

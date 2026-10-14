@@ -145,6 +145,7 @@
 </template>
 
 <script setup lang="ts">
+import { getErrorMessage } from '@/utils/error';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, nextTick, computed } from 'vue';
@@ -165,7 +166,7 @@ const { setAiMode, setLocalModelId } = settingsStore;
 
 
 const isChromeAiAvailable = computed(() => {
-  return !!(window as any).ai;
+  return !!window.ai;
 });
 
 const currentDropdownValue = ref(aiMode.value === 'local' ? localModelId.value : aiMode.value);
@@ -304,11 +305,11 @@ const sendMessage = async () => {
       messages.value[assistantMessageIndex].content = chunk;
       scrollToBottom();
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Chat error:", error);
     messages.value.push({
       role: 'system',
-      content: 'Error: ' + error.message
+      content: 'Error: ' + getErrorMessage(error)
     });
   } finally {
     isTyping.value = false;

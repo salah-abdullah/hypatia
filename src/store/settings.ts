@@ -1,4 +1,4 @@
-import { ref, watch, onUnmounted } from 'vue';
+import { ref } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 
 import { defineStore } from 'pinia';
@@ -128,22 +128,31 @@ const globalCardFilter = useLocalStorage('globalCardFilter', 'all');
 const globalCardSort = useLocalStorage('globalCardSort', 'default');
 const studyMode = useLocalStorage<'standard' | 'srs'>('studyMode', 'standard');
 const quickReviewTopics = useLocalStorage<string[]>('quickReviewTopics', []);
-const dashboardLayoutLeft = useLocalStorage<{id: string}[]>('dashboardLayoutLeft', [{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
-const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRight', [{id:'topic-mastery'}]);
 const quickPracticeHoverReveal = useLocalStorage('quickPracticeHoverReveal', true);
 
-if (!localStorage.getItem('dashboardLayoutLeft') && localStorage.getItem('dashboardLayout')) {
+// Migrate the legacy single-column layout. This must run before the layout refs are
+// created: useLocalStorage writes its default into storage on setup, which would make
+// the "no new layout yet" check below always false.
+const migrateLegacyDashboardLayout = () => {
+  if (localStorage.getItem('dashboardLayoutLeft') || !localStorage.getItem('dashboardLayout')) return;
   try {
     const parsed = JSON.parse(localStorage.getItem('dashboardLayout') || '[]');
-    if (Array.isArray(parsed)) {
-      const filtered = parsed.filter(w => w !== 'hero-stats');
-      const half = Math.ceil(filtered.length / 2);
-      dashboardLayoutLeft.value = filtered.slice(0, half).map(id => typeof(id) === 'string' ? {id} : id);
-      dashboardLayoutRight.value = filtered.slice(half).map(id => typeof(id) === 'string' ? {id} : id);
-      localStorage.removeItem('dashboardLayout');
-    }
-  } catch (_e) { }
-}
+    if (!Array.isArray(parsed)) return;
+    const widgets = parsed
+      .filter(w => w !== 'hero-stats')
+      .map(w => (typeof w === 'string' ? { id: w } : w));
+    const half = Math.ceil(widgets.length / 2);
+    localStorage.setItem('dashboardLayoutLeft', JSON.stringify(widgets.slice(0, half)));
+    localStorage.setItem('dashboardLayoutRight', JSON.stringify(widgets.slice(half)));
+    localStorage.removeItem('dashboardLayout');
+  } catch (e) {
+    console.warn('Failed to migrate legacy dashboard layout', e);
+  }
+};
+migrateLegacyDashboardLayout();
+
+const dashboardLayoutLeft = useLocalStorage<{id: string}[]>('dashboardLayoutLeft', [{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
+const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRight', [{id:'topic-mastery'}]);
 
 const setQuickPracticeHoverReveal = (val: boolean) => quickPracticeHoverReveal.value = val;
 const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;

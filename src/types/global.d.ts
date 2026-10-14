@@ -4,7 +4,7 @@ declare global {
   interface Window {
     ai?: {
       languageModel?: {
-        create(options?: any): Promise<{
+        create(options?: Record<string, unknown>): Promise<{
           prompt(text: string): Promise<string>;
         }>;
       };
