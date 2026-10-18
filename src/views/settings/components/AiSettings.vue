@@ -353,7 +353,12 @@ const generateTopic = async () => {
   globalGeneratingText.value = 'Generating flashcards...';
   try {
     // LLM output is untrusted: drop malformed topics/cards before anything is stored.
-    const generatedTopics = normalizeTopics(await generateTopicJSON(aiPromptText.value));
+    const schemaOptions = {
+      deckType: promptType.value,
+      languages: [frontLanguage.value, ...backLanguages.value],
+      maxCards: promptCount.value,
+    };
+    const generatedTopics = normalizeTopics(await generateTopicJSON(aiPromptText.value, schemaOptions));
     // Sequential on purpose: saveRawTopic's id-collision check must see earlier saves.
     for (const t of generatedTopics) {
       await saveRawTopic(t);

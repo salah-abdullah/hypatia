@@ -1,6 +1,7 @@
 import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
+import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
 
 // The SDK is large; load it on first use so it stays out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
@@ -20,12 +21,17 @@ export const TOPIC_JSON_TEMPERATURE = 0.2;
 export interface GenerationOptions {
   temperature?: number;
   maxTokens?: number;
+  /** Constrains the output to JSON matching this schema (WebLLM grammar-guided decoding). */
+  jsonSchema?: Record<string, unknown>;
 }
 
 /** Maps app-level generation options to WebLLM request fields, omitting unset values so engine defaults apply. */
 export const buildGenerationParams = (options: GenerationOptions = {}) => ({
   ...(options.temperature !== undefined && { temperature: options.temperature }),
   ...(options.maxTokens !== undefined && { max_tokens: options.maxTokens }),
+  ...(options.jsonSchema && {
+    response_format: { type: 'json_object' as const, schema: JSON.stringify(options.jsonSchema) },
+  }),
 });
 
 const setLoadedEngine = (engine: MLCEngine | null, modelId: string | null) => {
@@ -197,9 +203,14 @@ export const cleanAndParseTopicJSON = (rawOutput: string): unknown[] => {
   return JSON.parse(cleaned);
 };
 
-export const generateTopicJSON = async (prompt: string): Promise<unknown[]> => {
+export const generateTopicJSON = async (prompt: string, schemaOptions: TopicSchemaOptions): Promise<unknown[]> => {
+  // WebLLM requires the prompt itself to ask for JSON when JSON mode is on, otherwise the
+  // model may emit whitespace until it hits the token limit.
   const fullPrompt = prompt + `\n\nCRITICAL INSTRUCTION: You must output ONLY valid JSON. Do not include markdown formatting (like \`\`\`json), explanations, or any conversational filler. Just the raw JSON array containing the topic object.`;
 
-  const result = await askAI(fullPrompt, { temperature: TOPIC_JSON_TEMPERATURE });
+  const result = await askAI(fullPrompt, {
+    temperature: TOPIC_JSON_TEMPERATURE,
+    jsonSchema: buildTopicSchema(schemaOptions),
+  });
   return cleanAndParseTopicJSON(result);
 };
