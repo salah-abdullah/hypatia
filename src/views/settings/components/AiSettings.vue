@@ -58,6 +58,13 @@
             {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (isDownloadingModel ? 'Starting Download...' : 'Download Local Model') }}
           </AppButton>
 
+          <div v-if="loadedLocalModelId" class="flex justify-between items-center gap-3 mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <span class="text-[0.85rem] font-medium" :class="isDarkMode ? 'text-emerald-300' : 'text-emerald-700'">{{ $t('settings.model_in_memory', { model: formatModelLabel(loadedLocalModelId) }) }}</span>
+            <AppButton variant="subtle" size="sm" @click="handleUnloadLocalModel" :loading="isUnloadingModel" :disabled="isGlobalGenerating">
+              {{ $t('settings.unload_model') }}
+            </AppButton>
+          </div>
+
           <div v-if="downloadedModels.length > 0" class="mt-6">
             <h3 class="text-[0.95rem] font-semibold mb-2" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">Installed Models</h3>
             <div class="flex justify-between items-center bg-slate-100 dark:bg-slate-800 p-2 px-3 rounded-lg mb-1.5" v-for="model in downloadedModels" :key="model">
@@ -132,7 +139,7 @@ import AppButton from '@/components/AppButton.vue';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useDatabaseStore } from '@/store/database';
-import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, listLocalModels } from '@/services/ai';
+import { initLocalAiEngine, generateTopicJSON, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
 import { normalizeTopics } from '@/services/topicValidation';
 import { useUIStore } from '@/store/ui';
 
@@ -145,7 +152,7 @@ const router = useRouter();
 const uiStore = useUIStore();
 const dbStore = useDatabaseStore();
 const { saveRawTopic } = dbStore;
-const { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel } = storeToRefs(uiStore);
+const { isGlobalGenerating, globalGeneratingText, isGlobalDownloadingModel, loadedLocalModelId } = storeToRefs(uiStore);
 
 const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
 onMounted(async () => {
@@ -375,6 +382,18 @@ const startLocalAiDownload = async () => {
     if (getErrorMessage(err) !== 'ALREADY_DOWNLOADING') {
       alert("Download failed: " + getErrorMessage(err));
     }
+  }
+};
+
+const isUnloadingModel = ref(false);
+const handleUnloadLocalModel = async () => {
+  isUnloadingModel.value = true;
+  try {
+    await unloadLocalEngine();
+  } catch (e: unknown) {
+    alert($t('settings.unload_failed') + ' ' + getErrorMessage(e));
+  } finally {
+    isUnloadingModel.value = false;
   }
 };
 

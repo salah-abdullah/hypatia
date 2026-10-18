@@ -107,8 +107,18 @@
               rows="1"
               class="flex-1 bg-transparent border-none py-2.5 pl-3 pr-2 text-[1.05rem] font-medium text-slate-900 dark:text-slate-50 resize-none outline-none max-h-[140px] min-h-[28px] placeholder-slate-400 dark:placeholder-slate-500"
             ></textarea>
-            <button 
-              class="flex items-center justify-center w-10 h-10 ml-1 mb-0.5 shrink-0 rounded-full transition-all duration-300 outline-none group" 
+            <button
+              v-if="isGenerating"
+              class="flex items-center justify-center w-10 h-10 ml-1 mb-0.5 shrink-0 rounded-full transition-all duration-300 outline-none bg-rose-500 text-white shadow-[0_4px_15px_rgba(244,63,94,0.25)] hover:bg-rose-600 active:scale-95"
+              @click="stopGeneration"
+              :title="$t('chat.stop_generating')"
+              :aria-label="$t('chat.stop_generating')"
+            >
+              <ion-icon :icon="stopOutline" class="text-[1.2rem]"></ion-icon>
+            </button>
+            <button
+              v-else
+              class="flex items-center justify-center w-10 h-10 ml-1 mb-0.5 shrink-0 rounded-full transition-all duration-300 outline-none group"
               :class="(isTyping || inputText.trim().length === 0) ? 'bg-slate-100 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500' : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_4px_15px_rgba(59,130,246,0.25)] hover:shadow-[0_6px_20px_rgba(59,130,246,0.4)] hover:-translate-y-0.5 active:scale-95'"
               @click="sendMessage"
               :disabled="isTyping || inputText.trim().length === 0"
@@ -132,8 +142,8 @@ import {
   IonPage, IonContent,
   IonFooter, IonIcon 
 } from '@ionic/vue';
-import { sendOutline, chatbubblesOutline, trashOutline } from 'ionicons/icons';
-import { chatAIStream, ChatMessage } from '@/services/ai';
+import { sendOutline, chatbubblesOutline, trashOutline, stopOutline } from 'ionicons/icons';
+import { chatAIStream, stopGeneration, ChatMessage } from '@/services/ai';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
@@ -167,6 +177,8 @@ const inputRef = ref<HTMLTextAreaElement | null>(null);
 const inputText = ref('');
 const messages = ref<ChatMessage[]>([]);
 const isTyping = ref(false);
+// True for the whole response (isTyping turns off at the first streamed chunk).
+const isGenerating = ref(false);
 
 const renderMarkdown = (text: string) => {
   if (!text) return '';
@@ -222,7 +234,7 @@ const clearChat = () => {
 
 const sendMessage = async () => {
   const text = inputText.value.trim();
-  if (!text || isTyping.value) return;
+  if (!text || isGenerating.value) return;
 
   // Add user message
   messages.value.push({
@@ -239,6 +251,7 @@ const sendMessage = async () => {
 
   scrollToBottom();
   isTyping.value = true;
+  isGenerating.value = true;
 
   try {
     // Add empty assistant message that will be populated via stream
@@ -267,6 +280,7 @@ const sendMessage = async () => {
     });
   } finally {
     isTyping.value = false;
+    isGenerating.value = false;
     scrollToBottom();
   }
 };

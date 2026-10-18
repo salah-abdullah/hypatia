@@ -55,7 +55,10 @@
     "data_management": "Data Management",
     "export": "Export JSON Data",
     "import": "Import JSON Data",
-    "reset": "Reset All Data"
+    "reset": "Reset All Data",
+    "model_in_memory": "{model} is loaded in GPU memory",
+    "unload_model": "Unload",
+    "unload_failed": "Could not unload the model:"
   },
   "library": {
     "title": "Library",
@@ -123,7 +126,8 @@
     "runs_on_device": "Runs entirely on device",
     "no_local_models": "No Local Models",
     "download_one": "Download one in Settings",
-    "message_ai": "Message AI..."
+    "message_ai": "Message AI...",
+    "stop_generating": "Stop generating"
   },
   "projects": {
     "title": "Projects",

@@ -55,7 +55,10 @@
     "data_management": "Datenverwaltung",
     "export": "JSON-Daten exportieren",
     "import": "JSON-Daten importieren",
-    "reset": "Alle Daten zurücksetzen"
+    "reset": "Alle Daten zurücksetzen",
+    "model_in_memory": "{model} ist im GPU-Speicher geladen",
+    "unload_model": "Entladen",
+    "unload_failed": "Modell konnte nicht entladen werden:"
   },
   "library": {
     "title": "Bibliothek",
@@ -123,7 +126,8 @@
     "runs_on_device": "Läuft komplett auf dem Gerät",
     "no_local_models": "Keine lokalen Modelle",
     "download_one": "Laden Sie eines in den Einstellungen herunter",
-    "message_ai": "Nachricht an KI..."
+    "message_ai": "Nachricht an KI...",
+    "stop_generating": "Antwort stoppen"
   },
   "projects": {
     "title": "Projekte",

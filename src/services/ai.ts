@@ -14,6 +14,49 @@ let isLocalEngineLoading = false;
 
 export const getIsLocalEngineLoading = () => isLocalEngineLoading;
 
+// Low temperature keeps structured (JSON) output close to the requested schema.
+export const TOPIC_JSON_TEMPERATURE = 0.2;
+
+export interface GenerationOptions {
+  temperature?: number;
+  maxTokens?: number;
+}
+
+/** Maps app-level generation options to WebLLM request fields, omitting unset values so engine defaults apply. */
+export const buildGenerationParams = (options: GenerationOptions = {}) => ({
+  ...(options.temperature !== undefined && { temperature: options.temperature }),
+  ...(options.maxTokens !== undefined && { max_tokens: options.maxTokens }),
+});
+
+const setLoadedEngine = (engine: MLCEngine | null, modelId: string | null) => {
+  localEngine = engine;
+  currentEngineModelId = modelId;
+  useUIStore().loadedLocalModelId = modelId;
+};
+
+/** Releases the shared engine's GPU memory. The model stays in the on-disk cache and reloads on next use. */
+export const unloadLocalEngine = async () => {
+  if (!localEngine) return;
+  const engine = localEngine;
+  setLoadedEngine(null, null);
+  try {
+    await engine.unload();
+  } catch (err) {
+    console.error('Failed to unload local AI engine', err);
+    throw err;
+  }
+};
+
+/** Stops the response currently being generated; a running stream ends early with the text produced so far. */
+export const stopGeneration = async () => {
+  if (!localEngine) return;
+  try {
+    await localEngine.interruptGenerate();
+  } catch (err) {
+    console.warn('Failed to interrupt generation', err);
+  }
+};
+
 /** Stops a running model download by reloading the app, which is the only clean way to abort WebLLM. */
 export const cancelLocalAiDownload = () => {
   if (isLocalEngineLoading) {
@@ -41,10 +84,12 @@ export const initLocalAiEngine = async () => {
 
     const { CreateMLCEngine } = await loadWebLlm();
     const modelToLoad = settingsStore.localModelId;
-    localEngine = await CreateMLCEngine(modelToLoad, { initProgressCallback });
-    currentEngineModelId = modelToLoad;
+    // Free the previous model's GPU memory before loading another one.
+    await unloadLocalEngine();
+    const engine = await CreateMLCEngine(modelToLoad, { initProgressCallback });
+    setLoadedEngine(engine, modelToLoad);
     settingsStore.markModelAsDownloaded(modelToLoad);
-    return localEngine;
+    return engine;
   } catch (err) {
     console.error('Failed to initialize local AI', err);
     uiStore.globalAiProgress = 0;
@@ -58,6 +103,7 @@ export const initLocalAiEngine = async () => {
 
 export const deleteLocalModel = async (modelId: string) => {
   try {
+    if (currentEngineModelId === modelId) await unloadLocalEngine();
     const { deleteModelAllInfoInCache } = await loadWebLlm();
     await deleteModelAllInfoInCache(modelId);
     useSettingsStore().removeDownloadedModel(modelId);
@@ -91,10 +137,11 @@ const ensureLocalEngine = async (): Promise<MLCEngine> => {
   return initLocalAiEngine();
 };
 
-export const askAI = async (prompt: string): Promise<string> => {
+export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
   const engine = await ensureLocalEngine();
   const reply = await engine.chat.completions.create({
     messages: [{ role: 'user', content: prompt }],
+    ...buildGenerationParams(options),
   });
   return reply.choices[0].message.content?.trim() || '';
 };
@@ -104,13 +151,14 @@ export interface ChatMessage {
   content: string;
 }
 
-export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGenerator<string, void, unknown> {
+export const chatAIStream = async function*(messages: ChatMessage[], options?: GenerationOptions): AsyncGenerator<string, void, unknown> {
   if (messages.length === 0) return;
 
   const engine = await ensureLocalEngine();
   const asyncChunkGenerator = await engine.chat.completions.create({
     messages,
-    stream: true
+    stream: true,
+    ...buildGenerationParams(options),
   });
 
   let fullText = '';
@@ -152,6 +200,6 @@ export const cleanAndParseTopicJSON = (rawOutput: string): unknown[] => {
 export const generateTopicJSON = async (prompt: string): Promise<unknown[]> => {
   const fullPrompt = prompt + `\n\nCRITICAL INSTRUCTION: You must output ONLY valid JSON. Do not include markdown formatting (like \`\`\`json), explanations, or any conversational filler. Just the raw JSON array containing the topic object.`;
 
-  const result = await askAI(fullPrompt);
+  const result = await askAI(fullPrompt, { temperature: TOPIC_JSON_TEMPERATURE });
   return cleanAndParseTopicJSON(result);
 };
