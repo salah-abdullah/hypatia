@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/pwa-icon.svg" alt="Hypatia Logo" width="110" height="110">
   <h1>Hypatia</h1>
-  <p><strong>An offline-first study app: flashcards, an AI tutor with three interchangeable engines, a focus timer and Kanban projects. It ships as a PWA and as an Android app with a native home-screen widget.</strong></p>
+  <p><strong>An offline-first study app: flashcards, an AI tutor that runs entirely on your device, a focus timer and Kanban projects. It ships as a PWA and as an Android app with a native home-screen widget.</strong></p>
 
   <p>
     <a href="https://github.com/salah-abdullah/hypatia/actions/workflows/ci.yml"><img src="https://github.com/salah-abdullah/hypatia/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
@@ -87,7 +87,7 @@ hypatia/
 │   ├── services/            # AI service, topic validation, widget card pool, project editor
 │   ├── store/               # Pinia stores: database, settings, projects, focus, stats, ui, modal
 │   ├── theme/               # Tailwind 4 theme tokens, dark mode
-│   ├── types/               # Domain models and global typings
+│   ├── types/               # Domain models
 │   ├── utils/               # Small helpers: ids, cloning, error messages
 │   └── views/               # Screens
 ├── tests/
