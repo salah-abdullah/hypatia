@@ -18,12 +18,12 @@
 
 ## Overview
 
-Hypatia started as a vocabulary flashcard app and grew into a small study suite. Everything runs on the device, with no backend and no account. The app works offline, and your data stays in your browser or phone unless you choose a cloud AI provider.
+Hypatia started as a vocabulary flashcard app and grew into a small study suite. Everything runs on the device, with no backend and no account. The app works offline, and your data, including everything sent to the AI, stays in your browser or phone.
 
 | | |
 | :--- | :--- |
 | **Flashcards** | Topic decks with per-card progress, a daily streak, and JSON backup/restore. |
-| **AI tutor** | Streaming chat and AI-assisted card generation. You pick the engine: an in-browser LLM, Chrome's built-in model, or Google Gemini. |
+| **AI tutor** | Streaming chat and AI-assisted card generation. It runs an in-browser LLM entirely on your device. |
 | **Focus timer** | Pomodoro timer with task list, notes, daily goal and session history. |
 | **Projects** | Drag-and-drop Kanban boards. |
 | **Android widget** | A home-screen widget that shows a flashcard. Cards viewed while the app is closed still count toward progress. |
@@ -33,14 +33,8 @@ Hypatia started as a vocabulary flashcard app and grew into a small study suite.
 
 These are the parts of the project I'd most like to talk through.
 
-### 1. One AI interface over three very different engines
-`src/services/ai.ts` exposes `askAI` (one-shot) and `chatAIStream` (an async generator the chat page consumes) and dispatches on the user's selected mode:
-
-- **Local:** WebGPU inference through `@mlc-ai/web-llm`. A single shared `MLCEngine` is created lazily and reused (reloading it is expensive), and download progress is pushed to a store that drives a global progress dialog. Downloaded models can be deleted from the cache in Settings.
-- **Chrome built-in AI:** `window.ai`, supporting both the `languageModel.create` API and the older `createTextSession` one.
-- **Cloud:** Google Gemini (`gemini-1.5-flash`) with a user-supplied API key.
-
-The mode is chosen by the user, not an automatic fallback chain. Privacy and cost are the user's call, so a failing cloud request never silently turns into a download of a multi-GB model.
+### 1. On-device AI only
+`src/services/ai.ts` exposes `askAI` (one-shot) and `chatAIStream` (an async generator the chat page consumes). All inference runs locally with WebGPU through `@mlc-ai/web-llm`. A single shared `MLCEngine` is created lazily and reused (reloading it is expensive), and download progress is pushed to a store that drives a global progress dialog. The SDK is loaded on first use, so it stays out of the main bundle. Downloaded models can be deleted from the cache in Settings. No prompt or card ever leaves the device.
 
 ### 2. Treating LLM output as untrusted input
 Small quantized models often return JSON wrapped in markdown fences, with comments, trailing commas, or chatty prose around it. `cleanAndParseTopicJSON` strips those artifacts before `JSON.parse`, and the result is shape-checked before it reaches any store. It is covered by unit tests in `tests/unit/ai.spec.ts`.
@@ -62,7 +56,7 @@ A PWA can't update an Android widget, so the project has a small native layer:
 - A custom Capacitor plugin (`TranslateIntentPlugin`) hands text to the system translate intent.
 
 ### 6. Validation at the boundaries
-JSON backups are validated before the database is cleared, the Gemini key lives only in user settings (never in source or env files), and the one place LLM output is rendered with `v-html` (chat) HTML-escapes the text before applying markdown.
+JSON backups are validated before the database is cleared, and the one place LLM output is rendered with `v-html` (chat) HTML-escapes the text before applying markdown.
 
 ## Tech stack
 
@@ -72,7 +66,7 @@ JSON backups are validated before the database is cleared, the Gemini key lives 
 | **State & i18n** | Pinia, vue-i18n, VueUse |
 | **Language & build** | TypeScript, Vite, vue-tsc |
 | **Native** | Capacitor 8 (Android, Preferences, Haptics, Status Bar, App, Keyboard), custom Java widget and plugin |
-| **AI** | `@mlc-ai/web-llm` (WebGPU), Chrome `window.ai`, `@google/generative-ai` |
+| **AI** | `@mlc-ai/web-llm` (WebGPU) |
 | **Offline** | localForage (IndexedDB), `vite-plugin-pwa` service worker |
 | **Drag & drop** | vuedraggable / SortableJS |
 | **Quality** | Vitest + Vue Test Utils, Cypress, ESLint, GitHub Actions |
@@ -90,13 +84,14 @@ hypatia/
 │   ├── data/topics/         # Seed decks (JSON)
 │   ├── locales/             # en.json, de.json
 │   ├── router/              # Tabs (dashboard, library, chat, focus, projects, settings) + full-screen editors
-│   ├── services/            # AI service, project editor
+│   ├── services/            # AI service, topic validation, widget card pool, project editor
 │   ├── store/               # Pinia stores: database, settings, projects, focus, stats, ui, modal
 │   ├── theme/               # Tailwind 4 theme tokens, dark mode
 │   ├── types/               # Domain models and global typings
+│   ├── utils/               # Small helpers: ids, cloning, error messages
 │   └── views/               # Screens
 ├── tests/
-│   ├── unit/                # Vitest: AI output parser, settings
+│   ├── unit/                # Vitest: AI output parser, topic validation, widget pool, settings
 │   └── e2e/                 # Cypress
 ├── capacitor.config.ts
 └── vite.config.ts
@@ -104,7 +99,7 @@ hypatia/
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+ (what CI uses) and npm. Android Studio is only needed for native builds.
+**Prerequisites:** Node.js 22+ (what CI uses) and npm. Android Studio is only needed for native builds.
 
 ```bash
 git clone https://github.com/salah-abdullah/hypatia.git
@@ -124,9 +119,7 @@ npm run dev            # http://localhost:5173
 CI runs lint, build and unit tests on every push and pull request to `master`.
 
 ### Using the AI features
-- **Local:** choose a model in Settings. It downloads once and is cached. This needs a WebGPU-capable browser.
-- **Chrome built-in:** needs a Chrome version with the Prompt API enabled.
-- **Cloud:** paste your own Gemini API key in Settings. It is stored only on your device.
+Choose a model in Settings. It downloads once and is cached. This needs a WebGPU-capable browser.
 
 ### Android build
 ```bash
@@ -136,9 +129,8 @@ npx cap open android
 ```
 
 ## Known limitations and next steps
-- Unit tests currently cover the AI output parser and settings; the stores and the backup import/export path are the next candidates.
+- Unit tests cover the AI output parser, topic and backup validation, the widget card pool and settings; the database store itself is the next candidate.
 - The Android application id is still the Ionic default (`io.ionic.starter`).
-- The Gemini model name is hard-coded in `ai.ts`. Moving it into settings would make it easier to follow model updates.
 - Large card lists are rendered without virtualization.
 
 ## License

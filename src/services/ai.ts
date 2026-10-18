@@ -1,13 +1,9 @@
 import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
-import { getErrorMessage } from '@/utils/error';
 
-const GEMINI_MODEL = 'gemini-3.8-flash';
-
-// Both SDKs are large; load them on first use so they stay out of the main bundle.
+// The SDK is large; load it on first use so it stays out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
-const loadGemini = () => import('@google/genai');
 
 export const listLocalModels = async () => (await loadWebLlm()).prebuiltAppConfig.model_list;
 
@@ -85,36 +81,6 @@ export const syncDownloadedModels = async () => {
   }
 };
 
-const getGeminiClient = async () => {
-  const { geminiApiKey } = useSettingsStore();
-  if (!geminiApiKey) {
-    throw new Error('Gemini API key is not set. Please configure it in settings.');
-  }
-  const { GoogleGenAI } = await loadGemini();
-  return new GoogleGenAI({ apiKey: geminiApiKey });
-};
-
-// Re-throws Gemini errors with the API key stripped, since messages end up in UI alerts.
-const redactGeminiError = (e: unknown): Error => {
-  const { geminiApiKey } = useSettingsStore();
-  const message = getErrorMessage(e);
-  return new Error(geminiApiKey ? message.split(geminiApiKey).join('[redacted]') : message);
-};
-
-const createChromeSession = async () => {
-  const ai = window.ai;
-  if (!ai) {
-    throw new Error('Chrome Built-in AI is not supported in this browser. Please enable the required chrome://flags or use a different AI engine.');
-  }
-  try {
-    if (ai.languageModel?.create) return await ai.languageModel.create();
-    if (ai.createTextSession) return await ai.createTextSession();
-  } catch (e) {
-    throw new Error(`Failed to initialize Chrome AI: ${getErrorMessage(e)}`);
-  }
-  throw new Error('Chrome AI API found but session creation failed.');
-};
-
 // Returns the shared engine, loading it from the on-disk cache if it is downloaded but not in GPU memory.
 const ensureLocalEngine = async (): Promise<MLCEngine> => {
   const settingsStore = useSettingsStore();
@@ -126,24 +92,6 @@ const ensureLocalEngine = async (): Promise<MLCEngine> => {
 };
 
 export const askAI = async (prompt: string): Promise<string> => {
-  const { aiMode } = useSettingsStore();
-
-  if (aiMode === 'cloud') {
-    const ai = await getGeminiClient();
-    try {
-      const response = await ai.models.generateContent({ model: GEMINI_MODEL, contents: prompt });
-      return (response.text ?? '').trim();
-    } catch (e) {
-      throw redactGeminiError(e);
-    }
-  }
-
-  if (aiMode === 'chrome') {
-    const session = await createChromeSession();
-    const reply = await session.prompt(prompt);
-    return reply.trim();
-  }
-
   const engine = await ensureLocalEngine();
   const reply = await engine.chat.completions.create({
     messages: [{ role: 'user', content: prompt }],
@@ -158,44 +106,6 @@ export interface ChatMessage {
 
 export const chatAIStream = async function*(messages: ChatMessage[]): AsyncGenerator<string, void, unknown> {
   if (messages.length === 0) return;
-  const { aiMode } = useSettingsStore();
-
-  if (aiMode === 'cloud') {
-    const lastMessage = messages[messages.length - 1];
-    const ai = await getGeminiClient();
-    const chat = ai.chats.create({
-      model: GEMINI_MODEL,
-      history: messages.slice(0, -1).map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      })),
-    });
-
-    try {
-      let fullText = '';
-      for await (const chunk of await chat.sendMessageStream({ message: lastMessage.content })) {
-        fullText += chunk.text ?? '';
-        yield fullText;
-      }
-    } catch (e) {
-      throw redactGeminiError(e);
-    }
-    return;
-  }
-
-  if (aiMode === 'chrome') {
-    const session = await createChromeSession();
-    const transcript = messages.map(m => {
-      if (m.role === 'system') return `System Instruction: ${m.content}`;
-      if (m.role === 'user') return `User: ${m.content}`;
-      return `Assistant: ${m.content}`;
-    }).join('\n\n') + '\n\nAssistant:';
-
-    // Fallback to non-streaming for Chrome AI since promptStreaming is still unstable across flags
-    const reply = await session.prompt(transcript);
-    yield reply.trim();
-    return;
-  }
 
   const engine = await ensureLocalEngine();
   const asyncChunkGenerator = await engine.chat.completions.create({

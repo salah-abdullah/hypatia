@@ -3,22 +3,8 @@
     <!-- AI Configuration -->
     <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
       <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.ai_engine') }}</h2>
-      
-      <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-        <AppButton class="flex-1" :variant="aiMode === 'cloud' ? 'primary' : 'subtle'" @click="setAiMode('cloud')">{{ $t('settings.cloud') }}</AppButton>
-        <AppButton class="flex-1" :variant="aiMode === 'local' ? 'primary' : 'subtle'" @click="setAiMode('local')">{{ $t('settings.local') }}</AppButton>
-        <AppButton class="flex-1" :variant="aiMode === 'chrome' ? 'primary' : 'subtle'" @click="setAiMode('chrome')">{{ $t('settings.chrome') }}</AppButton>
-      </div>
 
-      <div v-if="aiMode === 'cloud'" class="flex flex-col gap-2 mb-2">
-        <div class="flex flex-col">
-          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Gemini API Key</label>
-          <input type="password" v-model="localGeminiKey" @change="saveGeminiKey" placeholder="Paste your free API key here" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'" />
-          <p class="text-[0.85rem] mt-1" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Get a free key from Google AI Studio. Stored securely on your device.</p>
-        </div>
-      </div>
-
-      <div v-if="aiMode === 'local'" class="flex flex-col gap-2 mb-2">
+      <div class="flex flex-col gap-2 mb-2">
         <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
           <div class="mb-3 mt-2">
             <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Local Model</span>
@@ -84,24 +70,6 @@
         </div>
       </div>
 
-      <div v-if="aiMode === 'chrome'" class="flex flex-col gap-2 mb-2">
-        <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
-          <div v-if="isChromeAiAvailable" class="bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/30 mb-3">
-            <p class="text-emerald-500 font-semibold m-0 mb-1 text-[0.95rem]">✅ Chrome AI Detected</p>
-            <p class="m-0 text-[0.85rem]" :class="isDarkMode ? 'text-slate-300' : 'text-slate-700'">Your browser is configured correctly! You can now use Chrome's built-in AI offline.</p>
-          </div>
-          <div v-else class="bg-red-500/10 p-3 rounded-xl border border-red-500/30 mb-3">
-            <p class="text-red-500 font-semibold m-0 mb-1 text-[0.95rem]">⚠️ Chrome AI Not Found</p>
-            <p class="m-0 text-[0.85rem]" :class="isDarkMode ? 'text-slate-300' : 'text-slate-700'">This feature requires Google Chrome with experimental flags enabled.</p>
-          </div>
-          
-          <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'"><strong>How to enable on Android/Desktop:</strong><br/>
-          1. Open Chrome and navigate to <code class="bg-slate-200 dark:bg-slate-700 px-1 py-0.5 rounded text-indigo-500">chrome://flags</code><br/>
-          2. Enable <strong>Prompt API for Gemini Nano</strong><br/>
-          3. Enable <strong>Enables optimization guide on device</strong> (set to BypassPerfRequirement)<br/>
-          4. Relaunch Chrome</p>
-        </div>
-      </div>
     </div>
 
     <!-- AI Topic Generator -->
@@ -170,8 +138,8 @@ import { useUIStore } from '@/store/ui';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
-const { isDarkMode, aiMode, geminiApiKey, localModelId, downloadedModels, frontLanguage, backLanguages } = storeToRefs(settingsStore);
-const { setAiMode, setGeminiApiKey, setLocalModelId, availableLanguages } = settingsStore;
+const { isDarkMode, localModelId, downloadedModels, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+const { setLocalModelId, availableLanguages } = settingsStore;
 
 const router = useRouter();
 const uiStore = useUIStore();
@@ -369,11 +337,6 @@ const copyPrompt = async () => {
 };
 
 const generateTopic = async () => {
-  if (aiMode.value === 'cloud' && !geminiApiKey.value) {
-    alert('Please configure your Gemini API Key first.');
-    return;
-  }
-  
   if (promptCount.value > 20) {
     const proceed = confirm(`You requested ${promptCount.value} cards. Generating a large number of cards can take a very long time and the AI may hit output limits, resulting in errors. It is recommended to generate 10-20 cards at a time. Do you want to proceed anyway?`);
     if (!proceed) return;
@@ -396,11 +359,6 @@ const generateTopic = async () => {
   } finally {
     isGlobalGenerating.value = false;
   }
-};
-
-const localGeminiKey = ref(geminiApiKey.value);
-const saveGeminiKey = () => {
-  setGeminiApiKey(localGeminiKey.value);
 };
 
 const isCurrentModelDownloaded = computed(() => {
@@ -433,8 +391,4 @@ const handleDeleteLocalModel = async (modelId: string) => {
     }
   }
 };
-
-const isChromeAiAvailable = computed(() => {
-  return !!window.ai;
-});
 </script>

@@ -46,7 +46,7 @@ Before marking code complete:
 - User input handling and JSON backup import (`importDatabase`)
 - Rendering LLM output or user content (`v-html`)
 - IndexedDB / localStorage / Capacitor Preferences writes
-- External API calls (Gemini) and API-key handling
+- Loading or deleting local WebLLM models
 - Native Android code and Capacitor plugins
 
 ## Review Severity Levels

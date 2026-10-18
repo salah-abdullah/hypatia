@@ -238,7 +238,7 @@ const TranslateIntent = registerPlugin<any>('TranslateIntent');
 
 const route = useRoute();
 const settingsStore = useSettingsStore();
-const { frontLanguage, backLanguages, isDarkMode, aiMode, geminiApiKey, globalCardFilter, globalCardSort } = storeToRefs(settingsStore);
+const { frontLanguage, backLanguages, isDarkMode, globalCardFilter, globalCardSort } = storeToRefs(settingsStore);
 const { setGlobalCardSort, availableLanguages } = settingsStore;
 
 const router = useRouter();
@@ -402,10 +402,6 @@ const showSortMenu = ref(false);
 // const isGeneratingAi = ref<Record<string, boolean>>({}); // removed for global state
 
 const generateAiExample = async (lang: string) => {
-  if (aiMode.value === 'cloud' && !geminiApiKey.value) {
-    alert("Please set your Gemini API Key in Settings first.");
-    return;
-  }
   if (isGlobalGenerating.value) return;
   if (!currentCard.value || !currentCard.value.words) return;
   try {

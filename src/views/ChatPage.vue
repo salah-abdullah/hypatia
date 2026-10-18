@@ -79,31 +79,10 @@
               <div class="absolute bottom-[calc(100%+12px)] left-0 min-w-[260px] bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border border-slate-200/60 dark:border-slate-700/60 p-2.5 opacity-0 invisible translate-y-4 scale-95 origin-bottom-left transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="{ 'opacity-100 visible translate-y-0 scale-100': isDropdownOpen }">
                 <div class="text-[0.7rem] font-black uppercase text-slate-400 py-2 px-3.5 tracking-wider">{{ $t('chat.select_ai') }}</div>
                 
-                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('cloud')" :class="{ 'opacity-50 cursor-not-allowed': !geminiApiKey, 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === 'cloud' }">
-                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-sky-500/10 shadow-sm">☁️</div>
-                  <div class="flex flex-col">
-                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === 'cloud' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ $t('settings.cloud') }}</span>
-                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-if="!geminiApiKey">{{ $t('chat.key_required') }}</span>
-                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-else>{{ $t('chat.fast_intelligent') }}</span>
-                  </div>
-                </div>
-                
-                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" @click="selectAi('chrome')" :class="{ 'opacity-50 cursor-not-allowed': !isChromeAiAvailable, 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === 'chrome' }">
-                  <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-emerald-500/10 shadow-sm">🌐</div>
-                  <div class="flex flex-col">
-                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === 'chrome' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ $t('chat.chrome_native') }}</span>
-                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-if="!isChromeAiAvailable">{{ $t('chat.not_available') }}</span>
-                    <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5" v-else>{{ $t('chat.zero_latency') }}</span>
-                  </div>
-                </div>
-
-                <div class="h-px bg-slate-100 dark:bg-slate-700/50 my-2.5 mx-2"></div>
-                <div class="text-[0.7rem] font-black uppercase text-slate-400 py-2 px-3.5 tracking-wider">{{ $t('chat.local_models') }}</div>
-                
-                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" v-for="model in downloadedModels" :key="model" @click="selectAi(model)" :class="{ 'bg-blue-500/10 text-blue-600 dark:text-blue-400': currentDropdownValue === model }">
+                <div class="flex items-center gap-3.5 p-3 rounded-xl cursor-pointer transition-all duration-150 hover:not-[.opacity-50]:bg-slate-50 dark:hover:not-[.opacity-50]:bg-slate-700" v-for="model in downloadedModels" :key="model" @click="selectAi(model)" :class="{ 'bg-blue-500/10 text-blue-600 dark:text-blue-400': localModelId === model }">
                   <div class="flex items-center justify-center w-10 h-10 rounded-xl text-[1.3rem] bg-violet-500/10 shadow-sm">💻</div>
                   <div class="flex flex-col">
-                    <span class="text-[0.95rem] font-bold" :class="currentDropdownValue === model ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ formatModelName(model) }}</span>
+                    <span class="text-[0.95rem] font-bold" :class="localModelId === model ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-slate-50'">{{ formatModelName(model) }}</span>
                     <span class="text-[0.8rem] text-slate-500 font-medium leading-[1.3] mt-0.5">{{ $t('chat.runs_on_device') }}</span>
                   </div>
                 </div>
@@ -161,42 +140,17 @@ import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
-const { aiMode, downloadedModels, localModelId, geminiApiKey, isDarkMode } = storeToRefs(settingsStore);
-const { setAiMode, setLocalModelId } = settingsStore;
+const { downloadedModels, localModelId, isDarkMode } = storeToRefs(settingsStore);
+const { setLocalModelId } = settingsStore;
 
-
-const isChromeAiAvailable = computed(() => {
-  return !!window.ai;
-});
-
-const currentDropdownValue = ref(aiMode.value === 'local' ? localModelId.value : aiMode.value);
 const isDropdownOpen = ref(false);
 
-const currentAiIcon = computed(() => {
-  if (currentDropdownValue.value === 'cloud') return '☁️';
-  if (currentDropdownValue.value === 'chrome') return '🌐';
-  return '💻';
-});
+const currentAiIcon = '💻';
+const currentAiName = computed(() => formatModelName(localModelId.value));
 
-const currentAiName = computed(() => {
-  if (currentDropdownValue.value === 'cloud') return $t('settings.cloud');
-  if (currentDropdownValue.value === 'chrome') return $t('chat.chrome_native');
-  return formatModelName(currentDropdownValue.value);
-});
-
-const selectAi = (val: string) => {
-  if (val === 'cloud' && !geminiApiKey.value) return;
-  if (val === 'chrome' && !isChromeAiAvailable.value) return;
-  
-  currentDropdownValue.value = val;
+const selectAi = (modelId: string) => {
   isDropdownOpen.value = false;
-  
-  if (val === 'cloud' || val === 'chrome') {
-    setAiMode(val);
-  } else {
-    setAiMode('local');
-    setLocalModelId(val);
-  }
+  setLocalModelId(modelId);
 };
 
 const formatModelName = (id: string) => {

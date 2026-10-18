@@ -26,16 +26,14 @@ describe('Settings & App State Management', () => {
     expect(store.isDarkMode).toBe(false);
   });
 
-  it('allows switching between cloud, local WebGPU, and Chrome AI modes', () => {
-    const store = useSettingsStore();
-    store.setAiMode('local');
-    expect(store.aiMode).toBe('local');
+  it('removes leftover cloud/Chrome AI settings, including a stored Gemini key', () => {
+    localStorage.setItem('aiMode', 'cloud');
+    localStorage.setItem('geminiApiKey', 'secret');
 
-    store.setAiMode('cloud');
-    expect(store.aiMode).toBe('cloud');
+    useSettingsStore();
 
-    store.setAiMode('chrome');
-    expect(store.aiMode).toBe('chrome');
+    expect(localStorage.getItem('aiMode')).toBeNull();
+    expect(localStorage.getItem('geminiApiKey')).toBeNull();
   });
 
   it('updates global card filtering preferences', () => {

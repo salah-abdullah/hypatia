@@ -42,12 +42,9 @@ Every JSON file in `src/data/topics/` is loaded with `import.meta.glob` and seed
 Java sources in `android/app/src/main/java/io/ionic/starter/` (`VocabularyWidgetProvider`, `VocabularyWidgetFactory`, `VocabularyWidgetService`, and the custom `TranslateIntentPlugin` used from `Flashcard.vue` via `registerPlugin('TranslateIntent')`). The web side writes the widget's word/definition/pool via `updateNativeWidget()` in `database.ts`; the widget records cards viewed while the app is closed into `widget_view_queue`, which `processWidgetViews()` drains on load to bump `learnedCount` and the streak. The Preferences key names in `src/constants.ts` (`WIDGET_KEYS`) are hard-coded as string literals in the Java files — change both sides together. The app id is still `io.ionic.starter`.
 
 ### AI service (`src/services/ai.ts`)
-`askAI` (one-shot) and `chatAIStream` (async generator for the chat page) dispatch on `settingsStore.aiMode`:
-- `cloud` — Google Gemini (`gemini-1.5-flash`), requires `geminiApiKey` from settings.
-- `chrome` — Chrome built-in AI via `window.ai` (handles both the `languageModel.create` and older `createTextSession` APIs; typed in `src/types/global.d.ts`).
-- local — WebGPU via `@mlc-ai/web-llm`; a single shared `MLCEngine` is lazily created by `initLocalAiEngine()` for `settingsStore.localModelId`, with download progress pushed to `useUIStore()` (shown by `GlobalProgressAlert.vue`).
+`askAI` (one-shot) and `chatAIStream` (async generator for the chat page) run only on-device: WebGPU via `@mlc-ai/web-llm` (dynamically imported on first use). A single shared `MLCEngine` is lazily created by `initLocalAiEngine()` for `settingsStore.localModelId`, with download progress pushed to `useUIStore()` (shown by `GlobalProgressAlert.vue`). There are no cloud or Chrome built-in AI modes (they were removed); the settings store deletes their old `aiMode` / `geminiApiKey` localStorage keys.
 
-The mode is user-selected, not an automatic fallback chain. `cleanAndParseTopicJSON` sanitizes LLM output (markdown fences, comments, trailing commas, surrounding prose) before `JSON.parse`; it is the main unit-tested function (`tests/unit/ai.spec.ts`).
+`cleanAndParseTopicJSON` sanitizes LLM output (markdown fences, comments, trailing commas, surrounding prose) before `JSON.parse`; it is the main unit-tested function (`tests/unit/ai.spec.ts`).
 
 ### Styling & i18n
 Tailwind 4 is configured in CSS (`src/theme/variables.css`: `@theme` brand colors, `dark` custom variant keyed to the `.dark` class, matching Ionic's `dark.class.css` palette). Recent work migrates component styles to Tailwind utilities. UI strings live in `src/locales/{en,de}.json` (vue-i18n, Composition API mode, `globalInjection`) — add keys to both files.

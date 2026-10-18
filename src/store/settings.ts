@@ -120,8 +120,11 @@ const themeMode = useLocalStorage('themeMode', 'auto');
 const isDarkMode = ref(false);
 const userName = useLocalStorage('userName', 'Hypatia User');
 
-const aiMode = useLocalStorage<'cloud' | 'local' | 'chrome'>('aiMode', 'cloud');
-const geminiApiKey = useLocalStorage('geminiApiKey', '');
+// Cloud (Gemini) and Chrome built-in AI were removed; only on-device WebLLM remains.
+// Drop their leftover keys so a stored API key does not linger on the device.
+localStorage.removeItem('aiMode');
+localStorage.removeItem('geminiApiKey');
+
 const localModelId = useLocalStorage('localModelId', 'gemma-2b-it-q4f32_1-MLC');
 const downloadedModels = useLocalStorage<string[]>('downloadedModels', []);
 const globalCardFilter = useLocalStorage('globalCardFilter', 'all');
@@ -159,10 +162,8 @@ const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;
 const setLocalModelId = (modelId: string) => localModelId.value = modelId;
 const markModelAsDownloaded = (modelId: string) => { if (!downloadedModels.value.includes(modelId)) downloadedModels.value.push(modelId); };
 const removeDownloadedModel = (modelId: string) => { downloadedModels.value = downloadedModels.value.filter(id => id !== modelId); };
-const setAiMode = (mode: 'cloud' | 'local' | 'chrome') => aiMode.value = mode;
 const setGlobalCardFilter = (filter: string) => globalCardFilter.value = filter;
 const setGlobalCardSort = (sort: string) => globalCardSort.value = sort;
-const setGeminiApiKey = (key: string) => geminiApiKey.value = key;
 
 // Function to update the actual dark mode state based on settings and system
 const updateTheme = () => {
@@ -241,8 +242,6 @@ const toggleBackLanguage = (code: string) => {
     themeMode,
     isDarkMode,
     userName,
-    aiMode,
-    geminiApiKey,
     localModelId,
     downloadedModels,
     globalCardFilter,
@@ -257,10 +256,8 @@ const toggleBackLanguage = (code: string) => {
     setLocalModelId,
     markModelAsDownloaded,
     removeDownloadedModel,
-    setAiMode,
     setGlobalCardFilter,
     setGlobalCardSort,
-    setGeminiApiKey,
     setThemeMode,
     setFrontLanguage,
     setAppLanguage,

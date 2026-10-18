@@ -8,11 +8,11 @@ Hypatia is a client-only, offline-first app (no backend). The relevant risks are
 
 ## Checks before any commit
 
-- [ ] No hardcoded secrets — the Gemini API key comes only from user settings, never from source or `.env` committed to git
+- [ ] No hardcoded secrets
 - [ ] No `v-html` with LLM output, imported backups or user-entered card text unless sanitized
 - [ ] LLM output parsed via `cleanAndParseTopicJSON` and shape-checked before entering stores
 - [ ] Imported JSON backups validated before `localforage.clear()` runs
-- [ ] Error messages/toasts don't echo the API key or raw stack traces
+- [ ] Error messages/toasts don't echo raw stack traces
 
 ## Secret Management
 
