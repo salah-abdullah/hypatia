@@ -143,11 +143,17 @@ const ensureLocalEngine = async (): Promise<MLCEngine> => {
   return initLocalAiEngine();
 };
 
+const applyDefaultMaxTokens = (options?: GenerationOptions): GenerationOptions => {
+  const { aiMaxTokens } = useSettingsStore();
+  if (options?.maxTokens !== undefined || !aiMaxTokens) return options ?? {};
+  return { ...options, maxTokens: aiMaxTokens };
+};
+
 export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
   const engine = await ensureLocalEngine();
   const reply = await engine.chat.completions.create({
     messages: [{ role: 'user', content: prompt }],
-    ...buildGenerationParams(options),
+    ...buildGenerationParams(applyDefaultMaxTokens(options)),
   });
   return reply.choices[0].message.content?.trim() || '';
 };
@@ -164,7 +170,7 @@ export const chatAIStream = async function*(messages: ChatMessage[], options?: G
   const asyncChunkGenerator = await engine.chat.completions.create({
     messages,
     stream: true,
-    ...buildGenerationParams(options),
+    ...buildGenerationParams(applyDefaultMaxTokens(options)),
   });
 
   let fullText = '';

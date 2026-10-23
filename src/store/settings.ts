@@ -130,6 +130,8 @@ const downloadedModels = useLocalStorage<string[]>('downloadedModels', []);
 const globalCardFilter = useLocalStorage('globalCardFilter', 'all');
 const globalCardSort = useLocalStorage('globalCardSort', 'default');
 const studyMode = useLocalStorage<'standard' | 'srs'>('studyMode', 'standard');
+// 0 = let the model decide (no cap). Any positive value caps tokens per response for faster output.
+const aiMaxTokens = useLocalStorage('aiMaxTokens', 0);
 const quickReviewTopics = useLocalStorage<string[]>('quickReviewTopics', []);
 const quickPracticeHoverReveal = useLocalStorage('quickPracticeHoverReveal', true);
 
@@ -157,6 +159,7 @@ migrateLegacyDashboardLayout();
 const dashboardLayoutLeft = useLocalStorage<{id: string}[]>('dashboardLayoutLeft', [{id:'quick-practice'}, {id:'insights'}, {id:'pipeline'}]);
 const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRight', [{id:'topic-mastery'}]);
 
+const setAiMaxTokens = (val: number) => { aiMaxTokens.value = val; };
 const setQuickPracticeHoverReveal = (val: boolean) => quickPracticeHoverReveal.value = val;
 const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;
 const setLocalModelId = (modelId: string) => localModelId.value = modelId;
@@ -247,11 +250,13 @@ const toggleBackLanguage = (code: string) => {
     globalCardFilter,
     globalCardSort,
     studyMode,
+    aiMaxTokens,
     quickReviewTopics,
     dashboardLayoutLeft,
     dashboardLayoutRight,
     quickPracticeHoverReveal,
     setQuickPracticeHoverReveal,
+    setAiMaxTokens,
     setStudyMode,
     setLocalModelId,
     markModelAsDownloaded,

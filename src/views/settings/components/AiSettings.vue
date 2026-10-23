@@ -51,6 +51,24 @@
             </ion-content>
           </ion-modal>
         
+          <!-- Response length / speed control -->
+          <div class="mb-3 mt-2">
+            <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Response Speed</span>
+            <div class="flex gap-2">
+              <button
+                v-for="preset in maxTokenPresets" :key="preset.value"
+                class="flex-1 py-2 px-1 rounded-xl text-[0.78rem] font-semibold border transition-colors"
+                :class="aiMaxTokens === preset.value
+                  ? 'bg-blue-500 text-white border-blue-500'
+                  : isDarkMode ? 'bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-500' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'"
+                @click="settingsStore.setAiMaxTokens(preset.value)"
+              >{{ preset.label }}</button>
+            </div>
+            <p class="text-[0.78rem] mt-2 mb-0" :class="isDarkMode ? 'text-slate-500' : 'text-slate-400'">
+              {{ currentPresetHint }}
+            </p>
+          </div>
+
           <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.</p>
           
           <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
@@ -132,6 +150,7 @@
 <script setup lang="ts">
 import { getErrorMessage } from '@/utils/error';
 import { ref, computed, onMounted } from 'vue';
+
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonList, IonLabel, IonItem, IonSearchbar } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -145,8 +164,21 @@ import { useUIStore } from '@/store/ui';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
-const { isDarkMode, localModelId, downloadedModels, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+const { isDarkMode, localModelId, downloadedModels, frontLanguage, backLanguages, aiMaxTokens } = storeToRefs(settingsStore);
 const { setLocalModelId, availableLanguages } = settingsStore;
+
+const maxTokenPresets = [
+  { label: 'Fastest\n256', value: 256 },
+  { label: 'Fast\n512', value: 512 },
+  { label: 'Balanced\n1024', value: 1024 },
+  { label: 'Full\n∞', value: 0 },
+];
+
+const currentPresetHint = computed(() => {
+  const v = aiMaxTokens.value;
+  if (v === 0) return 'No cap — model generates until done. Slowest but most complete.';
+  return `Stops after ${v} tokens (~${Math.round(v * 0.75)} words). Faster responses.`;
+});
 
 const router = useRouter();
 const uiStore = useUIStore();
