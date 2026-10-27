@@ -7,7 +7,7 @@
       <div class="flex flex-col gap-2 mb-2">
         <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
           <div class="mb-3 mt-2">
-            <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Local Model</span>
+            <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.local_model') }}</span>
             <button class="flex w-full mt-1 justify-between items-center p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" @click="isModelModalOpen = true">
               <span class="font-medium text-[0.95rem]">{{ formatModelLabel(selectedLocalModel) }}</span>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -18,13 +18,13 @@
           <ion-modal :is-open="isModelModalOpen" @didDismiss="isModelModalOpen = false">
             <ion-header class="ion-no-border">
               <ion-toolbar>
-                <ion-title>Select AI Model</ion-title>
+                <ion-title>{{ $t('settings.select_ai_model') }}</ion-title>
                 <ion-buttons slot="end">
-                  <ion-button @click="isModelModalOpen = false">Close</ion-button>
+                  <ion-button @click="isModelModalOpen = false">{{ $t('settings.close') }}</ion-button>
                 </ion-buttons>
               </ion-toolbar>
               <ion-toolbar>
-                <ion-searchbar v-model="modelSearchQuery" placeholder="Search models (e.g., Llama, Qwen)"></ion-searchbar>
+                <ion-searchbar v-model="modelSearchQuery" :placeholder="$t('settings.search_models_ph')"></ion-searchbar>
               </ion-toolbar>
             </ion-header>
             <ion-content>
@@ -45,7 +45,7 @@
                   </ion-label>
                 </ion-item>
                 <ion-item v-if="filteredLocalModels.length === 0">
-                  <ion-label color="medium">No models found.</ion-label>
+                  <ion-label color="medium">{{ $t('settings.no_models_found') }}</ion-label>
                 </ion-item>
               </ion-list>
             </ion-content>
@@ -53,7 +53,7 @@
         
           <!-- Response length / speed control -->
           <div class="mb-3 mt-2">
-            <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Response Speed</span>
+            <span class="block text-[0.85rem] font-bold uppercase tracking-wider mb-2" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.response_speed') }}</span>
             <div class="flex gap-2">
               <button
                 v-for="preset in maxTokenPresets" :key="preset.value"
@@ -69,11 +69,11 @@
             </p>
           </div>
 
-          <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.</p>
-          
+          <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.download_model_hint') }}</p>
+
           <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            {{ isCurrentModelDownloaded ? 'Model Downloaded & Ready' : (isDownloadingModel ? 'Starting Download...' : 'Download Local Model') }}
+            {{ isCurrentModelDownloaded ? $t('settings.model_ready') : (isDownloadingModel ? $t('settings.starting_download') : $t('settings.download_model')) }}
           </AppButton>
 
           <div v-if="loadedLocalModelId" class="flex justify-between items-center gap-3 mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
@@ -84,7 +84,7 @@
           </div>
 
           <div v-if="downloadedModels.length > 0" class="mt-6">
-            <h3 class="text-[0.95rem] font-semibold mb-2" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">Installed Models</h3>
+            <h3 class="text-[0.95rem] font-semibold mb-2" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">{{ $t('settings.installed_models') }}</h3>
             <div class="flex justify-between items-center bg-slate-100 dark:bg-slate-800 p-2 px-3 rounded-lg mb-1.5" v-for="model in downloadedModels" :key="model">
               <span class="text-[0.85rem] font-medium" :class="isDarkMode ? 'text-slate-200' : 'text-slate-800'">{{ model }}</span>
               <AppButton variant="danger-subtle" size="sm" icon title="Delete model" aria-label="Delete model" @click="handleDeleteLocalModel(model)" :loading="isDeletingModel === model">
@@ -101,33 +101,33 @@
     <div class="flex flex-col gap-6 p-8 rounded-3xl transition-colors duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
       <h2 class="text-[1.2rem] font-bold m-0 transition-colors duration-300" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.ai_generator') }}</h2>
       <p class="text-[0.85rem] mb-4 mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">
-        Customize your deck generation below. You can automatically generate the topic using your configured AI engine, or copy the prompt to use externally.
+        {{ $t('settings.generator_hint') }}
       </p>
 
       <div class="flex flex-col gap-2 mb-3">
         <div class="flex flex-col">
-          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Topic to Generate</label>
-          <input type="text" v-model="promptTopic" placeholder="e.g. Common Travel Phrases" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'" />
+          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.topic_to_generate') }}</label>
+          <input type="text" v-model="promptTopic" :placeholder="$t('settings.topic_to_generate_ph')" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'" />
         </div>
       </div>
       
       <div class="flex flex-col gap-2 mb-3">
         <div class="flex flex-col">
-          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Description / Extra Instructions (Optional)</label>
-          <textarea v-model="promptDescription" placeholder="e.g. Focus on formal language, include slang, etc." rows="2" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500 resize-y min-h-[80px]" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'"></textarea>
+          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.description_optional') }}</label>
+          <textarea v-model="promptDescription" :placeholder="$t('settings.description_optional_ph')" rows="2" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500 resize-y min-h-[80px]" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'"></textarea>
         </div>
       </div>
 
       <div class="flex flex-col gap-2 mb-4">
         <div class="flex flex-col">
-          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">Number of Cards</label>
+          <label class="font-semibold mb-2" :class="isDarkMode ? 'text-slate-50' : 'text-slate-900'">{{ $t('settings.number_of_cards') }}</label>
           <input type="number" v-model="promptCount" min="1" max="500" placeholder="100" class="w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500" :class="isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-100 border-transparent text-slate-900'" />
         </div>
       </div>
 
       <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-        <AppButton class="flex-1" :variant="promptType === 'language' ? 'primary' : 'subtle'" @click="promptType = 'language'">Language Deck</AppButton>
-        <AppButton class="flex-1" :variant="promptType === 'general' ? 'primary' : 'subtle'" @click="promptType = 'general'">General Deck</AppButton>
+        <AppButton class="flex-1" :variant="promptType === 'language' ? 'primary' : 'subtle'" @click="promptType = 'language'">{{ $t('settings.language_deck') }}</AppButton>
+        <AppButton class="flex-1" :variant="promptType === 'general' ? 'primary' : 'subtle'" @click="promptType = 'general'">{{ $t('settings.general_deck') }}</AppButton>
       </div>
       
       <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -135,7 +135,7 @@
         <div class="flex gap-2 mt-2">
           <AppButton class="flex-[2]" @click="generateTopic" :disabled="isGlobalGenerating" :loading="isGlobalGenerating">
             <svg v-if="!isGlobalGenerating" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-            {{ isGlobalGenerating ? 'Generating...' : 'Generate Automatically' }}
+            {{ isGlobalGenerating ? $t('settings.generating') : $t('settings.generate_auto') }}
           </AppButton>
           <AppButton class="flex-1" variant="ghost" @click="copyPrompt" :disabled="isGlobalGenerating">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>

@@ -138,19 +138,21 @@ import { getErrorMessage } from '@/utils/error';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import { ref, nextTick, computed } from 'vue';
-import { 
+import {
   IonPage, IonContent,
-  IonFooter, IonIcon 
+  IonFooter, IonIcon
 } from '@ionic/vue';
 import { sendOutline, chatbubblesOutline, trashOutline, stopOutline } from 'ionicons/icons';
 import { chatAIStream, stopGeneration, ChatMessage } from '@/services/ai';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
+import { useModalStore } from '@/store/modal';
 
 const { t: $t } = useI18n();
 const settingsStore = useSettingsStore();
 const { downloadedModels, localModelId, isDarkMode } = storeToRefs(settingsStore);
+const modalStore = useModalStore();
 const { setLocalModelId } = settingsStore;
 
 const isDropdownOpen = ref(false);
@@ -164,11 +166,16 @@ const selectAi = (modelId: string) => {
 };
 
 const formatModelName = (id: string) => {
-  if (id.includes('gemma-2b')) return 'Gemma 2B';
-  if (id.includes('Llama-3-8B')) return 'Llama 3';
-  if (id.includes('Qwen2-0.5B')) return 'Qwen 0.5B';
-  if (id.includes('Phi-3-mini')) return 'Phi-3 Mini';
-  return id;
+  const match = id.match(/(\d+(?:\.\d+)?)[bB]/);
+  const params = match ? parseFloat(match[1]) : 0;
+  const cleanName = id.replace(/-q\d+f\d+_\d+-MLC|-1k|-q4f16_1|-q4f32_1/gi, '');
+  if (params > 0) {
+    if (params < 2) return `${cleanName} ⚡`;
+    if (params < 5) return `${cleanName} 🏃`;
+    if (params < 10) return `${cleanName} 🐢`;
+    return `${cleanName} 🐌`;
+  }
+  return cleanName || id;
 };
 
 const contentRef = ref<any>(null);
@@ -226,10 +233,14 @@ const sendSuggestion = (text: string) => {
   sendMessage();
 };
 
-const clearChat = () => {
-  if (confirm("Are you sure you want to clear the conversation?")) {
-    messages.value = [];
-  }
+const clearChat = async () => {
+  const result = await modalStore.openModal({
+    title: $t('chat.clear_chat'),
+    message: $t('chat.clear_chat_confirm'),
+    confirmText: $t('chat.clear_confirm_btn'),
+    cancelText: $t('chat.clear_cancel_btn'),
+  });
+  if (result !== null) messages.value = [];
 };
 
 const sendMessage = async () => {

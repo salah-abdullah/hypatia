@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'Hypatia',
         short_name: 'Hypatia',
-        description: 'A beautiful vocabulary flashcard app',
+        description: 'Offline-first study app: flashcards, AI tutor, focus timer and projects',
         theme_color: '#4f46e5',
         background_color: '#ffffff',
         display: 'standalone',

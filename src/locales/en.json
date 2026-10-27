@@ -58,7 +58,28 @@
     "reset": "Reset All Data",
     "model_in_memory": "{model} is loaded in GPU memory",
     "unload_model": "Unload",
-    "unload_failed": "Could not unload the model:"
+    "unload_failed": "Could not unload the model:",
+    "local_model": "Local Model",
+    "select_ai_model": "Select AI Model",
+    "close": "Close",
+    "search_models_ph": "Search models (e.g., Llama, Qwen)",
+    "no_models_found": "No models found.",
+    "response_speed": "Response Speed",
+    "download_model_hint": "Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.",
+    "model_ready": "Model Downloaded & Ready",
+    "starting_download": "Starting Download...",
+    "download_model": "Download Local Model",
+    "installed_models": "Installed Models",
+    "generator_hint": "Customize your deck generation below. You can automatically generate the topic using your configured AI engine, or copy the prompt to use externally.",
+    "topic_to_generate": "Topic to Generate",
+    "topic_to_generate_ph": "e.g. Common Travel Phrases",
+    "description_optional": "Description / Extra Instructions (Optional)",
+    "description_optional_ph": "e.g. Focus on formal language, include slang, etc.",
+    "number_of_cards": "Number of Cards",
+    "language_deck": "Language Deck",
+    "general_deck": "General Deck",
+    "generating": "Generating...",
+    "generate_auto": "Generate Automatically"
   },
   "library": {
     "title": "Library",
@@ -127,7 +148,10 @@
     "no_local_models": "No Local Models",
     "download_one": "Download one in Settings",
     "message_ai": "Message AI...",
-    "stop_generating": "Stop generating"
+    "stop_generating": "Stop generating",
+    "clear_chat_confirm": "Are you sure you want to clear the conversation?",
+    "clear_confirm_btn": "Clear",
+    "clear_cancel_btn": "Cancel"
   },
   "projects": {
     "title": "Projects",

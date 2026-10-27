@@ -58,7 +58,28 @@
     "reset": "Alle Daten zurücksetzen",
     "model_in_memory": "{model} ist im GPU-Speicher geladen",
     "unload_model": "Entladen",
-    "unload_failed": "Modell konnte nicht entladen werden:"
+    "unload_failed": "Modell konnte nicht entladen werden:",
+    "local_model": "Lokales Modell",
+    "select_ai_model": "KI-Modell auswählen",
+    "close": "Schließen",
+    "search_models_ph": "Modelle suchen (z.B. Llama, Qwen)",
+    "no_models_found": "Keine Modelle gefunden.",
+    "response_speed": "Antwortgeschwindigkeit",
+    "download_model_hint": "Lade ein Open-Source-Modell herunter, das vollständig auf der Grafikkarte deines Geräts läuft. Wähle Qwen 0.5B für mobile Geräte.",
+    "model_ready": "Modell heruntergeladen & bereit",
+    "starting_download": "Download wird gestartet...",
+    "download_model": "Lokales Modell herunterladen",
+    "installed_models": "Installierte Modelle",
+    "generator_hint": "Passe deine Deck-Generierung unten an. Du kannst das Thema automatisch mit deiner KI-Engine generieren oder den Prompt extern verwenden.",
+    "topic_to_generate": "Zu generierendes Thema",
+    "topic_to_generate_ph": "z.B. Häufige Redewendungen",
+    "description_optional": "Beschreibung / Zusätzliche Anweisungen (Optional)",
+    "description_optional_ph": "z.B. Formelle Sprache, Umgangssprache einbeziehen, etc.",
+    "number_of_cards": "Anzahl der Karten",
+    "language_deck": "Sprach-Deck",
+    "general_deck": "Allgemeines Deck",
+    "generating": "Wird generiert...",
+    "generate_auto": "Automatisch generieren"
   },
   "library": {
     "title": "Bibliothek",
@@ -127,7 +148,10 @@
     "no_local_models": "Keine lokalen Modelle",
     "download_one": "Laden Sie eines in den Einstellungen herunter",
     "message_ai": "Nachricht an KI...",
-    "stop_generating": "Antwort stoppen"
+    "stop_generating": "Antwort stoppen",
+    "clear_chat_confirm": "Bist du sicher, dass du den Gesprächsverlauf löschen möchtest?",
+    "clear_confirm_btn": "Löschen",
+    "clear_cancel_btn": "Abbrechen"
   },
   "projects": {
     "title": "Projekte",
