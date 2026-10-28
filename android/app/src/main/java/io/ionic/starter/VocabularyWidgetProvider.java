@@ -12,20 +12,59 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Random;
 
+/**
+ * Home-screen widget that shows a vocabulary flashcard from the user's Hypatia deck.
+ *
+ * DATA BRIDGE
+ * The Vue app writes card data via @capacitor/preferences, which maps to the
+ * "CapacitorStorage" SharedPreferences file on Android. This class reads that same
+ * file directly — no IPC required. Key names must stay in sync with WIDGET_KEYS in
+ * src/constants.ts:
+ *
+ *   widget_word          – term shown on the card front
+ *   widget_definition    – card back, paragraphs separated by "\n\n"
+ *   widget_pool          – JSON array of all cards available to cycle through
+ *   widget_current_index – index of the currently displayed card in the pool
+ *   widget_is_revealed   – whether the definition is currently visible
+ *   widget_views         – times this card has been seen (shown as "👁 N")
+ *   widget_view_queue    – JSON array of {id, tId} events written while the app is
+ *                          closed; drained by processWidgetViews() on next app launch
+ *                          to update learnedCount and the study streak
+ *
+ * INTERACTION MODEL
+ * Every button broadcasts one of the three custom actions back to this provider.
+ * onReceive() mutates state in SharedPreferences, then calls onUpdate() to redraw.
+ */
 public class VocabularyWidgetProvider extends AppWidgetProvider {
 
+    /** Sent when the user taps the Next button — advances widget_current_index forward. */
     public static final String ACTION_NEXT = "io.ionic.starter.ACTION_NEXT";
+    /** Sent when the user taps the Prev button — moves widget_current_index backward. */
     public static final String ACTION_PREV = "io.ionic.starter.ACTION_PREV";
+    /** Sent when the user taps Reveal — sets widget_is_revealed to true. */
     public static final String ACTION_REVEAL = "io.ionic.starter.ACTION_REVEAL";
 
+    /**
+     * Called by Android when the widget is placed on the home screen, and once per day
+     * after that (configured in widget_vocabulary_info.xml). Redraws every instance.
+     */
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        // Iterate through all instances of the widget placed on the home screen
         for (int appWidgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId);
         }
     }
 
+    /**
+     * Handles button taps and screen-unlock events.
+     *
+     *   ACTION_REVEAL  – marks widget_is_revealed = true and redraws.
+     *   ACTION_NEXT/PREV – moves widget_current_index circularly through widget_pool,
+     *                      saves the new card's word/definition/views to SharedPreferences,
+     *                      appends a {id, tId} entry to widget_view_queue so the Vue app
+     *                      can record the view on next launch, resets reveal, and redraws.
+     *   ACTION_USER_PRESENT – redraws so the widget shows fresh data on screen unlock.
+     */
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
@@ -106,8 +145,19 @@ public class VocabularyWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /**
+     * Builds the RemoteViews layout for one widget instance and pushes it to the home screen.
+     *
+     * Reads the current card state from SharedPreferences, shows or hides the definition
+     * based on widget_is_revealed, then attaches a PendingIntent to each button:
+     *
+     *   App icon / card container → opens MainActivity
+     *   Next / Prev buttons       → broadcast ACTION_NEXT / ACTION_PREV to this provider
+     *   Reveal button             → broadcasts ACTION_REVEAL to this provider
+     *
+     * @param appWidgetId ID of the widget instance to update
+     */
     static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
-        // Read data saved by Capacitor Preferences
         SharedPreferences prefs = context.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
         
         // Get the values
