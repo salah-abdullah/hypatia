@@ -1,38 +1,23 @@
-import localforage from 'localforage';
 import { ref } from 'vue';
-import { Preferences } from '@capacitor/preferences';
-import { useSettingsStore } from '@/store/settings';
-import { storeToRefs } from 'pinia';
+import { defineStore, storeToRefs } from 'pinia';
 import { toastController } from '@ionic/vue';
-import { WIDGET_KEYS, DB_KEYS } from '@/constants';
-
-import { normalizeTopic, normalizeTopics } from '@/services/topicValidation';
+import { useSettingsStore } from '@/store/settings';
+import { DB_KEYS } from '@/constants';
+import { normalizeTopic } from '@/services/topicValidation';
+import {
+  saveTopic,
+  removeTopic,
+  clearAllTopics,
+  seedDatabaseIfNeeded,
+  loadStoredTopics
+} from '@/services/topicStorage';
+import { downloadBackup, restoreBackup } from '@/services/topicBackup';
+import { readQueuedViews, clearQueuedViews, publishWidgetPool } from '@/services/widgetSync';
 import { uid } from '@/utils/id';
 import { clonePlain } from '@/utils/clone';
-import { buildWidgetPool } from '@/services/widgetPool';
 import type { Topic, Card } from '@/types/models';
 
-// Use Vite glob import to fetch all json files in src/data/topics/
-const topicFiles = import.meta.glob<{ default?: Topic | Topic[] }>('../data/topics/*.json', { eager: true });
-
-// Convert the imported modules into an array of topic objects, flattening any nested arrays
-const defaultData: Topic[] = Object.values(topicFiles).flatMap(mod => {
-  const data = mod.default || (mod as unknown as Topic | Topic[]);
-  return Array.isArray(data) ? data : [data];
-});
-
 const CUSTOM_DECK_ID = 'custom_deck';
-
-// Fingerprint of the bundled seed data: "<topicCount>-<totalCardCount>"
-const seedVersion = `${defaultData.length}-${defaultData.reduce((acc, t) => acc + t.cards.length, 0)}`;
-
-// Initialize localforage
-localforage.config({
-  name: 'FlashcardApp',
-  storeName: 'topics'
-});
-
-import { defineStore } from 'pinia';
 
 export const useDatabaseStore = defineStore('database', () => {
   const settingsStore = useSettingsStore();
@@ -54,33 +39,31 @@ export const useDatabaseStore = defineStore('database', () => {
   // Persists a topic, then publishes it to reactive state. Throws if the write fails,
   // so state never shows data that was not saved.
   const commitTopic = async (topic: Topic) => {
-    await localforage.setItem(String(topic.id), topic);
+    await saveTopic(topic);
     const index = topics.value.findIndex(t => t.id === topic.id);
     if (index !== -1) topics.value[index] = topic;
     else topics.value.push(topic);
   };
 
-  // Counts the views the widget queued while the app was closed, per topic and card.
-  const countQueuedViews = (queue: { tId: string; id: string }[]) => {
-    const viewsByTopic = new Map<string, Map<string, number>>();
-    for (const item of queue) {
-      const cardViews = viewsByTopic.get(item.tId) ?? new Map<string, number>();
-      cardViews.set(item.id, (cardViews.get(item.id) ?? 0) + 1);
-      viewsByTopic.set(item.tId, cardViews);
-    }
-    return viewsByTopic;
-  };
+  // ---- Android widget ----
 
+  const updateNativeWidget = (specificCard?: Card) =>
+    publishWidgetPool(
+      topics.value,
+      quickReviewTopics.value,
+      { frontLanguage: frontLanguage.value, backLanguages: backLanguages.value },
+      specificCard
+    );
+
+  // Adds views recorded by the widget while the app was closed to each card's learnedCount.
   const processWidgetViews = async () => {
     try {
-      const { value } = await Preferences.get({ key: WIDGET_KEYS.VIEW_QUEUE });
-      if (!value || value === '[]') return;
-      const queue = JSON.parse(value);
-      if (!Array.isArray(queue) || queue.length === 0) return;
+      const viewsByTopic = await readQueuedViews();
+      if (!viewsByTopic) return;
 
       let viewedSomething = false;
       let allSaved = true;
-      for (const [topicId, cardViews] of countQueuedViews(queue)) {
+      for (const [topicId, cardViews] of viewsByTopic) {
         const current = topics.value.find(t => t.id === topicId);
         if (!current) continue;
 
@@ -104,92 +87,29 @@ export const useDatabaseStore = defineStore('database', () => {
       }
 
       // Keep the queue if anything failed to save so the views aren't lost.
-      if (allSaved) {
-        await Preferences.set({ key: WIDGET_KEYS.VIEW_QUEUE, value: '[]' });
-      }
+      if (allSaved) await clearQueuedViews();
       if (viewedSomething) {
         import('./stats').then(({ useStatsStore }) => {
           useStatsStore().updateStreak();
         });
       }
     } catch (e) {
-      console.warn("Failed to process widget views", e);
+      console.warn('Failed to process widget views', e);
     }
   };
+
+  // ---- Loading ----
 
   const runLoadDatabase = async () => {
     try {
       isDbReady.value = false;
       loadError.value = false;
 
-      const dbLength = await localforage.length();
-      const dataToSeed = structuredClone(defaultData);
-      const syncVersion = await localforage.getItem(DB_KEYS.SYNC_VERSION);
-      const currentVersion = seedVersion;
-
-      if (dbLength === 0) {
-        const promises = dataToSeed.map((topic: Topic) => localforage.setItem(String(topic.id), topic));
-        await Promise.all(promises);
-        await localforage.setItem(DB_KEYS.SYNC_VERSION, currentVersion);
-      } else if (syncVersion !== currentVersion) {
-
-        const syncPromises = dataToSeed.map(async (sourceTopic: Topic) => {
-          const existingTopic: Topic | null = await localforage.getItem(String(sourceTopic.id));
-          
-          if (!existingTopic) {
-            // Brand new topic file found
-            await localforage.setItem(String(sourceTopic.id), sourceTopic);
-          } else {
-            // Topic exists, let's append any missing cards
-            let modified = false;
-            // Use a Set for O(1) lookups instead of O(N^2) Array.some()
-            const existingCardIds = new Set(existingTopic.cards.map((c: Card) => c.id));
-            
-            for (const sourceCard of sourceTopic.cards) {
-              if (!existingCardIds.has(sourceCard.id)) {
-                existingTopic.cards.push(sourceCard);
-                modified = true;
-              }
-            }
-            
-            if (modified) {
-              await localforage.setItem(String(existingTopic.id), existingTopic);
-            }
-          }
-        });
-        
-        // Run all topic synchronizations in parallel
-        await Promise.all(syncPromises);
-        await localforage.setItem(DB_KEYS.SYNC_VERSION, currentVersion);
-      }
-      
-      // Load all items into reactive state
-      const loadedTopics: Topic[] = [];
-      const keysToDelete: string[] = [];
-      
-      await localforage.iterate((value: Topic | unknown, key: string) => {
-        if (key === 'undefined' || !value || Array.isArray(value)) {
-          keysToDelete.push(key);
-        } else if (key !== DB_KEYS.SYNC_VERSION) {
-          loadedTopics.push(value as Topic);
-        }
-      });
-      
-      for (const key of keysToDelete) {
-        console.warn(`Purging corrupted database key: ${key}`);
-        await localforage.removeItem(key);
-      }
-      
-      // Sort by ID to maintain order
-      loadedTopics.sort((a, b) => String(a.id).localeCompare(String(b.id)));
-      topics.value = loadedTopics;
-      
+      await seedDatabaseIfNeeded();
+      topics.value = await loadStoredTopics();
       isDbReady.value = true;
-      
-      // Process queued widget views
+
       await processWidgetViews();
-      
-      // Update the native widget whenever the database loads
       await updateNativeWidget();
     } catch (error) {
       console.error('Error loading database:', error);
@@ -207,6 +127,8 @@ export const useDatabaseStore = defineStore('database', () => {
     return loadPromise;
   };
 
+  // ---- Cards ----
+
   const updateCard = async (topicId: string, updatedCard: Card) => {
     try {
       const current = topics.value.find(t => t.id === topicId);
@@ -221,26 +143,6 @@ export const useDatabaseStore = defineStore('database', () => {
     } catch (error) {
       console.error('Error updating card:', error);
       showToast('Failed to update flashcard. Please check storage.');
-    }
-  };
-
-  const deleteTopic = async (topicId: string) => {
-    try {
-      await localforage.removeItem(String(topicId));
-      topics.value = topics.value.filter(t => t.id !== topicId);
-    } catch (error) {
-      console.error('Error deleting topic:', error);
-      showToast('Failed to delete topic. Please check storage.');
-    }
-  };
-
-  const updateTopic = async (updatedTopic: Topic) => {
-    try {
-      if (!topics.value.some(t => t.id === updatedTopic.id)) return;
-      await commitTopic(clonePlain(updatedTopic));
-    } catch (error) {
-      console.error('Error updating topic:', error);
-      showToast('Failed to update topic. Please check storage.');
     }
   };
 
@@ -279,17 +181,36 @@ export const useDatabaseStore = defineStore('database', () => {
     }
   };
 
+  const getCardsByTopic = (topicId: string): Card[] => {
+    const topic = topics.value.find(t => t.id === topicId);
+    return topic ? topic.cards : [];
+  };
+
+  // ---- Topics ----
+
+  const deleteTopic = async (topicId: string) => {
+    try {
+      await removeTopic(topicId);
+      topics.value = topics.value.filter(t => t.id !== topicId);
+    } catch (error) {
+      console.error('Error deleting topic:', error);
+      showToast('Failed to delete topic. Please check storage.');
+    }
+  };
+
+  const updateTopic = async (updatedTopic: Topic) => {
+    try {
+      if (!topics.value.some(t => t.id === updatedTopic.id)) return;
+      await commitTopic(clonePlain(updatedTopic));
+    } catch (error) {
+      console.error('Error updating topic:', error);
+      showToast('Failed to update topic. Please check storage.');
+    }
+  };
+
   const addTopic = async (title: string, icon: string, tags: string[] = []): Promise<Topic> => {
     try {
-      const newTopic: Topic = {
-        id: uid(),
-        title,
-        icon,
-        description: '',
-        tags: tags,
-        cards: []
-      };
-      
+      const newTopic: Topic = { id: uid(), title, icon, description: '', tags, cards: [] };
       await commitTopic(newTopic);
       return newTopic;
     } catch (error) {
@@ -317,25 +238,11 @@ export const useDatabaseStore = defineStore('database', () => {
     }
   };
 
+  // ---- Backup & reset ----
+
   const exportDatabase = async () => {
     try {
-      const data: unknown[] = [];
-      await localforage.iterate((value, key) => {
-        if (key !== DB_KEYS.SYNC_VERSION) {
-          data.push(value);
-        }
-      });
-      
-      const dataStr = JSON.stringify(data, null, 2);
-      const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
-      
-      const exportFileDefaultName = 'flashcard-database-backup.json';
-      
-      const linkElement = document.createElement('a');
-      linkElement.setAttribute('href', dataUri);
-      linkElement.setAttribute('download', exportFileDefaultName);
-      linkElement.click();
-      linkElement.remove();
+      await downloadBackup();
     } catch (error) {
       console.error('Error exporting database:', error);
       showToast('Failed to export database.');
@@ -345,15 +252,7 @@ export const useDatabaseStore = defineStore('database', () => {
 
   const importDatabase = async (file: File) => {
     try {
-      // Validate everything before touching the existing data.
-      const imported = normalizeTopics(JSON.parse(await file.text()));
-      const importedKeys = new Set(imported.map(t => String(t.id)));
-
-      await Promise.all(imported.map(t => localforage.setItem(String(t.id), t)));
-      const staleKeys = (await localforage.keys()).filter(k => k !== DB_KEYS.SYNC_VERSION && !importedKeys.has(k));
-      await Promise.all(staleKeys.map(k => localforage.removeItem(k)));
-      // Mark seeds as synced so loadDatabase doesn't re-add seed content the backup removed.
-      await localforage.setItem(DB_KEYS.SYNC_VERSION, seedVersion);
+      await restoreBackup(file);
       await loadDatabase();
       return true;
     } catch (err) {
@@ -364,44 +263,8 @@ export const useDatabaseStore = defineStore('database', () => {
   };
 
   const resetDatabase = async () => {
-    await localforage.clear();
-    await loadDatabase(); // will trigger re-seeding from topics.json
-  };
-
-  const getCardsByTopic = (topicId: string): Card[] => {
-    const topic = topics.value.find(t => t.id === topicId);
-    return topic ? topic.cards : [];
-  };
-
-  const updateNativeWidget = async (specificCard?: Card) => {
-    if (topics.value.length === 0) return;
-    
-    const targetTopics = quickReviewTopics.value.length > 0 
-      ? quickReviewTopics.value.map(id => topics.value.find(t => t.id === id)).filter(t => t)
-      : topics.value;
-      
-    const allCards: Card[] = (targetTopics as Topic[]).flatMap(t => {
-      return (t?.cards || []).map((c: Card) => ({ ...c, topicId: t.id }));
-    });
-    if (allCards.length === 0) return;
-
-    const widgetPool = buildWidgetPool(
-      allCards,
-      { frontLanguage: frontLanguage.value, backLanguages: backLanguages.value },
-      specificCard
-    );
-    // The widget starts at index 0, so the displayed word always comes from pool[0].
-    const current = widgetPool[0];
-
-    try {
-      await Preferences.set({ key: WIDGET_KEYS.CURRENT_INDEX, value: '0' });
-      await Preferences.set({ key: WIDGET_KEYS.WORD, value: current.f });
-      await Preferences.set({ key: WIDGET_KEYS.DEFINITION, value: current.b });
-      await Preferences.set({ key: WIDGET_KEYS.VIEWS, value: String(current.v) });
-      await Preferences.set({ key: WIDGET_KEYS.POOL, value: JSON.stringify(widgetPool) });
-    } catch (e) {
-      console.warn("Failed to update widget preferences:", e);
-    }
+    await clearAllTopics();
+    await loadDatabase(); // re-seeds from the bundled topic files
   };
 
   return {
