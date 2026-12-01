@@ -87,3 +87,5 @@ pnpm-debug.log*
 *.tmp.*
 *.sw[mnpcod]
 *~
+
+.claude/
