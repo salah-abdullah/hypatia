@@ -1,6 +1,10 @@
-// Chat session state: message list, streaming a reply from the on-device model, stopping, clearing.
+// Chat session state: message list, streaming a reply from the on-device model, stopping,
+// and saving/restoring conversations locally (like a chat history sidebar, but on-device).
 import { ref } from 'vue';
 import { chatAIStream, stopGeneration, type ChatMessage } from '@/services/ai';
+import {
+  listConversations, saveConversation, deleteConversation, deriveTitle, type Conversation
+} from '@/services/chatStorage';
 import { getErrorMessage } from '@/utils/error';
 
 export function useChat(onContentChanged: () => void) {
@@ -9,6 +13,38 @@ export function useChat(onContentChanged: () => void) {
   const isTyping = ref(false);
   // True for the whole response.
   const isGenerating = ref(false);
+  const conversations = ref<Conversation[]>([]);
+  // Id of the conversation being shown; null until the first message of a new chat is saved.
+  const currentId = ref<string | null>(null);
+  let createdAt = 0;
+
+  const refreshList = async () => {
+    try {
+      conversations.value = await listConversations();
+    } catch (error: unknown) {
+      console.error('Could not load chat history:', error);
+    }
+  };
+
+  const persist = async () => {
+    if (!messages.value.some(m => m.role === 'user')) return;
+    if (!currentId.value) {
+      currentId.value = crypto.randomUUID();
+      createdAt = Date.now();
+    }
+    try {
+      await saveConversation({
+        id: currentId.value,
+        title: deriveTitle(messages.value),
+        createdAt,
+        updatedAt: Date.now(),
+        messages: messages.value
+      });
+      await refreshList();
+    } catch (error: unknown) {
+      console.error('Could not save chat:', error);
+    }
+  };
 
   const send = async (text: string) => {
     const trimmed = text.trim();
@@ -38,15 +74,48 @@ export function useChat(onContentChanged: () => void) {
       isTyping.value = false;
       isGenerating.value = false;
       onContentChanged();
+      // Save once the reply is finished (or stopped), not on every streamed chunk.
+      await persist();
     }
   };
+
+  const newChat = () => {
+    if (isGenerating.value) stopGeneration();
+    messages.value = [];
+    currentId.value = null;
+  };
+
+  const open = (id: string) => {
+    const found = conversations.value.find(c => c.id === id);
+    if (!found || isGenerating.value) return;
+    messages.value = found.messages.map(({ role, content }) => ({ role, content }));
+    currentId.value = found.id;
+    createdAt = found.createdAt;
+    onContentChanged();
+  };
+
+  const remove = async (id: string) => {
+    try {
+      await deleteConversation(id);
+    } catch (error: unknown) {
+      console.error('Could not delete chat:', error);
+    }
+    if (id === currentId.value) newChat();
+    await refreshList();
+  };
+
+  void refreshList();
 
   return {
     messages,
     isTyping,
     isGenerating,
+    conversations,
+    currentId,
     send,
     stop: stopGeneration,
-    clear: () => { messages.value = []; }
+    newChat,
+    open,
+    remove
   };
 }
