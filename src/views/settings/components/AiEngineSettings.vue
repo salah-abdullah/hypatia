@@ -16,6 +16,8 @@
         <AiModelPickerModal
           :is-open="isModelModalOpen"
           :models="availableLocalModels"
+          :capabilities="webGpuCapabilities"
+          :recommended-id="recommendedModelId"
           @close="isModelModalOpen = false"
           @select="selectModel"
         />
@@ -77,8 +79,8 @@ import AiModelPickerModal from './AiModelPickerModal.vue';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { initLocalAiEngine, DOWNLOAD_CANCELLED_ERROR, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
-import { formatModelLabel } from '@/services/modelInfo';
-import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
+import { formatModelLabel, pickRecommendedModel } from '@/services/modelInfo';
+import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR, type WebGpuCapabilities } from '@/services/webgpu';
 import { getErrorMessage } from '@/utils/error';
 
 const { t: $t } = useI18n();
@@ -93,7 +95,7 @@ const MAX_TOKEN_PRESETS = [
 const WORDS_PER_TOKEN = 0.75;
 
 const settingsStore = useSettingsStore();
-const { isDarkMode, localModelId, downloadedModels, aiMaxTokens } = storeToRefs(settingsStore);
+const { isDarkMode, localModelId, isModelChosenByUser, downloadedModels, aiMaxTokens } = storeToRefs(settingsStore);
 const { isGlobalGenerating, isGlobalDownloadingModel: isDownloadingModel, loadedLocalModelId } = storeToRefs(useUIStore());
 
 const currentPresetHint = computed(() => {
@@ -106,12 +108,25 @@ const currentPresetHint = computed(() => {
 
 const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
 const isWebGpuUnsupported = ref(false);
+const webGpuCapabilities = ref<WebGpuCapabilities>();
+// Faster f16 build of the selected model, when this device supports it.
+const recommendedModelId = computed(() =>
+  webGpuCapabilities.value
+    ? pickRecommendedModel(localModelId.value, availableLocalModels.value, webGpuCapabilities.value)
+    : null
+);
+
 onMounted(async () => {
-  isWebGpuUnsupported.value = !(await getWebGpuCapabilities()).isSupported;
+  webGpuCapabilities.value = await getWebGpuCapabilities();
+  isWebGpuUnsupported.value = !webGpuCapabilities.value.isSupported;
   try {
     availableLocalModels.value = await listLocalModels();
   } catch (e) {
     console.warn('Failed to load local model list', e);
+  }
+  // Nothing chosen or downloaded yet: start new users on the faster build instead of asking them to find it.
+  if (!isModelChosenByUser.value && downloadedModels.value.length === 0 && recommendedModelId.value) {
+    settingsStore.setRecommendedModel(recommendedModelId.value);
   }
 });
 

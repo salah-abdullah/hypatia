@@ -1,4 +1,5 @@
 // Human-readable labels and descriptions for the on-device WebLLM models.
+import { canRunModel, type WebGpuCapabilities } from '@/services/webgpu';
 
 export interface ModelInfo {
   model_id: string;
@@ -62,4 +63,23 @@ export const getModelDescription = (model: ModelInfo) => {
     desc += ' (Optimized for Mobile/Low-end devices).';
   }
   return desc;
+};
+
+const F32_QUANT = 'q4f32_1';
+const F16_QUANT = 'q4f16_1';
+
+/**
+ * Suggests the faster half-precision build of the selected model when this device supports
+ * `shader-f16` (q4f16 builds use roughly half the memory of q4f32). Returns null when the current
+ * model is already fine, has no f16 twin in the list, or the twin would not fit the device.
+ */
+export const pickRecommendedModel = (
+  currentId: string,
+  models: ModelInfo[],
+  caps: WebGpuCapabilities
+): string | null => {
+  if (!caps.hasShaderF16 || !currentId.includes(F32_QUANT)) return null;
+  const twinId = currentId.replace(F32_QUANT, F16_QUANT);
+  const twin = models.find(m => m.model_id === twinId);
+  return twin && canRunModel(twin, caps) ? twinId : null;
 };

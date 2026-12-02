@@ -125,7 +125,12 @@ const userName = useLocalStorage('userName', 'Hypatia User');
 localStorage.removeItem('aiMode');
 localStorage.removeItem('geminiApiKey');
 
+// Read before useLocalStorage writes its default: a stored id means the model was chosen earlier.
+const hadStoredModelId = localStorage.getItem('localModelId') !== null;
 const localModelId = useLocalStorage('localModelId', 'gemma-2b-it-q4f32_1-MLC');
+// False until the user picks a model themselves; until then the app may swap in a better build
+// for this device (see setRecommendedModel). Existing users with a stored model count as chosen.
+const isModelChosenByUser = useLocalStorage('modelChosenByUser', hadStoredModelId);
 const downloadedModels = useLocalStorage<string[]>('downloadedModels', []);
 const globalCardFilter = useLocalStorage('globalCardFilter', 'all');
 const globalCardSort = useLocalStorage('globalCardSort', 'default');
@@ -162,7 +167,13 @@ const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRig
 const setAiMaxTokens = (val: number) => { aiMaxTokens.value = val; };
 const setQuickPracticeHoverReveal = (val: boolean) => quickPracticeHoverReveal.value = val;
 const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;
-const setLocalModelId = (modelId: string) => localModelId.value = modelId;
+/** Selects a model the user picked explicitly; it will no longer be replaced automatically. */
+const setLocalModelId = (modelId: string) => {
+  localModelId.value = modelId;
+  isModelChosenByUser.value = true;
+};
+/** Switches to a recommended model without marking it as the user's own choice. */
+const setRecommendedModel = (modelId: string) => { localModelId.value = modelId; };
 const markModelAsDownloaded = (modelId: string) => { if (!downloadedModels.value.includes(modelId)) downloadedModels.value.push(modelId); };
 const removeDownloadedModel = (modelId: string) => { downloadedModels.value = downloadedModels.value.filter(id => id !== modelId); };
 const setGlobalCardFilter = (filter: string) => globalCardFilter.value = filter;
@@ -246,6 +257,7 @@ const toggleBackLanguage = (code: string) => {
     isDarkMode,
     userName,
     localModelId,
+    isModelChosenByUser,
     downloadedModels,
     globalCardFilter,
     globalCardSort,
@@ -259,6 +271,7 @@ const toggleBackLanguage = (code: string) => {
     setAiMaxTokens,
     setStudyMode,
     setLocalModelId,
+    setRecommendedModel,
     markModelAsDownloaded,
     removeDownloadedModel,
     setGlobalCardFilter,

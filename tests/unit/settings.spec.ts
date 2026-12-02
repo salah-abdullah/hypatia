@@ -26,6 +26,19 @@ describe('Settings & App State Management', () => {
     expect(store.isDarkMode).toBe(false);
   });
 
+  it('only marks a model as user-chosen when the user selects it, not when one is recommended', () => {
+    const store = useSettingsStore();
+    store.isModelChosenByUser = false;
+
+    store.setRecommendedModel('recommended-q4f16_1-MLC');
+    expect(store.localModelId).toBe('recommended-q4f16_1-MLC');
+    expect(store.isModelChosenByUser).toBe(false);
+
+    store.setLocalModelId('picked-by-user');
+    expect(store.localModelId).toBe('picked-by-user');
+    expect(store.isModelChosenByUser).toBe(true);
+  });
+
   it('removes leftover cloud/Chrome AI settings, including a stored Gemini key', () => {
     localStorage.setItem('aiMode', 'cloud');
     localStorage.setItem('geminiApiKey', 'secret');
