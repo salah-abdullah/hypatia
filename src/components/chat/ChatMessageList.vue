@@ -30,6 +30,21 @@
             <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             {{ copiedIndex === index ? $t('chat.copied') : $t('chat.copy') }}
           </AppButton>
+
+          <!-- Flashcards the AI was given as context (RAG); plain text, never HTML -->
+          <div v-if="msg.sources?.length" class="mt-2 flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $t('chat.sources') }}</span>
+            <ul class="m-0 p-0 list-none flex flex-wrap gap-1.5">
+              <li v-for="source in msg.sources" :key="source.topicId + ':' + source.cardId">
+                <button
+                  type="button"
+                  class="max-w-56 truncate rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1 text-xs text-slate-700 dark:text-slate-200 cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-slate-700"
+                  :title="source.title"
+                  @click="openSource(source)"
+                >{{ source.title }}</button>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -53,17 +68,22 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { IonIcon } from '@ionic/vue';
 import { sparklesOutline } from 'ionicons/icons';
 import AppButton from '@/components/AppButton.vue';
 import { renderMarkdown } from '@/services/markdown';
-import type { ChatMessage } from '@/services/ai';
+import type { ChatMessage, ChatSource } from '@/services/ai';
 
 const COPIED_FEEDBACK_MS = 1500;
 
 defineProps<{ messages: ChatMessage[]; isTyping: boolean; isGenerating: boolean }>();
 
+const router = useRouter();
 const copiedIndex = ref<number | null>(null);
+
+/** Opens the topic that contains the flashcard the AI used. */
+const openSource = (source: ChatSource) => router.push(`/topic/${encodeURIComponent(source.topicId)}`);
 
 const copy = async (text: string, index: number) => {
   try {
