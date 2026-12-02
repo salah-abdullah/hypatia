@@ -6,6 +6,7 @@ import {
   listConversations, saveConversation, deleteConversation, deriveTitle, type Conversation
 } from '@/services/chatStorage';
 import { getErrorMessage } from '@/utils/error';
+import { createFrameBatcher } from '@/utils/frameBatcher';
 
 export function useChat(onContentChanged: () => void) {
   const messages = ref<ChatMessage[]>([]);
@@ -55,22 +56,32 @@ export function useChat(onContentChanged: () => void) {
     isTyping.value = true;
     isGenerating.value = true;
 
+    // Chunks arrive per token; writing each one re-renders the whole Markdown reply every time.
+    // Batching limits that to once per frame. The message may be gone if the chat was reset meanwhile.
+    let replyIndex = -1;
+    const replyWriter = createFrameBatcher<string>(text => {
+      const reply = messages.value[replyIndex];
+      if (!reply) return;
+      reply.content = text;
+      onContentChanged();
+    });
+
     try {
       // The empty assistant message is filled in as the stream arrives, but is not sent to the model.
       const history = [...messages.value];
-      const reply: ChatMessage = { role: 'assistant', content: '' };
-      messages.value.push(reply);
-      const replyIndex = messages.value.length - 1;
+      messages.value.push({ role: 'assistant', content: '' });
+      replyIndex = messages.value.length - 1;
 
       for await (const chunk of chatAIStream(history)) {
         isTyping.value = false;
-        messages.value[replyIndex].content = chunk;
-        onContentChanged();
+        replyWriter.push(chunk);
       }
     } catch (error: unknown) {
       console.error('Chat error:', error);
       messages.value.push({ role: 'system', content: 'Error: ' + getErrorMessage(error) });
     } finally {
+      // Write the last chunk before saving, so the stored reply is complete.
+      replyWriter.flush();
       isTyping.value = false;
       isGenerating.value = false;
       onContentChanged();
