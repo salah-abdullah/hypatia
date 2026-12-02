@@ -33,10 +33,7 @@ build/
 # 4. Testing & Code Quality Outputs
 coverage/
 .vitest/
-cypress/videos/
-cypress/screenshots/
-tests/e2e/videos/
-tests/e2e/screenshots/
+.lighthouseci/
 
 # 5. Native Mobile & Android Builds
 android/app/build/

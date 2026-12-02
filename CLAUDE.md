@@ -15,7 +15,7 @@ npm run lint                     # ESLint
 npm run test:unit -- --run       # Vitest once (without --run it starts in watch mode)
 npx vitest run tests/unit/ai.spec.ts            # single test file
 npx vitest run -t "strips inline JavaScript"    # single test by name
-npm run test:e2e                 # Cypress (tests/e2e/specs)
+npm run build && npm run lighthouse   # Lighthouse CI against `vite preview` (config: lighthouserc.json)
 
 # Android
 npm run build && npx cap sync android && npx cap open android

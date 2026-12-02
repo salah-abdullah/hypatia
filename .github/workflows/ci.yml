@@ -32,3 +32,6 @@ jobs:
 
       - name: Automated Unit Tests (Vitest)
         run: npm run test:unit -- --run
+
+      - name: Lighthouse Audit (production build)
+        run: npm run lighthouse
