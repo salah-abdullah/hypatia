@@ -24,6 +24,7 @@ import {
   buildGenerationParams,
   cancelLocalAiDownload,
   DOWNLOAD_CANCELLED_ERROR,
+  getIsEngineBusy,
   deleteLocalModel,
   initLocalAiEngine,
   stopGeneration,
@@ -96,6 +97,32 @@ describe('AI Service - local engine control', () => {
 
     await initLocalAiEngine();
     expect(webLlmMock.CreateWebWorkerMLCEngine.mock.calls[0][3]).toEqual({ context_window_size: 2048 });
+  });
+
+  it('reports the engine as busy only while a generation is running', async () => {
+    await initLocalAiEngine();
+    expect(getIsEngineBusy()).toBe(false);
+
+    let finishReply!: (reply: unknown) => void;
+    const engine = await initLocalAiEngine();
+    (engine.chat.completions.create as ReturnType<typeof vi.fn>).mockReturnValueOnce(
+      new Promise(resolve => { finishReply = resolve; })
+    );
+
+    const pending = askAI('hi');
+    await vi.waitFor(() => expect(getIsEngineBusy()).toBe(true));
+
+    finishReply({ choices: [{ message: { content: 'ok' } }] });
+    await pending;
+    expect(getIsEngineBusy()).toBe(false);
+  });
+
+  it('is no longer busy after a failed generation', async () => {
+    const engine = await initLocalAiEngine();
+    (engine.chat.completions.create as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('gpu error'));
+
+    await expect(askAI('hi')).rejects.toThrow('gpu error');
+    expect(getIsEngineBusy()).toBe(false);
   });
 
   it('hosts the engine in a worker and terminates it on unload', async () => {

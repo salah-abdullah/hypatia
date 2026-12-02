@@ -211,13 +211,25 @@ const applyDefaultMaxTokens = (options?: GenerationOptions): GenerationOptions =
   return { ...options, maxTokens: aiMaxTokens };
 };
 
+// Number of askAI / chatAIStream calls currently running; the engine must not be unloaded while > 0.
+let activeGenerations = 0;
+
+/** True while the engine is downloading a model or generating text, i.e. it must not be unloaded. */
+export const getIsEngineBusy = () => isLocalEngineLoading || activeGenerations > 0;
+
+/** One-shot completion: sends a single user prompt and resolves with the trimmed reply text. */
 export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
-  const engine = await ensureLocalEngine();
-  const reply = await engine.chat.completions.create({
-    messages: [{ role: 'user', content: prompt }],
-    ...buildGenerationParams(applyDefaultMaxTokens(options)),
-  });
-  return reply.choices[0].message.content?.trim() || '';
+  activeGenerations++;
+  try {
+    const engine = await ensureLocalEngine();
+    const reply = await engine.chat.completions.create({
+      messages: [{ role: 'user', content: prompt }],
+      ...buildGenerationParams(applyDefaultMaxTokens(options)),
+    });
+    return reply.choices[0].message.content?.trim() || '';
+  } finally {
+    activeGenerations--;
+  }
 };
 
 export interface ChatMessage {
@@ -225,20 +237,27 @@ export interface ChatMessage {
   content: string;
 }
 
+/** Streams a chat reply; every yielded value is the full reply text produced so far, not just the newest chunk. */
 export const chatAIStream = async function*(messages: ChatMessage[], options?: GenerationOptions): AsyncGenerator<string, void, unknown> {
   if (messages.length === 0) return;
 
-  const engine = await ensureLocalEngine();
-  const asyncChunkGenerator = await engine.chat.completions.create({
-    messages,
-    stream: true,
-    ...buildGenerationParams(applyDefaultMaxTokens(options)),
-  });
+  activeGenerations++;
+  try {
+    const engine = await ensureLocalEngine();
+    const asyncChunkGenerator = await engine.chat.completions.create({
+      messages,
+      stream: true,
+      ...buildGenerationParams(applyDefaultMaxTokens(options)),
+    });
 
-  let fullText = '';
-  for await (const chunk of asyncChunkGenerator) {
-    fullText += chunk.choices[0]?.delta?.content || '';
-    yield fullText;
+    let fullText = '';
+    for await (const chunk of asyncChunkGenerator) {
+      fullText += chunk.choices[0]?.delta?.content || '';
+      yield fullText;
+    }
+  } finally {
+    // Also runs when the consumer stops iterating early, so the counter cannot get stuck.
+    activeGenerations--;
   }
 };
 
