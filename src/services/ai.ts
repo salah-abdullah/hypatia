@@ -1,4 +1,4 @@
-import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
+import type { MLCEngineInterface, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
@@ -10,7 +10,9 @@ const loadWebLlm = () => import('@mlc-ai/web-llm');
 export const listLocalModels = async () => (await loadWebLlm()).prebuiltAppConfig.model_list;
 
 // Shared Local Engine Instance
-let localEngine: MLCEngine | null = null;
+let localEngine: MLCEngineInterface | null = null;
+// Worker hosting the engine; terminated together with the engine to free its memory.
+let engineWorker: Worker | null = null;
 let currentEngineModelId: string | null = null;
 let isLocalEngineLoading = false;
 
@@ -35,10 +37,15 @@ export const buildGenerationParams = (options: GenerationOptions = {}) => ({
   }),
 });
 
-const setLoadedEngine = (engine: MLCEngine | null, modelId: string | null) => {
+const setLoadedEngine = (engine: MLCEngineInterface | null, modelId: string | null) => {
   localEngine = engine;
   currentEngineModelId = modelId;
   useUIStore().loadedLocalModelId = modelId;
+};
+
+const terminateEngineWorker = () => {
+  engineWorker?.terminate();
+  engineWorker = null;
 };
 
 /** Releases the shared engine's GPU memory. The model stays in the on-disk cache and reloads on next use. */
@@ -51,6 +58,8 @@ export const unloadLocalEngine = async () => {
   } catch (err) {
     console.error('Failed to unload local AI engine', err);
     throw err;
+  } finally {
+    terminateEngineWorker();
   }
 };
 
@@ -93,15 +102,18 @@ export const initLocalAiEngine = async () => {
       }
     };
 
-    const { CreateMLCEngine } = await loadWebLlm();
+    const { CreateWebWorkerMLCEngine } = await loadWebLlm();
     const modelToLoad = settingsStore.localModelId;
     // Free the previous model's GPU memory before loading another one.
     await unloadLocalEngine();
-    const engine = await CreateMLCEngine(modelToLoad, { initProgressCallback });
+    // The engine runs in a worker so loading and generating do not block the UI thread.
+    engineWorker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
+    const engine = await CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback });
     setLoadedEngine(engine, modelToLoad);
     settingsStore.markModelAsDownloaded(modelToLoad);
     return engine;
   } catch (err) {
+    terminateEngineWorker();
     console.error('Failed to initialize local AI', err);
     uiStore.globalAiProgress = 0;
     uiStore.globalAiProgressText = 'Download failed or cancelled.';
@@ -139,7 +151,7 @@ export const syncDownloadedModels = async () => {
 };
 
 // Returns the shared engine, loading it from the on-disk cache if it is downloaded but not in GPU memory.
-const ensureLocalEngine = async (): Promise<MLCEngine> => {
+const ensureLocalEngine = async (): Promise<MLCEngineInterface> => {
   const settingsStore = useSettingsStore();
   if (localEngine && currentEngineModelId === settingsStore.localModelId) return localEngine;
   if (!settingsStore.downloadedModels.includes(settingsStore.localModelId)) {
