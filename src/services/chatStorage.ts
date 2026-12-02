@@ -44,7 +44,11 @@ export async function saveConversation(conversation: Conversation): Promise<void
     ...conversation,
     messages: conversation.messages
       .filter(m => m.role !== 'system')
-      .map(({ role, content }) => ({ role, content }))
+      .map(({ role, content, sources }) => ({
+        role,
+        content,
+        ...(sources?.length && { sources: sources.map(source => ({ ...source })) })
+      }))
   };
   await chatStore.setItem(plain.id, plain);
 }

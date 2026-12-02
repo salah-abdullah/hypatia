@@ -5,8 +5,21 @@ import { chatAIStream, stopGeneration, type ChatMessage } from '@/services/ai';
 import {
   listConversations, saveConversation, deleteConversation, deriveTitle, type Conversation
 } from '@/services/chatStorage';
+import { getRagContext } from '@/services/rag';
 import { getErrorMessage } from '@/utils/error';
 import { createFrameBatcher } from '@/utils/frameBatcher';
+
+/**
+ * The messages to send to the model: the optional RAG context first (WebLLM only accepts a system
+ * message at the start), then the conversation without the UI-only parts. Error notices (system
+ * messages) and `sources` stay out of the model's view.
+ */
+export const toModelHistory = (messages: ChatMessage[], ragMessage?: ChatMessage): ChatMessage[] => {
+  const conversation = messages
+    .filter(message => message.role !== 'system')
+    .map(({ role, content }) => ({ role, content }));
+  return ragMessage ? [ragMessage, ...conversation] : conversation;
+};
 
 export function useChat(onContentChanged: () => void) {
   const messages = ref<ChatMessage[]>([]);
@@ -67,9 +80,12 @@ export function useChat(onContentChanged: () => void) {
     });
 
     try {
+      // Flashcards relevant to the question (null when RAG is off or finds nothing); never throws.
+      const rag = await getRagContext(trimmed);
+      const history = toModelHistory(messages.value, rag?.message);
+
       // The empty assistant message is filled in as the stream arrives, but is not sent to the model.
-      const history = [...messages.value];
-      messages.value.push({ role: 'assistant', content: '' });
+      messages.value.push({ role: 'assistant', content: '', ...(rag && { sources: rag.sources }) });
       replyIndex = messages.value.length - 1;
 
       for await (const chunk of chatAIStream(history)) {
@@ -99,7 +115,7 @@ export function useChat(onContentChanged: () => void) {
   const open = (id: string) => {
     const found = conversations.value.find(c => c.id === id);
     if (!found || isGenerating.value) return;
-    messages.value = found.messages.map(({ role, content }) => ({ role, content }));
+    messages.value = found.messages.map(({ role, content, sources }) => ({ role, content, ...(sources && { sources }) }));
     currentId.value = found.id;
     createdAt = found.createdAt;
     onContentChanged();

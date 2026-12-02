@@ -260,9 +260,19 @@ export const askAI = async (prompt: string, options?: GenerationOptions): Promis
   }
 };
 
+/** A flashcard that was given to the model as context for a reply, shown to the user as a source. */
+export interface ChatSource {
+  topicId: string;
+  cardId: string;
+  /** Short label for the card, usually its front side. */
+  title: string;
+}
+
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  /** Flashcards used as context for this assistant reply (only set when RAG found relevant ones). */
+  sources?: ChatSource[];
 }
 
 /** Streams a chat reply; every yielded value is the full reply text produced so far, not just the newest chunk. */
