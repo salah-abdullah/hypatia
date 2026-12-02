@@ -147,8 +147,8 @@ src/
 android/app/src/main/java/      Home-screen widget (provider, factory, service)
                                 and the TranslateIntent Capacitor plugin
 tests/
-├── unit/                       Vitest
-└── e2e/                        Cypress
+└── unit/                       Vitest
+lighthouserc.json               Lighthouse CI (performance, accessibility, best practices, SEO)
 ```
 
 ## ✅ Quality
@@ -171,7 +171,7 @@ tests/
 | Offline and storage | vite-plugin-pwa, localForage (IndexedDB), localStorage |
 | Native | Capacitor 8 (Android), custom Java widget and plugin |
 | Drag and drop | vuedraggable, SortableJS |
-| Tooling | Vite, vue-tsc, Vitest, Cypress, ESLint, GitHub Actions |
+| Tooling | Vite, vue-tsc, Vitest, Lighthouse CI, ESLint, GitHub Actions |
 
 ## 🚀 Getting started
 
