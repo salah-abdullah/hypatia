@@ -2,6 +2,7 @@ import type { MLCEngineInterface, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
+import { pickContextWindowSize } from '@/services/modelInfo';
 import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
 
 // The SDK is large; load it on first use so it stays out of the main bundle.
@@ -105,7 +106,8 @@ export const initLocalAiEngine = async () => {
     throw new Error('ALREADY_DOWNLOADING');
   }
 
-  if (!(await getWebGpuCapabilities()).isSupported) {
+  const capabilities = await getWebGpuCapabilities();
+  if (!capabilities.isSupported) {
     throw new Error(WEBGPU_UNSUPPORTED_ERROR);
   }
 
@@ -131,14 +133,20 @@ export const initLocalAiEngine = async () => {
       }
     };
 
-    const { CreateWebWorkerMLCEngine } = await loadWebLlm();
+    const { CreateWebWorkerMLCEngine, prebuiltAppConfig } = await loadWebLlm();
     const modelToLoad = settingsStore.localModelId;
+    // A smaller context window shrinks the KV-cache, which matters on devices with little GPU memory.
+    const contextWindowSize = pickContextWindowSize(
+      prebuiltAppConfig.model_list.find(m => m.model_id === modelToLoad),
+      capabilities
+    );
+    const chatOpts = contextWindowSize ? { context_window_size: contextWindowSize } : undefined;
     // Free the previous model's GPU memory before loading another one.
     await unloadLocalEngine();
     if (isCancelled) throw new Error(DOWNLOAD_CANCELLED_ERROR);
     // The engine runs in a worker so loading and generating do not block the UI thread.
     engineWorker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
-    const loading = CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback });
+    const loading = CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback }, chatOpts);
     loading.catch(() => {}); // If cancellation wins the race, a later failure of this promise is expected.
     const engine = await Promise.race([loading, cancellation]);
     setLoadedEngine(engine, modelToLoad);
