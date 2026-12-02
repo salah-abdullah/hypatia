@@ -85,3 +85,12 @@ export const canRunModel = (model: { vram_required_MB?: number }, caps: WebGpuCa
   if (!model.vram_required_MB || !caps.maxBufferSize) return true;
   return model.vram_required_MB * BYTES_PER_MB <= caps.maxBufferSize;
 };
+
+/**
+ * Whether an error means the GPU device was lost (usually out of memory) and the engine is dead.
+ * Errors that crossed the worker boundary can lose their class, so the message is checked too.
+ */
+export const isGpuDeviceLostError = (err: unknown): boolean => {
+  if (!(err instanceof Error)) return false;
+  return err.name === 'DeviceLostError' || /device (was|is) lost/i.test(err.message);
+};

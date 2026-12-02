@@ -23,6 +23,8 @@ import {
   askAI,
   buildGenerationParams,
   cancelLocalAiDownload,
+  chatAIStream,
+  DEVICE_LOST_MESSAGE,
   DOWNLOAD_CANCELLED_ERROR,
   getIsEngineBusy,
   deleteLocalModel,
@@ -115,6 +117,63 @@ describe('AI Service - local engine control', () => {
     finishReply({ choices: [{ message: { content: 'ok' } }] });
     await pending;
     expect(getIsEngineBusy()).toBe(false);
+  });
+
+  describe('GPU device loss', () => {
+    const deviceLost = () => Object.assign(new Error('The WebGPU device was lost'), { name: 'DeviceLostError' });
+    const failNextCreate = async (error: Error) => {
+      const engine = await initLocalAiEngine();
+      (engine.chat.completions.create as ReturnType<typeof vi.fn>).mockRejectedValueOnce(error);
+    };
+
+    it('reloads the engine and retries once when the device is lost', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await failNextCreate(deviceLost());
+
+      expect(await askAI('hi')).toBe('reply');
+      expect(webLlmMock.CreateWebWorkerMLCEngine).toHaveBeenCalledTimes(2);
+      expect(workers[0].terminate).toHaveBeenCalledOnce();
+      warn.mockRestore();
+    });
+
+    it('gives a friendly error and resets the engine when the device is lost again', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await failNextCreate(deviceLost());
+      webLlmMock.CreateWebWorkerMLCEngine.mockImplementationOnce(async () => {
+        const engine = createFakeEngine();
+        engine.chat.completions.create.mockRejectedValue(deviceLost());
+        return engine;
+      }).mockImplementationOnce(async () => createFakeEngine());
+
+      await expect(askAI('hi')).rejects.toThrow(DEVICE_LOST_MESSAGE);
+      expect(useUIStore().loadedLocalModelId).toBeNull();
+      expect(getIsEngineBusy()).toBe(false);
+      warn.mockRestore();
+    });
+
+    it('does not reload the engine for other errors', async () => {
+      await failNextCreate(new Error('network failed'));
+
+      await expect(askAI('hi')).rejects.toThrow('network failed');
+      expect(webLlmMock.CreateWebWorkerMLCEngine).toHaveBeenCalledTimes(1);
+    });
+
+    it('resets the engine when the device is lost in the middle of a streamed reply', async () => {
+      const engine = await initLocalAiEngine();
+      async function* brokenStream() {
+        yield { choices: [{ delta: { content: 'Hel' } }] };
+        throw deviceLost();
+      }
+      (engine.chat.completions.create as ReturnType<typeof vi.fn>).mockResolvedValueOnce(brokenStream());
+
+      const seen: string[] = [];
+      await expect((async () => {
+        for await (const text of chatAIStream([{ role: 'user', content: 'hi' }])) seen.push(text);
+      })()).rejects.toThrow(DEVICE_LOST_MESSAGE);
+
+      expect(seen).toEqual(['Hel']);
+      expect(useUIStore().loadedLocalModelId).toBeNull();
+    });
   });
 
   it('is no longer busy after a failed generation', async () => {
