@@ -1,17 +1,4 @@
-// WebGPU capability detection. The DOM lib in use has no WebGPU types, so only the
-// parts of the API this app reads are declared here.
-
-/** The subset of `GPUAdapter` this module reads. */
-interface GpuAdapterLike {
-  features: { has(feature: string): boolean };
-  limits: { maxBufferSize?: number; maxStorageBufferBindingSize?: number };
-}
-
-/** The subset of `navigator.gpu` (`GPU`) this module uses. */
-interface GpuLike {
-  /** Resolves to `null` when the browser has WebGPU but no usable GPU (blocklisted driver, VM, ...). */
-  requestAdapter(): Promise<GpuAdapterLike | null>;
-}
+/// <reference types="@webgpu/types" />
 
 /** What the current device's WebGPU adapter offers. All numbers are 0 when WebGPU is unsupported. */
 export interface WebGpuCapabilities {
@@ -26,12 +13,12 @@ export interface WebGpuCapabilities {
 }
 
 /** Result used whenever WebGPU is missing, has no adapter, or detection fails. */
-export const UNSUPPORTED_WEBGPU: WebGpuCapabilities = {
+export const UNSUPPORTED_WEBGPU: Readonly<WebGpuCapabilities> = Object.freeze({
   isSupported: false,
   hasShaderF16: false,
   maxBufferSize: 0,
   maxStorageBufferBindingSize: 0,
-};
+});
 
 /**
  * Message of the error `initLocalAiEngine` throws when WebGPU is unavailable.
@@ -41,38 +28,42 @@ export const WEBGPU_UNSUPPORTED_ERROR = 'WEBGPU_UNSUPPORTED';
 
 const BYTES_PER_MB = 1024 * 1024;
 
-/** Memoized detection promise; `null` until the first call. */
-let cachedCapabilities: Promise<WebGpuCapabilities> | null = null;
-
-/** Asks the browser for a GPU adapter and reads its features and limits. Never throws. */
+/** Reads the adapter's features and limits. Rejects only if the browser's `requestAdapter()` itself fails. */
 const detectWebGpuCapabilities = async (): Promise<WebGpuCapabilities> => {
-  const gpu = (navigator as Navigator & { gpu?: GpuLike }).gpu;
-  if (!gpu) return UNSUPPORTED_WEBGPU;
+  // A null adapter means WebGPU exists but no usable GPU does (blocklisted driver, VM, ...).
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) return UNSUPPORTED_WEBGPU;
 
+  return {
+    isSupported: true,
+    hasShaderF16: adapter.features.has('shader-f16'),
+    maxBufferSize: adapter.limits.maxBufferSize,
+    maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
+  };
+};
+
+/** In-flight or finished detection, shared by all callers; `null` until the first call. */
+let detection: Promise<WebGpuCapabilities> | null = null;
+
+/**
+ * Detects WebGPU support once per page load; later calls reuse the result.
+ * Never throws. If the browser fails to answer, the device counts as unsupported for this call only,
+ * and the next call asks again.
+ */
+export const getWebGpuCapabilities = async (): Promise<WebGpuCapabilities> => {
+  detection ??= detectWebGpuCapabilities();
   try {
-    const adapter = await gpu.requestAdapter();
-    if (!adapter) return UNSUPPORTED_WEBGPU;
-    return {
-      isSupported: true,
-      hasShaderF16: adapter.features.has('shader-f16'),
-      maxBufferSize: adapter.limits.maxBufferSize ?? 0,
-      maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize ?? 0,
-    };
+    return await detection;
   } catch (err) {
     console.warn('WebGPU adapter request failed', err);
+    detection = null;
     return UNSUPPORTED_WEBGPU;
   }
 };
 
-/** Detects WebGPU support once per page load; later calls reuse the first result. */
-export const getWebGpuCapabilities = (): Promise<WebGpuCapabilities> => {
-  cachedCapabilities ??= detectWebGpuCapabilities();
-  return cachedCapabilities;
-};
-
-/** Clears the memoized result. Only meant for tests. */
+/** Clears the shared result so the next call detects again. Only meant for tests. */
 export const resetWebGpuCapabilitiesCache = () => {
-  cachedCapabilities = null;
+  detection = null;
 };
 
 /**
@@ -90,7 +81,5 @@ export const canRunModel = (model: { vram_required_MB?: number }, caps: WebGpuCa
  * Whether an error means the GPU device was lost (usually out of memory) and the engine is dead.
  * Errors that crossed the worker boundary can lose their class, so the message is checked too.
  */
-export const isGpuDeviceLostError = (err: unknown): boolean => {
-  if (!(err instanceof Error)) return false;
-  return err.name === 'DeviceLostError' || /device (was|is) lost/i.test(err.message);
-};
+export const isGpuDeviceLostError = (err: unknown): boolean =>
+  err instanceof Error && (err.name === 'DeviceLostError' || /device (was|is) lost/i.test(err.message));

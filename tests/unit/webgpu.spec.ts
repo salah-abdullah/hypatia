@@ -32,6 +32,22 @@ describe('getWebGpuCapabilities', () => {
     warn.mockRestore();
   });
 
+  it('does not remember a failed request, so the next call asks again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requestAdapter = vi.fn()
+      .mockRejectedValueOnce(new Error('temporary'))
+      .mockResolvedValueOnce({
+        features: { has: () => false },
+        limits: { maxBufferSize: 1, maxStorageBufferBindingSize: 1 },
+      });
+    stubGpu({ requestAdapter });
+
+    expect((await getWebGpuCapabilities()).isSupported).toBe(false);
+    expect((await getWebGpuCapabilities()).isSupported).toBe(true);
+    expect(requestAdapter).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
   it('reads shader-f16 support and limits from the adapter', async () => {
     stubGpu({
       requestAdapter: vi.fn().mockResolvedValue({
