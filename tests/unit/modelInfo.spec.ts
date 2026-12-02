@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickRecommendedModel } from '@/services/modelInfo';
+import { LOW_MEMORY_CONTEXT_WINDOW, pickContextWindowSize, pickRecommendedModel } from '@/services/modelInfo';
 import type { WebGpuCapabilities } from '@/services/webgpu';
 
 const GB = 1024 ** 3;
@@ -36,5 +36,39 @@ describe('pickRecommendedModel', () => {
 
   it('recommends nothing when the f16 twin would not fit the device', () => {
     expect(pickRecommendedModel('gemma-2b-it-q4f32_1-MLC', models, caps({ maxBufferSize: 1 * GB }))).toBeNull();
+  });
+});
+
+describe('pickContextWindowSize', () => {
+  const model = (overrides: { context_window_size?: number; sliding_window_size?: number }) => ({
+    model_id: 'm',
+    overrides,
+  });
+  const lowMemory = caps({ maxBufferSize: 1 * GB });
+
+  it('caps a larger fixed window on low-memory devices', () => {
+    expect(pickContextWindowSize(model({ context_window_size: 4096 }), lowMemory)).toBe(LOW_MEMORY_CONTEXT_WINDOW);
+  });
+
+  it('keeps the default on devices with enough memory', () => {
+    expect(pickContextWindowSize(model({ context_window_size: 4096 }), caps())).toBeUndefined();
+  });
+
+  it('keeps the default when the unknown device limit is 0', () => {
+    expect(pickContextWindowSize(model({ context_window_size: 4096 }), caps({ maxBufferSize: 0 }))).toBeUndefined();
+  });
+
+  it('never raises a window that is already at or below the cap', () => {
+    expect(pickContextWindowSize(model({ context_window_size: 1024 }), lowMemory)).toBeUndefined();
+    expect(pickContextWindowSize(model({ context_window_size: LOW_MEMORY_CONTEXT_WINDOW }), lowMemory)).toBeUndefined();
+  });
+
+  it('skips sliding-window models, which reject a context window override', () => {
+    expect(pickContextWindowSize(model({ context_window_size: -1, sliding_window_size: 4096 }), lowMemory)).toBeUndefined();
+  });
+
+  it('skips models without a known window', () => {
+    expect(pickContextWindowSize(undefined, lowMemory)).toBeUndefined();
+    expect(pickContextWindowSize({ model_id: 'm' }, lowMemory)).toBeUndefined();
   });
 });

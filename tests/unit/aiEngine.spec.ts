@@ -14,6 +14,7 @@ const createFakeEngine = () => ({
 const webLlmMock = vi.hoisted(() => ({
   CreateWebWorkerMLCEngine: vi.fn(),
   deleteModelAllInfoInCache: vi.fn(),
+  prebuiltAppConfig: { model_list: [] as { model_id: string; overrides?: { context_window_size: number } }[] },
 }));
 
 vi.mock('@mlc-ai/web-llm', () => webLlmMock);
@@ -73,6 +74,28 @@ describe('AI Service - local engine control', () => {
     expect(buildGenerationParams()).toEqual({});
     expect(buildGenerationParams({ temperature: 0 })).toEqual({ temperature: 0 });
     expect(buildGenerationParams({ temperature: 0.5, maxTokens: 256 })).toEqual({ temperature: 0.5, max_tokens: 256 });
+  });
+
+  it('passes no context window override on devices with enough memory', async () => {
+    webLlmMock.prebuiltAppConfig.model_list = [{ model_id: 'model-a', overrides: { context_window_size: 4096 } }];
+    await initLocalAiEngine();
+    expect(webLlmMock.CreateWebWorkerMLCEngine.mock.calls[0][3]).toBeUndefined();
+  });
+
+  it('caps the context window on low-memory devices', async () => {
+    webLlmMock.prebuiltAppConfig.model_list = [{ model_id: 'model-a', overrides: { context_window_size: 4096 } }];
+    vi.stubGlobal('navigator', {
+      gpu: {
+        requestAdapter: vi.fn().mockResolvedValue({
+          features: { has: () => false },
+          limits: { maxBufferSize: 512 * 1024 ** 2, maxStorageBufferBindingSize: 128 * 1024 ** 2 },
+        }),
+      },
+    });
+    resetWebGpuCapabilitiesCache();
+
+    await initLocalAiEngine();
+    expect(webLlmMock.CreateWebWorkerMLCEngine.mock.calls[0][3]).toEqual({ context_window_size: 2048 });
   });
 
   it('hosts the engine in a worker and terminates it on unload', async () => {

@@ -5,6 +5,8 @@ export interface ModelInfo {
   model_id: string;
   vram_required_MB?: number;
   low_resource_required?: boolean;
+  /** Built-in config overrides from WebLLM's model list (the model's default context window lives here). */
+  overrides?: { context_window_size?: number; sliding_window_size?: number };
 }
 
 // Quantization / size suffixes that only add noise to a model name.
@@ -82,4 +84,27 @@ export const pickRecommendedModel = (
   const twinId = currentId.replace(F32_QUANT, F16_QUANT);
   const twin = models.find(m => m.model_id === twinId);
   return twin && canRunModel(twin, caps) ? twinId : null;
+};
+
+/** Devices whose largest GPU buffer is below this get a smaller context window to save memory. */
+const LOW_MEMORY_BUFFER_BYTES = 2 * 1024 ** 3;
+/** Context window (in tokens) used on low-memory devices; the KV-cache shrinks in proportion. */
+export const LOW_MEMORY_CONTEXT_WINDOW = 2048;
+
+/**
+ * Context window to request for a model, or undefined to keep the model's default.
+ * Only lowers the window on low-memory devices, and only for models that use a fixed window larger
+ * than the cap. Sliding-window models are skipped because WebLLM rejects setting both options.
+ */
+export const pickContextWindowSize = (
+  model: ModelInfo | undefined,
+  caps: WebGpuCapabilities
+): number | undefined => {
+  const isLowMemory = caps.maxBufferSize > 0 && caps.maxBufferSize < LOW_MEMORY_BUFFER_BYTES;
+  if (!isLowMemory || !model?.overrides) return undefined;
+
+  const { context_window_size: contextWindow, sliding_window_size: slidingWindow } = model.overrides;
+  if (slidingWindow !== undefined && slidingWindow > 0) return undefined;
+  if (contextWindow === undefined || contextWindow <= LOW_MEMORY_CONTEXT_WINDOW) return undefined;
+  return LOW_MEMORY_CONTEXT_WINDOW;
 };
