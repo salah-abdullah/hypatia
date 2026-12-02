@@ -40,7 +40,9 @@
 
         <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.download_model_hint') }}</p>
 
-        <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
+        <p v-if="isWebGpuUnsupported" class="text-[0.85rem] p-3 rounded-xl bg-amber-500/10 border border-amber-500/20" :class="isDarkMode ? 'text-amber-300' : 'text-amber-700'">{{ $t('settings.webgpu_unsupported') }}</p>
+
+        <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded || isWebGpuUnsupported">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           {{ isCurrentModelDownloaded ? $t('settings.model_ready') : (isDownloadingModel ? $t('settings.starting_download') : $t('settings.download_model')) }}
         </AppButton>
@@ -76,6 +78,7 @@ import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { initLocalAiEngine, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
 import { formatModelLabel } from '@/services/modelInfo';
+import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
 import { getErrorMessage } from '@/utils/error';
 
 const { t: $t } = useI18n();
@@ -102,7 +105,9 @@ const currentPresetHint = computed(() => {
 // ---- Model selection ----
 
 const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
+const isWebGpuUnsupported = ref(false);
 onMounted(async () => {
+  isWebGpuUnsupported.value = !(await getWebGpuCapabilities()).isSupported;
   try {
     availableLocalModels.value = await listLocalModels();
   } catch (e) {
@@ -125,8 +130,11 @@ const startLocalAiDownload = async () => {
   try {
     await initLocalAiEngine();
   } catch (err: unknown) {
-    if (getErrorMessage(err) !== 'ALREADY_DOWNLOADING') {
-      alert('Download failed: ' + getErrorMessage(err));
+    const message = getErrorMessage(err);
+    if (message === WEBGPU_UNSUPPORTED_ERROR) {
+      isWebGpuUnsupported.value = true;
+    } else if (message !== 'ALREADY_DOWNLOADING') {
+      alert('Download failed: ' + message);
     }
   }
 };

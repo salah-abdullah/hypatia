@@ -2,6 +2,7 @@ import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
+import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
 
 // The SDK is large; load it on first use so it stays out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
@@ -75,6 +76,10 @@ export const initLocalAiEngine = async () => {
   if (localEngine && currentEngineModelId === settingsStore.localModelId) return localEngine;
   if (isLocalEngineLoading) {
     throw new Error('ALREADY_DOWNLOADING');
+  }
+
+  if (!(await getWebGpuCapabilities()).isSupported) {
+    throw new Error(WEBGPU_UNSUPPORTED_ERROR);
   }
 
   const uiStore = useUIStore();

@@ -66,6 +66,7 @@
     "no_models_found": "Keine Modelle gefunden.",
     "response_speed": "Antwortgeschwindigkeit",
     "download_model_hint": "Lade ein Open-Source-Modell herunter, das vollständig auf der Grafikkarte deines Geräts läuft. Wähle Qwen 0.5B für mobile Geräte.",
+    "webgpu_unsupported": "WebGPU ist auf diesem Gerät oder in diesem Browser nicht verfügbar, daher können lokale KI-Modelle nicht ausgeführt werden. Verwende eine aktuelle Version von Chrome oder Edge oder aktualisiere Android System WebView.",
     "model_ready": "Modell heruntergeladen & bereit",
     "starting_download": "Download wird gestartet...",
     "download_model": "Lokales Modell herunterladen",
