@@ -32,6 +32,8 @@ const { appLanguage } = storeToRefs(settingsStore);
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
 import { syncDownloadedModels } from '@/services/ai';
+import { useIdleModelUnload } from '@/composables/useIdleModelUnload';
+import { useRagAutoSync } from '@/composables/useRagAutoSync';
 
 const deferredPrompt = ref<any>(null);
 
@@ -39,6 +41,9 @@ const { locale } = useI18n();
 watch(appLanguage, (newLang) => {
   locale.value = newLang;
 }, { immediate: true });
+
+useIdleModelUnload();
+useRagAutoSync();
 
 onMounted(() => {
   syncDownloadedModels();

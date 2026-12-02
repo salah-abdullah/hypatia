@@ -1,7 +1,15 @@
-import type { MLCEngine, InitProgressReport } from '@mlc-ai/web-llm';
+import type { MLCEngineInterface, InitProgressReport } from '@mlc-ai/web-llm';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
+import { pickContextWindowSize } from '@/services/modelInfo';
+import {
+  DEVICE_LOST_MESSAGE,
+  getWebGpuCapabilities,
+  isGpuDeviceLostError,
+  retryOnDeviceLoss,
+  WEBGPU_UNSUPPORTED_ERROR,
+} from '@/services/webgpu';
 
 // The SDK is large; load it on first use so it stays out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
@@ -9,7 +17,9 @@ const loadWebLlm = () => import('@mlc-ai/web-llm');
 export const listLocalModels = async () => (await loadWebLlm()).prebuiltAppConfig.model_list;
 
 // Shared Local Engine Instance
-let localEngine: MLCEngine | null = null;
+let localEngine: MLCEngineInterface | null = null;
+// Worker hosting the engine; terminated together with the engine to free its memory.
+let engineWorker: Worker | null = null;
 let currentEngineModelId: string | null = null;
 let isLocalEngineLoading = false;
 
@@ -34,10 +44,16 @@ export const buildGenerationParams = (options: GenerationOptions = {}) => ({
   }),
 });
 
-const setLoadedEngine = (engine: MLCEngine | null, modelId: string | null) => {
+const setLoadedEngine = (engine: MLCEngineInterface | null, modelId: string | null) => {
   localEngine = engine;
   currentEngineModelId = modelId;
   useUIStore().loadedLocalModelId = modelId;
+};
+
+/** Kills the worker hosting the engine (if any), which frees its memory and stops in-flight downloads. */
+const terminateEngineWorker = () => {
+  engineWorker?.terminate();
+  engineWorker = null;
 };
 
 /** Releases the shared engine's GPU memory. The model stays in the on-disk cache and reloads on next use. */
@@ -50,6 +66,8 @@ export const unloadLocalEngine = async () => {
   } catch (err) {
     console.error('Failed to unload local AI engine', err);
     throw err;
+  } finally {
+    terminateEngineWorker();
   }
 };
 
@@ -63,13 +81,30 @@ export const stopGeneration = async () => {
   }
 };
 
-/** Stops a running model download by reloading the app, which is the only clean way to abort WebLLM. */
+/** Message of the error a pending `initLocalAiEngine` rejects with after `cancelLocalAiDownload`. */
+export const DOWNLOAD_CANCELLED_ERROR = 'DOWNLOAD_CANCELLED';
+
+// Aborts the init currently in flight; null when nothing is loading.
+let abortPendingInit = null as (() => void) | null;
+
+/**
+ * Stops a running model download. WebLLM has no abort API, so the worker hosting the engine is
+ * terminated, which also stops its fetches. The pending `initLocalAiEngine` then rejects with
+ * `DOWNLOAD_CANCELLED`; files already cached stay on disk and a later download resumes from them.
+ */
 export const cancelLocalAiDownload = () => {
-  if (isLocalEngineLoading) {
-    window.location.reload();
-  }
+  if (!isLocalEngineLoading) return;
+  terminateEngineWorker();
+  abortPendingInit?.();
 };
 
+/**
+ * Returns the shared engine for the selected model, loading it (and downloading it on first use)
+ * in a worker when it is not already in memory.
+ *
+ * Rejects with `ALREADY_DOWNLOADING` if another load is running, `WEBGPU_UNSUPPORTED` when the
+ * device has no WebGPU, and `DOWNLOAD_CANCELLED` after `cancelLocalAiDownload()`.
+ */
 export const initLocalAiEngine = async () => {
   const settingsStore = useSettingsStore();
   if (localEngine && currentEngineModelId === settingsStore.localModelId) return localEngine;
@@ -77,9 +112,25 @@ export const initLocalAiEngine = async () => {
     throw new Error('ALREADY_DOWNLOADING');
   }
 
+  const capabilities = await getWebGpuCapabilities();
+  if (!capabilities.isSupported) {
+    throw new Error(WEBGPU_UNSUPPORTED_ERROR);
+  }
+
   const uiStore = useUIStore();
   isLocalEngineLoading = true;
   uiStore.isGlobalDownloadingModel = true;
+
+  // A terminated worker never answers, so the load is raced against this cancellation promise.
+  let isCancelled = false;
+  const cancellation = new Promise<never>((_, reject) => {
+    abortPendingInit = () => {
+      isCancelled = true;
+      reject(new Error(DOWNLOAD_CANCELLED_ERROR));
+    };
+  });
+  cancellation.catch(() => {}); // Avoid an unhandled rejection when nothing is awaiting it yet.
+
   try {
     const initProgressCallback = (initProgress: InitProgressReport) => {
       if (initProgress.progress !== undefined) {
@@ -88,20 +139,37 @@ export const initLocalAiEngine = async () => {
       }
     };
 
-    const { CreateMLCEngine } = await loadWebLlm();
+    const { CreateWebWorkerMLCEngine, prebuiltAppConfig } = await loadWebLlm();
     const modelToLoad = settingsStore.localModelId;
+    // A smaller context window shrinks the KV-cache, which matters on devices with little GPU memory.
+    const contextWindowSize = pickContextWindowSize(
+      prebuiltAppConfig.model_list.find(m => m.model_id === modelToLoad),
+      capabilities
+    );
+    const chatOpts = contextWindowSize ? { context_window_size: contextWindowSize } : undefined;
     // Free the previous model's GPU memory before loading another one.
     await unloadLocalEngine();
-    const engine = await CreateMLCEngine(modelToLoad, { initProgressCallback });
+    if (isCancelled) throw new Error(DOWNLOAD_CANCELLED_ERROR);
+    // The engine runs in a worker so loading and generating do not block the UI thread.
+    engineWorker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
+    const loading = CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback }, chatOpts);
+    loading.catch(() => {}); // If cancellation wins the race, a later failure of this promise is expected.
+    const engine = await Promise.race([loading, cancellation]);
     setLoadedEngine(engine, modelToLoad);
     settingsStore.markModelAsDownloaded(modelToLoad);
     return engine;
   } catch (err) {
-    console.error('Failed to initialize local AI', err);
+    terminateEngineWorker();
     uiStore.globalAiProgress = 0;
-    uiStore.globalAiProgressText = 'Download failed or cancelled.';
+    if (isCancelled) {
+      uiStore.globalAiProgressText = '';
+    } else {
+      console.error('Failed to initialize local AI', err);
+      uiStore.globalAiProgressText = 'Download failed or cancelled.';
+    }
     throw err;
   } finally {
+    abortPendingInit = null;
     isLocalEngineLoading = false;
     uiStore.isGlobalDownloadingModel = false;
   }
@@ -119,22 +187,30 @@ export const deleteLocalModel = async (modelId: string) => {
   }
 };
 
-/** Drops models from the "downloaded" list whose files were evicted (e.g. site data was cleared). */
+/**
+ * Drops models from the "downloaded" list whose files were evicted (e.g. site data was cleared).
+ * All models are checked at the same time; a model whose check fails is kept, since it may still be cached.
+ */
 export const syncDownloadedModels = async () => {
   const settingsStore = useSettingsStore();
   if (settingsStore.downloadedModels.length === 0) return;
   const { hasModelInCache } = await loadWebLlm();
-  for (const modelId of [...settingsStore.downloadedModels]) {
-    try {
-      if (!(await hasModelInCache(modelId))) settingsStore.removeDownloadedModel(modelId);
-    } catch (err) {
-      console.warn(`Could not verify cache for model ${modelId}`, err);
-    }
-  }
+
+  const checks = await Promise.all(
+    [...settingsStore.downloadedModels].map(async (modelId) => {
+      try {
+        return { modelId, isCached: await hasModelInCache(modelId) };
+      } catch (err) {
+        console.warn(`Could not verify cache for model ${modelId}`, err);
+        return { modelId, isCached: true };
+      }
+    })
+  );
+  checks.filter(({ isCached }) => !isCached).forEach(({ modelId }) => settingsStore.removeDownloadedModel(modelId));
 };
 
 // Returns the shared engine, loading it from the on-disk cache if it is downloaded but not in GPU memory.
-const ensureLocalEngine = async (): Promise<MLCEngine> => {
+const ensureLocalEngine = async (): Promise<MLCEngineInterface> => {
   const settingsStore = useSettingsStore();
   if (localEngine && currentEngineModelId === settingsStore.localModelId) return localEngine;
   if (!settingsStore.downloadedModels.includes(settingsStore.localModelId)) {
@@ -149,34 +225,87 @@ const applyDefaultMaxTokens = (options?: GenerationOptions): GenerationOptions =
   return { ...options, maxTokens: aiMaxTokens };
 };
 
-export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
-  const engine = await ensureLocalEngine();
-  const reply = await engine.chat.completions.create({
-    messages: [{ role: 'user', content: prompt }],
-    ...buildGenerationParams(applyDefaultMaxTokens(options)),
-  });
-  return reply.choices[0].message.content?.trim() || '';
+// Number of askAI / chatAIStream calls currently running; the engine must not be unloaded while > 0.
+let activeGenerations = 0;
+
+/** True while the engine is downloading a model or generating text, i.e. it must not be unloaded. */
+export const getIsEngineBusy = () => isLocalEngineLoading || activeGenerations > 0;
+
+export { DEVICE_LOST_MESSAGE };
+
+/** Forgets a dead engine without calling `unload()` on it (the lost device can no longer answer). */
+const dropLostEngine = () => {
+  setLoadedEngine(null, null);
+  terminateEngineWorker();
 };
+
+/** Runs `operation`, reloading the engine from the on-disk cache and retrying once if the GPU device was lost. */
+const withDeviceRecovery = <T>(operation: () => Promise<T>): Promise<T> =>
+  retryOnDeviceLoss(operation, dropLostEngine);
+
+/** One-shot completion: sends a single user prompt and resolves with the trimmed reply text. */
+export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
+  activeGenerations++;
+  try {
+    return await withDeviceRecovery(async () => {
+      const engine = await ensureLocalEngine();
+      const reply = await engine.chat.completions.create({
+        messages: [{ role: 'user', content: prompt }],
+        ...buildGenerationParams(applyDefaultMaxTokens(options)),
+      });
+      return reply.choices[0].message.content?.trim() || '';
+    });
+  } finally {
+    activeGenerations--;
+  }
+};
+
+/** A flashcard that was given to the model as context for a reply, shown to the user as a source. */
+export interface ChatSource {
+  topicId: string;
+  cardId: string;
+  /** Short label for the card, usually its front side. */
+  title: string;
+}
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  /** Flashcards used as context for this assistant reply (only set when RAG found relevant ones). */
+  sources?: ChatSource[];
 }
 
+/** Streams a chat reply; every yielded value is the full reply text produced so far, not just the newest chunk. */
 export const chatAIStream = async function*(messages: ChatMessage[], options?: GenerationOptions): AsyncGenerator<string, void, unknown> {
   if (messages.length === 0) return;
 
-  const engine = await ensureLocalEngine();
-  const asyncChunkGenerator = await engine.chat.completions.create({
-    messages,
-    stream: true,
-    ...buildGenerationParams(applyDefaultMaxTokens(options)),
-  });
+  activeGenerations++;
+  try {
+    // Starting the stream is retried after a lost device; once chunks flow a retry would repeat text.
+    const asyncChunkGenerator = await withDeviceRecovery(async () => {
+      const engine = await ensureLocalEngine();
+      return engine.chat.completions.create({
+        messages,
+        stream: true,
+        ...buildGenerationParams(applyDefaultMaxTokens(options)),
+      });
+    });
 
-  let fullText = '';
-  for await (const chunk of asyncChunkGenerator) {
-    fullText += chunk.choices[0]?.delta?.content || '';
-    yield fullText;
+    let fullText = '';
+    try {
+      for await (const chunk of asyncChunkGenerator) {
+        fullText += chunk.choices[0]?.delta?.content || '';
+        yield fullText;
+      }
+    } catch (err) {
+      if (!isGpuDeviceLostError(err)) throw err;
+      // Lost mid-reply: reset so the next message reloads the engine; the text so far stays with the caller.
+      dropLostEngine();
+      throw new Error(DEVICE_LOST_MESSAGE);
+    }
+  } finally {
+    // Also runs when the consumer stops iterating early, so the counter cannot get stuck.
+    activeGenerations--;
   }
 };
 

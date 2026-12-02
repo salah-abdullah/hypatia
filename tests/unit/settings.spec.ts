@@ -26,6 +26,27 @@ describe('Settings & App State Management', () => {
     expect(store.isDarkMode).toBe(false);
   });
 
+  it('only marks a model as user-chosen when the user selects it, not when one is recommended', () => {
+    const store = useSettingsStore();
+    store.isModelChosenByUser = false;
+
+    store.setRecommendedModel('recommended-q4f16_1-MLC');
+    expect(store.localModelId).toBe('recommended-q4f16_1-MLC');
+    expect(store.isModelChosenByUser).toBe(false);
+
+    store.setLocalModelId('picked-by-user');
+    expect(store.localModelId).toBe('picked-by-user');
+    expect(store.isModelChosenByUser).toBe(true);
+  });
+
+  it('lets RAG be switched on and off', () => {
+    const store = useSettingsStore();
+    store.setRagEnabled(true);
+    expect(store.ragEnabled).toBe(true);
+    store.setRagEnabled(false);
+    expect(store.ragEnabled).toBe(false);
+  });
+
   it('removes leftover cloud/Chrome AI settings, including a stored Gemini key', () => {
     localStorage.setItem('aiMode', 'cloud');
     localStorage.setItem('geminiApiKey', 'secret');

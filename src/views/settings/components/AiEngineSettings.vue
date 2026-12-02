@@ -16,6 +16,8 @@
         <AiModelPickerModal
           :is-open="isModelModalOpen"
           :models="availableLocalModels"
+          :capabilities="webGpuCapabilities"
+          :recommended-id="recommendedModelId"
           @close="isModelModalOpen = false"
           @select="selectModel"
         />
@@ -40,7 +42,9 @@
 
         <p class="text-[0.85rem] mt-0" :class="isDarkMode ? 'text-slate-400' : 'text-slate-500'">{{ $t('settings.download_model_hint') }}</p>
 
-        <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded">
+        <p v-if="isWebGpuUnsupported" class="text-[0.85rem] p-3 rounded-xl bg-amber-500/10 border border-amber-500/20" :class="isDarkMode ? 'text-amber-300' : 'text-amber-700'">{{ $t('settings.webgpu_unsupported') }}</p>
+
+        <AppButton block size="lg" @click="startLocalAiDownload" :disabled="isDownloadingModel || isCurrentModelDownloaded || isWebGpuUnsupported">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           {{ isCurrentModelDownloaded ? $t('settings.model_ready') : (isDownloadingModel ? $t('settings.starting_download') : $t('settings.download_model')) }}
         </AppButton>
@@ -67,15 +71,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watchEffect } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
 import AiModelPickerModal from './AiModelPickerModal.vue';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
-import { initLocalAiEngine, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
-import { formatModelLabel } from '@/services/modelInfo';
+import { initLocalAiEngine, DOWNLOAD_CANCELLED_ERROR, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
+import { formatModelLabel, pickRecommendedModel } from '@/services/modelInfo';
+import { WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
+import { useWebGpuCapabilities } from '@/composables/useWebGpuCapabilities';
 import { getErrorMessage } from '@/utils/error';
 
 const { t: $t } = useI18n();
@@ -90,7 +96,7 @@ const MAX_TOKEN_PRESETS = [
 const WORDS_PER_TOKEN = 0.75;
 
 const settingsStore = useSettingsStore();
-const { isDarkMode, localModelId, downloadedModels, aiMaxTokens } = storeToRefs(settingsStore);
+const { isDarkMode, localModelId, isModelChosenByUser, downloadedModels, aiMaxTokens } = storeToRefs(settingsStore);
 const { isGlobalGenerating, isGlobalDownloadingModel: isDownloadingModel, loadedLocalModelId } = storeToRefs(useUIStore());
 
 const currentPresetHint = computed(() => {
@@ -102,6 +108,22 @@ const currentPresetHint = computed(() => {
 // ---- Model selection ----
 
 const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
+const { capabilities: webGpuCapabilities, isUnsupported: isWebGpuUnsupported } = useWebGpuCapabilities();
+
+// Faster f16 build of the selected model, when this device supports it.
+const recommendedModelId = computed(() =>
+  webGpuCapabilities.value
+    ? pickRecommendedModel(localModelId.value, availableLocalModels.value, webGpuCapabilities.value)
+    : null
+);
+
+// Nothing chosen or downloaded yet: start new users on the faster build instead of asking them to find it.
+watchEffect(() => {
+  if (recommendedModelId.value && !isModelChosenByUser.value && downloadedModels.value.length === 0) {
+    settingsStore.setRecommendedModel(recommendedModelId.value);
+  }
+});
+
 onMounted(async () => {
   try {
     availableLocalModels.value = await listLocalModels();
@@ -125,9 +147,10 @@ const startLocalAiDownload = async () => {
   try {
     await initLocalAiEngine();
   } catch (err: unknown) {
-    if (getErrorMessage(err) !== 'ALREADY_DOWNLOADING') {
-      alert('Download failed: ' + getErrorMessage(err));
-    }
+    // These three are expected outcomes the screen already reflects (message, busy state, cancelled download).
+    const expectedErrors = [WEBGPU_UNSUPPORTED_ERROR, 'ALREADY_DOWNLOADING', DOWNLOAD_CANCELLED_ERROR];
+    const message = getErrorMessage(err);
+    if (!expectedErrors.includes(message)) alert('Download failed: ' + message);
   }
 };
 
