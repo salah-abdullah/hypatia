@@ -60,7 +60,7 @@ const isVisible = computed(() => {
 });
 
 const confirmCancelDownload = () => {
-  if (confirm('Are you sure you want to cancel the download? This will reload the app to cleanly stop background processes.')) {
+  if (confirm('Are you sure you want to cancel the download? Files already downloaded are kept, so a later download resumes from them.')) {
     cancelLocalAiDownload();
   }
 };

@@ -76,7 +76,7 @@ import AppButton from '@/components/AppButton.vue';
 import AiModelPickerModal from './AiModelPickerModal.vue';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
-import { initLocalAiEngine, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
+import { initLocalAiEngine, DOWNLOAD_CANCELLED_ERROR, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
 import { formatModelLabel } from '@/services/modelInfo';
 import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
 import { getErrorMessage } from '@/utils/error';
@@ -133,7 +133,7 @@ const startLocalAiDownload = async () => {
     const message = getErrorMessage(err);
     if (message === WEBGPU_UNSUPPORTED_ERROR) {
       isWebGpuUnsupported.value = true;
-    } else if (message !== 'ALREADY_DOWNLOADING') {
+    } else if (message !== 'ALREADY_DOWNLOADING' && message !== DOWNLOAD_CANCELLED_ERROR) {
       alert('Download failed: ' + message);
     }
   }

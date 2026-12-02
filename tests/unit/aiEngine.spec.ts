@@ -21,6 +21,8 @@ vi.mock('@mlc-ai/web-llm', () => webLlmMock);
 import {
   askAI,
   buildGenerationParams,
+  cancelLocalAiDownload,
+  DOWNLOAD_CANCELLED_ERROR,
   deleteLocalModel,
   initLocalAiEngine,
   stopGeneration,
@@ -30,7 +32,10 @@ import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { resetWebGpuCapabilitiesCache } from '@/services/webgpu';
 
+/** Every FakeWorker created during a test, so tests can assert on `terminate()` calls. */
 const workers: { terminate: ReturnType<typeof vi.fn> }[] = [];
+
+/** Stand-in for `Worker`: jsdom has none, and the mocked engine factory never talks to it. */
 class FakeWorker {
   terminate = vi.fn();
   constructor() {
@@ -86,6 +91,39 @@ describe('AI Service - local engine control', () => {
     await expect(initLocalAiEngine()).rejects.toThrow('load failed');
     expect(workers[0].terminate).toHaveBeenCalledOnce();
     error.mockRestore();
+  });
+
+  it('cancels a pending download by terminating the worker and resetting state', async () => {
+    webLlmMock.CreateWebWorkerMLCEngine.mockImplementationOnce(() => new Promise(() => {})); // never settles
+    const ui = useUIStore();
+
+    const pending = initLocalAiEngine();
+    await vi.waitFor(() => expect(workers).toHaveLength(1));
+    expect(ui.isGlobalDownloadingModel).toBe(true);
+
+    cancelLocalAiDownload();
+
+    await expect(pending).rejects.toThrow(DOWNLOAD_CANCELLED_ERROR);
+    expect(workers[0].terminate).toHaveBeenCalledOnce();
+    expect(ui.isGlobalDownloadingModel).toBe(false);
+    expect(ui.loadedLocalModelId).toBeNull();
+  });
+
+  it('can download again after a cancelled download', async () => {
+    webLlmMock.CreateWebWorkerMLCEngine.mockImplementationOnce(() => new Promise(() => {}));
+    const pending = initLocalAiEngine();
+    await vi.waitFor(() => expect(workers).toHaveLength(1));
+    cancelLocalAiDownload();
+    await expect(pending).rejects.toThrow(DOWNLOAD_CANCELLED_ERROR);
+
+    await initLocalAiEngine();
+    expect(useUIStore().loadedLocalModelId).toBe('model-a');
+    expect(workers).toHaveLength(2);
+  });
+
+  it('ignores a cancel request when nothing is downloading', () => {
+    cancelLocalAiDownload();
+    expect(workers).toHaveLength(0);
   });
 
   it('tracks the loaded model and releases GPU memory on unload', async () => {
