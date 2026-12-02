@@ -28,9 +28,20 @@ import {
 } from '@/services/ai';
 import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
+import { resetWebGpuCapabilitiesCache } from '@/services/webgpu';
 
 describe('AI Service - local engine control', () => {
   beforeEach(() => {
+    // jsdom has no WebGPU; pretend the device supports it so engine creation is reachable.
+    vi.stubGlobal('navigator', {
+      gpu: {
+        requestAdapter: vi.fn().mockResolvedValue({
+          features: { has: () => true },
+          limits: { maxBufferSize: 4 * 1024 ** 3, maxStorageBufferBindingSize: 2 * 1024 ** 3 },
+        }),
+      },
+    });
+    resetWebGpuCapabilitiesCache();
     localStorage.clear();
     setActivePinia(createPinia());
     webLlmMock.CreateMLCEngine.mockReset().mockImplementation(async () => createFakeEngine());
@@ -40,6 +51,7 @@ describe('AI Service - local engine control', () => {
 
   afterEach(async () => {
     await unloadLocalEngine();
+    vi.unstubAllGlobals();
   });
 
   it('builds generation params only from the options that are set', () => {
