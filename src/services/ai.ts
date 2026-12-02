@@ -43,6 +43,7 @@ const setLoadedEngine = (engine: MLCEngineInterface | null, modelId: string | nu
   useUIStore().loadedLocalModelId = modelId;
 };
 
+/** Kills the worker hosting the engine (if any), which frees its memory and stops in-flight downloads. */
 const terminateEngineWorker = () => {
   engineWorker?.terminate();
   engineWorker = null;
@@ -73,13 +74,30 @@ export const stopGeneration = async () => {
   }
 };
 
-/** Stops a running model download by reloading the app, which is the only clean way to abort WebLLM. */
+/** Message of the error a pending `initLocalAiEngine` rejects with after `cancelLocalAiDownload`. */
+export const DOWNLOAD_CANCELLED_ERROR = 'DOWNLOAD_CANCELLED';
+
+// Aborts the init currently in flight; null when nothing is loading.
+let abortPendingInit = null as (() => void) | null;
+
+/**
+ * Stops a running model download. WebLLM has no abort API, so the worker hosting the engine is
+ * terminated, which also stops its fetches. The pending `initLocalAiEngine` then rejects with
+ * `DOWNLOAD_CANCELLED`; files already cached stay on disk and a later download resumes from them.
+ */
 export const cancelLocalAiDownload = () => {
-  if (isLocalEngineLoading) {
-    window.location.reload();
-  }
+  if (!isLocalEngineLoading) return;
+  terminateEngineWorker();
+  abortPendingInit?.();
 };
 
+/**
+ * Returns the shared engine for the selected model, loading it (and downloading it on first use)
+ * in a worker when it is not already in memory.
+ *
+ * Rejects with `ALREADY_DOWNLOADING` if another load is running, `WEBGPU_UNSUPPORTED` when the
+ * device has no WebGPU, and `DOWNLOAD_CANCELLED` after `cancelLocalAiDownload()`.
+ */
 export const initLocalAiEngine = async () => {
   const settingsStore = useSettingsStore();
   if (localEngine && currentEngineModelId === settingsStore.localModelId) return localEngine;
@@ -94,6 +112,17 @@ export const initLocalAiEngine = async () => {
   const uiStore = useUIStore();
   isLocalEngineLoading = true;
   uiStore.isGlobalDownloadingModel = true;
+
+  // A terminated worker never answers, so the load is raced against this cancellation promise.
+  let isCancelled = false;
+  const cancellation = new Promise<never>((_, reject) => {
+    abortPendingInit = () => {
+      isCancelled = true;
+      reject(new Error(DOWNLOAD_CANCELLED_ERROR));
+    };
+  });
+  cancellation.catch(() => {}); // Avoid an unhandled rejection when nothing is awaiting it yet.
+
   try {
     const initProgressCallback = (initProgress: InitProgressReport) => {
       if (initProgress.progress !== undefined) {
@@ -106,19 +135,27 @@ export const initLocalAiEngine = async () => {
     const modelToLoad = settingsStore.localModelId;
     // Free the previous model's GPU memory before loading another one.
     await unloadLocalEngine();
+    if (isCancelled) throw new Error(DOWNLOAD_CANCELLED_ERROR);
     // The engine runs in a worker so loading and generating do not block the UI thread.
     engineWorker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
-    const engine = await CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback });
+    const loading = CreateWebWorkerMLCEngine(engineWorker, modelToLoad, { initProgressCallback });
+    loading.catch(() => {}); // If cancellation wins the race, a later failure of this promise is expected.
+    const engine = await Promise.race([loading, cancellation]);
     setLoadedEngine(engine, modelToLoad);
     settingsStore.markModelAsDownloaded(modelToLoad);
     return engine;
   } catch (err) {
     terminateEngineWorker();
-    console.error('Failed to initialize local AI', err);
     uiStore.globalAiProgress = 0;
-    uiStore.globalAiProgressText = 'Download failed or cancelled.';
+    if (isCancelled) {
+      uiStore.globalAiProgressText = '';
+    } else {
+      console.error('Failed to initialize local AI', err);
+      uiStore.globalAiProgressText = 'Download failed or cancelled.';
+    }
     throw err;
   } finally {
+    abortPendingInit = null;
     isLocalEngineLoading = false;
     uiStore.isGlobalDownloadingModel = false;
   }
