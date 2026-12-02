@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canRunModel,
+  isGpuDeviceLostError,
   getWebGpuCapabilities,
   resetWebGpuCapabilitiesCache,
   UNSUPPORTED_WEBGPU,
@@ -79,5 +80,24 @@ describe('canRunModel', () => {
   it('accepts models without a reported requirement or when the limit is unknown', () => {
     expect(canRunModel({}, caps())).toBe(true);
     expect(canRunModel({ vram_required_MB: 99999 }, caps({ maxBufferSize: 0 }))).toBe(true);
+  });
+});
+
+describe('isGpuDeviceLostError', () => {
+  it('recognizes WebLLM device-lost errors by name', () => {
+    const err = new Error('anything');
+    err.name = 'DeviceLostError';
+    expect(isGpuDeviceLostError(err)).toBe(true);
+  });
+
+  it('recognizes device-lost errors that lost their class crossing the worker boundary', () => {
+    expect(isGpuDeviceLostError(new Error('The WebGPU device was lost while loading the model.'))).toBe(true);
+    expect(isGpuDeviceLostError(new Error('Device is lost'))).toBe(true);
+  });
+
+  it('ignores other errors and non-errors', () => {
+    expect(isGpuDeviceLostError(new Error('network failed'))).toBe(false);
+    expect(isGpuDeviceLostError('device was lost')).toBe(false);
+    expect(isGpuDeviceLostError(null)).toBe(false);
   });
 });

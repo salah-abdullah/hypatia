@@ -3,7 +3,7 @@ import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { buildTopicSchema, type TopicSchemaOptions } from '@/services/topicSchema';
 import { pickContextWindowSize } from '@/services/modelInfo';
-import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
+import { getWebGpuCapabilities, isGpuDeviceLostError, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
 
 // The SDK is large; load it on first use so it stays out of the main bundle.
 const loadWebLlm = () => import('@mlc-ai/web-llm');
@@ -217,16 +217,51 @@ let activeGenerations = 0;
 /** True while the engine is downloading a model or generating text, i.e. it must not be unloaded. */
 export const getIsEngineBusy = () => isLocalEngineLoading || activeGenerations > 0;
 
+/** User-facing message shown when the GPU keeps failing even after the engine was reloaded. */
+export const DEVICE_LOST_MESSAGE =
+  'The GPU stopped responding, usually because it ran out of memory. Try a smaller model, then send your message again.';
+
+/** Forgets a dead engine without calling `unload()` on it (the lost device can no longer answer). */
+const dropLostEngine = () => {
+  setLoadedEngine(null, null);
+  terminateEngineWorker();
+};
+
+/**
+ * Runs `operation`; if the GPU device was lost, drops the dead engine and tries once more, which
+ * reloads the model from the on-disk cache. Gives up with `DEVICE_LOST_MESSAGE` if the retry is lost
+ * too, and passes every other error through untouched.
+ */
+const withDeviceRecovery = async <T>(operation: () => Promise<T>): Promise<T> => {
+  try {
+    return await operation();
+  } catch (err) {
+    if (!isGpuDeviceLostError(err)) throw err;
+    console.warn('GPU device lost; reloading the local AI engine', err);
+    dropLostEngine();
+  }
+
+  try {
+    return await operation();
+  } catch (retryErr) {
+    if (!isGpuDeviceLostError(retryErr)) throw retryErr;
+    dropLostEngine();
+    throw new Error(DEVICE_LOST_MESSAGE);
+  }
+};
+
 /** One-shot completion: sends a single user prompt and resolves with the trimmed reply text. */
 export const askAI = async (prompt: string, options?: GenerationOptions): Promise<string> => {
   activeGenerations++;
   try {
-    const engine = await ensureLocalEngine();
-    const reply = await engine.chat.completions.create({
-      messages: [{ role: 'user', content: prompt }],
-      ...buildGenerationParams(applyDefaultMaxTokens(options)),
+    return await withDeviceRecovery(async () => {
+      const engine = await ensureLocalEngine();
+      const reply = await engine.chat.completions.create({
+        messages: [{ role: 'user', content: prompt }],
+        ...buildGenerationParams(applyDefaultMaxTokens(options)),
+      });
+      return reply.choices[0].message.content?.trim() || '';
     });
-    return reply.choices[0].message.content?.trim() || '';
   } finally {
     activeGenerations--;
   }
@@ -243,17 +278,27 @@ export const chatAIStream = async function*(messages: ChatMessage[], options?: G
 
   activeGenerations++;
   try {
-    const engine = await ensureLocalEngine();
-    const asyncChunkGenerator = await engine.chat.completions.create({
-      messages,
-      stream: true,
-      ...buildGenerationParams(applyDefaultMaxTokens(options)),
+    // Starting the stream is retried after a lost device; once chunks flow a retry would repeat text.
+    const asyncChunkGenerator = await withDeviceRecovery(async () => {
+      const engine = await ensureLocalEngine();
+      return engine.chat.completions.create({
+        messages,
+        stream: true,
+        ...buildGenerationParams(applyDefaultMaxTokens(options)),
+      });
     });
 
     let fullText = '';
-    for await (const chunk of asyncChunkGenerator) {
-      fullText += chunk.choices[0]?.delta?.content || '';
-      yield fullText;
+    try {
+      for await (const chunk of asyncChunkGenerator) {
+        fullText += chunk.choices[0]?.delta?.content || '';
+        yield fullText;
+      }
+    } catch (err) {
+      if (!isGpuDeviceLostError(err)) throw err;
+      // Lost mid-reply: reset so the next message reloads the engine; the text so far stays with the caller.
+      dropLostEngine();
+      throw new Error(DEVICE_LOST_MESSAGE);
     }
   } finally {
     // Also runs when the consumer stops iterating early, so the counter cannot get stuck.
