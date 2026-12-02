@@ -67,6 +67,8 @@
     "response_speed": "Response Speed",
     "download_model_hint": "Download an open-source model to run entirely on your device's graphics card. Select Qwen 0.5B for mobile devices.",
     "webgpu_unsupported": "WebGPU is not available on this device or browser, so local AI models cannot run. Try a recent version of Chrome or Edge, or update Android System WebView.",
+    "model_recommended": "Recommended",
+    "model_may_not_fit": "May not fit your device",
     "model_ready": "Model Downloaded & Ready",
     "starting_download": "Starting Download...",
     "download_model": "Download Local Model",
