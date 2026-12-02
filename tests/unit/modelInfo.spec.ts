@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOW_MEMORY_CONTEXT_WINDOW, pickContextWindowSize, pickRecommendedModel } from '@/services/modelInfo';
+import { isLowMemoryDevice, LOW_MEMORY_CONTEXT_WINDOW, pickContextWindowSize, pickRecommendedModel } from '@/services/modelInfo';
 import type { WebGpuCapabilities } from '@/services/webgpu';
 
 const GB = 1024 ** 3;
@@ -70,5 +70,17 @@ describe('pickContextWindowSize', () => {
   it('skips models without a known window', () => {
     expect(pickContextWindowSize(undefined, lowMemory)).toBeUndefined();
     expect(pickContextWindowSize({ model_id: 'm' }, lowMemory)).toBeUndefined();
+  });
+});
+
+describe('isLowMemoryDevice', () => {
+  it('is true only for a known buffer limit below 2 GiB', () => {
+    expect(isLowMemoryDevice(caps({ maxBufferSize: 1 * GB }))).toBe(true);
+    expect(isLowMemoryDevice(caps({ maxBufferSize: 2 * GB }))).toBe(false);
+    expect(isLowMemoryDevice(caps({ maxBufferSize: 4 * GB }))).toBe(false);
+  });
+
+  it('is false when the limit is unknown', () => {
+    expect(isLowMemoryDevice(caps({ maxBufferSize: 0 }))).toBe(false);
   });
 });

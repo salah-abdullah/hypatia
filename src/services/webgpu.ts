@@ -83,3 +83,30 @@ export const canRunModel = (model: { vram_required_MB?: number }, caps: WebGpuCa
  */
 export const isGpuDeviceLostError = (err: unknown): boolean =>
   err instanceof Error && (err.name === 'DeviceLostError' || /device (was|is) lost/i.test(err.message));
+
+/** User-facing message shown when the GPU keeps failing even after the engine was reloaded. */
+export const DEVICE_LOST_MESSAGE =
+  'The GPU stopped responding, usually because it ran out of memory. Try a smaller model, then send your message again.';
+
+/**
+ * Runs `operation`; if the GPU device was lost, calls `dropEngine` (which must forget the dead engine so the
+ * next attempt loads a fresh one) and tries once more. Gives up with `DEVICE_LOST_MESSAGE` if the retry is
+ * lost too, and passes every other error through untouched.
+ */
+export const retryOnDeviceLoss = async <T>(operation: () => Promise<T>, dropEngine: () => void): Promise<T> => {
+  try {
+    return await operation();
+  } catch (err) {
+    if (!isGpuDeviceLostError(err)) throw err;
+    console.warn('GPU device lost; reloading the engine', err);
+    dropEngine();
+  }
+
+  try {
+    return await operation();
+  } catch (retryErr) {
+    if (!isGpuDeviceLostError(retryErr)) throw retryErr;
+    dropEngine();
+    throw new Error(DEVICE_LOST_MESSAGE);
+  }
+};

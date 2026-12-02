@@ -88,6 +88,10 @@ export const pickRecommendedModel = (
 
 /** Devices whose largest GPU buffer is below this get a smaller context window to save memory. */
 const LOW_MEMORY_BUFFER_BYTES = 2 * 1024 ** 3;
+/** True when the adapter's largest buffer is small (typical for phones); an unknown limit (0) does not count. */
+export const isLowMemoryDevice = (caps: WebGpuCapabilities): boolean =>
+  caps.maxBufferSize > 0 && caps.maxBufferSize < LOW_MEMORY_BUFFER_BYTES;
+
 /** Context window (in tokens) used on low-memory devices; the KV-cache shrinks in proportion. */
 export const LOW_MEMORY_CONTEXT_WINDOW = 2048;
 
@@ -100,8 +104,7 @@ export const pickContextWindowSize = (
   model: ModelInfo | undefined,
   caps: WebGpuCapabilities
 ): number | undefined => {
-  const isLowMemory = caps.maxBufferSize > 0 && caps.maxBufferSize < LOW_MEMORY_BUFFER_BYTES;
-  if (!isLowMemory || !model?.overrides) return undefined;
+  if (!isLowMemoryDevice(caps) || !model?.overrides) return undefined;
 
   const { context_window_size: contextWindow, sliding_window_size: slidingWindow } = model.overrides;
   if (slidingWindow !== undefined && slidingWindow > 0) return undefined;
