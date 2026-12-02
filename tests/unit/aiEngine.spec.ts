@@ -14,6 +14,7 @@ const createFakeEngine = () => ({
 const webLlmMock = vi.hoisted(() => ({
   CreateWebWorkerMLCEngine: vi.fn(),
   deleteModelAllInfoInCache: vi.fn(),
+  hasModelInCache: vi.fn(),
   prebuiltAppConfig: { model_list: [] as { model_id: string; overrides?: { context_window_size: number } }[] },
 }));
 
@@ -30,6 +31,7 @@ import {
   deleteLocalModel,
   initLocalAiEngine,
   stopGeneration,
+  syncDownloadedModels,
   unloadLocalEngine,
 } from '@/services/ai';
 import { useSettingsStore } from '@/store/settings';
@@ -65,6 +67,7 @@ describe('AI Service - local engine control', () => {
     setActivePinia(createPinia());
     webLlmMock.CreateWebWorkerMLCEngine.mockReset().mockImplementation(async () => createFakeEngine());
     webLlmMock.deleteModelAllInfoInCache.mockReset().mockResolvedValue(undefined);
+    webLlmMock.hasModelInCache.mockReset();
     useSettingsStore().setLocalModelId('model-a');
   });
 
@@ -117,6 +120,49 @@ describe('AI Service - local engine control', () => {
     finishReply({ choices: [{ message: { content: 'ok' } }] });
     await pending;
     expect(getIsEngineBusy()).toBe(false);
+  });
+
+  describe('syncDownloadedModels', () => {
+    beforeEach(() => {
+      useSettingsStore().downloadedModels = ['kept', 'evicted', 'unknown'];
+    });
+
+    it('removes only the models that are no longer cached', async () => {
+      webLlmMock.hasModelInCache.mockImplementation(async (id: string) => id !== 'evicted');
+      await syncDownloadedModels();
+      expect(useSettingsStore().downloadedModels).toEqual(['kept', 'unknown']);
+    });
+
+    it('checks all models at once instead of one after another', async () => {
+      let running = 0;
+      let maxRunning = 0;
+      webLlmMock.hasModelInCache.mockImplementation(async () => {
+        maxRunning = Math.max(maxRunning, ++running);
+        await Promise.resolve();
+        running--;
+        return true;
+      });
+      await syncDownloadedModels();
+      expect(maxRunning).toBe(3);
+    });
+
+    it('keeps a model whose cache check fails', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      webLlmMock.hasModelInCache.mockImplementation(async (id: string) => {
+        if (id === 'unknown') throw new Error('storage error');
+        return id !== 'evicted';
+      });
+      await syncDownloadedModels();
+      expect(useSettingsStore().downloadedModels).toEqual(['kept', 'unknown']);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('does nothing when no models are downloaded', async () => {
+      useSettingsStore().downloadedModels = [];
+      await syncDownloadedModels();
+      expect(webLlmMock.hasModelInCache).not.toHaveBeenCalled();
+    });
   });
 
   describe('GPU device loss', () => {
