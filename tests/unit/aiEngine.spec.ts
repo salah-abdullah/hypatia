@@ -12,7 +12,7 @@ const createFakeEngine = () => ({
 });
 
 const webLlmMock = vi.hoisted(() => ({
-  CreateMLCEngine: vi.fn(),
+  CreateWebWorkerMLCEngine: vi.fn(),
   deleteModelAllInfoInCache: vi.fn(),
 }));
 
@@ -30,8 +30,18 @@ import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { resetWebGpuCapabilitiesCache } from '@/services/webgpu';
 
+const workers: { terminate: ReturnType<typeof vi.fn> }[] = [];
+class FakeWorker {
+  terminate = vi.fn();
+  constructor() {
+    workers.push(this);
+  }
+}
+
 describe('AI Service - local engine control', () => {
   beforeEach(() => {
+    workers.length = 0;
+    vi.stubGlobal('Worker', FakeWorker);
     // jsdom has no WebGPU; pretend the device supports it so engine creation is reachable.
     vi.stubGlobal('navigator', {
       gpu: {
@@ -44,7 +54,7 @@ describe('AI Service - local engine control', () => {
     resetWebGpuCapabilitiesCache();
     localStorage.clear();
     setActivePinia(createPinia());
-    webLlmMock.CreateMLCEngine.mockReset().mockImplementation(async () => createFakeEngine());
+    webLlmMock.CreateWebWorkerMLCEngine.mockReset().mockImplementation(async () => createFakeEngine());
     webLlmMock.deleteModelAllInfoInCache.mockReset().mockResolvedValue(undefined);
     useSettingsStore().setLocalModelId('model-a');
   });
@@ -58,6 +68,24 @@ describe('AI Service - local engine control', () => {
     expect(buildGenerationParams()).toEqual({});
     expect(buildGenerationParams({ temperature: 0 })).toEqual({ temperature: 0 });
     expect(buildGenerationParams({ temperature: 0.5, maxTokens: 256 })).toEqual({ temperature: 0.5, max_tokens: 256 });
+  });
+
+  it('hosts the engine in a worker and terminates it on unload', async () => {
+    await initLocalAiEngine();
+    expect(workers).toHaveLength(1);
+    expect(workers[0].terminate).not.toHaveBeenCalled();
+
+    await unloadLocalEngine();
+    expect(workers[0].terminate).toHaveBeenCalledOnce();
+  });
+
+  it('terminates the worker when engine creation fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    webLlmMock.CreateWebWorkerMLCEngine.mockRejectedValueOnce(new Error('load failed'));
+
+    await expect(initLocalAiEngine()).rejects.toThrow('load failed');
+    expect(workers[0].terminate).toHaveBeenCalledOnce();
+    error.mockRestore();
   });
 
   it('tracks the loaded model and releases GPU memory on unload', async () => {
