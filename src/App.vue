@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/store/settings';
 import { storeToRefs } from 'pinia';
@@ -31,8 +31,8 @@ const { appLanguage } = storeToRefs(settingsStore);
 
 import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
-import { syncDownloadedModels, unloadLocalEngine, getIsEngineBusy } from '@/services/ai';
-import { createIdleUnloader, IDLE_UNLOAD_MS } from '@/services/idleUnload';
+import { syncDownloadedModels } from '@/services/ai';
+import { useIdleModelUnload } from '@/composables/useIdleModelUnload';
 
 const deferredPrompt = ref<any>(null);
 
@@ -41,31 +41,16 @@ watch(appLanguage, (newLang) => {
   locale.value = newLang;
 }, { immediate: true });
 
-// Release the model's GPU memory when the app has been in the background for a while.
-const idleUnloader = createIdleUnloader({
-  delayMs: IDLE_UNLOAD_MS,
-  isBusy: getIsEngineBusy,
-  unload: unloadLocalEngine,
-});
-const handleVisibilityChange = () => {
-  if (document.hidden) idleUnloader.start();
-  else idleUnloader.cancel();
-};
+useIdleModelUnload();
 
 onMounted(() => {
   syncDownloadedModels();
-  document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('beforeinstallprompt', (e) => {
     // Prevent Chrome 67 and earlier from automatically showing the prompt
     e.preventDefault();
     // Stash the event so it can be triggered later.
     deferredPrompt.value = e;
   });
-});
-
-onUnmounted(() => {
-  document.removeEventListener('visibilitychange', handleVisibilityChange);
-  idleUnloader.cancel();
 });
 
 const installPWA = async () => {

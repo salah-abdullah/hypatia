@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watchEffect } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/components/AppButton.vue';
@@ -80,7 +80,8 @@ import { useSettingsStore } from '@/store/settings';
 import { useUIStore } from '@/store/ui';
 import { initLocalAiEngine, DOWNLOAD_CANCELLED_ERROR, deleteLocalModel, listLocalModels, unloadLocalEngine } from '@/services/ai';
 import { formatModelLabel, pickRecommendedModel } from '@/services/modelInfo';
-import { getWebGpuCapabilities, WEBGPU_UNSUPPORTED_ERROR, type WebGpuCapabilities } from '@/services/webgpu';
+import { WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
+import { useWebGpuCapabilities } from '@/composables/useWebGpuCapabilities';
 import { getErrorMessage } from '@/utils/error';
 
 const { t: $t } = useI18n();
@@ -107,8 +108,8 @@ const currentPresetHint = computed(() => {
 // ---- Model selection ----
 
 const availableLocalModels = ref<Awaited<ReturnType<typeof listLocalModels>>>([]);
-const isWebGpuUnsupported = ref(false);
-const webGpuCapabilities = ref<WebGpuCapabilities>();
+const { capabilities: webGpuCapabilities, isUnsupported: isWebGpuUnsupported } = useWebGpuCapabilities();
+
 // Faster f16 build of the selected model, when this device supports it.
 const recommendedModelId = computed(() =>
   webGpuCapabilities.value
@@ -116,17 +117,18 @@ const recommendedModelId = computed(() =>
     : null
 );
 
+// Nothing chosen or downloaded yet: start new users on the faster build instead of asking them to find it.
+watchEffect(() => {
+  if (recommendedModelId.value && !isModelChosenByUser.value && downloadedModels.value.length === 0) {
+    settingsStore.setRecommendedModel(recommendedModelId.value);
+  }
+});
+
 onMounted(async () => {
-  webGpuCapabilities.value = await getWebGpuCapabilities();
-  isWebGpuUnsupported.value = !webGpuCapabilities.value.isSupported;
   try {
     availableLocalModels.value = await listLocalModels();
   } catch (e) {
     console.warn('Failed to load local model list', e);
-  }
-  // Nothing chosen or downloaded yet: start new users on the faster build instead of asking them to find it.
-  if (!isModelChosenByUser.value && downloadedModels.value.length === 0 && recommendedModelId.value) {
-    settingsStore.setRecommendedModel(recommendedModelId.value);
   }
 });
 
@@ -145,12 +147,10 @@ const startLocalAiDownload = async () => {
   try {
     await initLocalAiEngine();
   } catch (err: unknown) {
+    // These three are expected outcomes the screen already reflects (message, busy state, cancelled download).
+    const expectedErrors = [WEBGPU_UNSUPPORTED_ERROR, 'ALREADY_DOWNLOADING', DOWNLOAD_CANCELLED_ERROR];
     const message = getErrorMessage(err);
-    if (message === WEBGPU_UNSUPPORTED_ERROR) {
-      isWebGpuUnsupported.value = true;
-    } else if (message !== 'ALREADY_DOWNLOADING' && message !== DOWNLOAD_CANCELLED_ERROR) {
-      alert('Download failed: ' + message);
-    }
+    if (!expectedErrors.includes(message)) alert('Download failed: ' + message);
   }
 };
 
