@@ -181,18 +181,26 @@ export const deleteLocalModel = async (modelId: string) => {
   }
 };
 
-/** Drops models from the "downloaded" list whose files were evicted (e.g. site data was cleared). */
+/**
+ * Drops models from the "downloaded" list whose files were evicted (e.g. site data was cleared).
+ * All models are checked at the same time; a model whose check fails is kept, since it may still be cached.
+ */
 export const syncDownloadedModels = async () => {
   const settingsStore = useSettingsStore();
   if (settingsStore.downloadedModels.length === 0) return;
   const { hasModelInCache } = await loadWebLlm();
-  for (const modelId of [...settingsStore.downloadedModels]) {
-    try {
-      if (!(await hasModelInCache(modelId))) settingsStore.removeDownloadedModel(modelId);
-    } catch (err) {
-      console.warn(`Could not verify cache for model ${modelId}`, err);
-    }
-  }
+
+  const checks = await Promise.all(
+    [...settingsStore.downloadedModels].map(async (modelId) => {
+      try {
+        return { modelId, isCached: await hasModelInCache(modelId) };
+      } catch (err) {
+        console.warn(`Could not verify cache for model ${modelId}`, err);
+        return { modelId, isCached: true };
+      }
+    })
+  );
+  checks.filter(({ isCached }) => !isCached).forEach(({ modelId }) => settingsStore.removeDownloadedModel(modelId));
 };
 
 // Returns the shared engine, loading it from the on-disk cache if it is downloaded but not in GPU memory.
