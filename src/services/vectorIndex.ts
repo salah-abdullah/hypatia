@@ -129,17 +129,25 @@ export const createVectorIndex = ({ store, embed, modelId }: VectorIndexOptions)
     return result;
   };
 
-  const runSync = async (topics: Topic[], onProgress?: SyncProgressCallback): Promise<SyncResult> => {
-    cache = null;
+  /** Compares the cards with the stored entries: what must be embedded and which keys must be deleted. */
+  const planSync = async (topics: Topic[]) => {
     const { valid, discardedKeys } = await loadEntries();
     const wanted = collectWantedCards(topics);
     const wantedIds = new Set(wanted.map(card => card.id));
     const existing = new Map(valid.map(entry => [entry.id, entry]));
 
-    const staleKeys = [...discardedKeys, ...valid.filter(entry => !wantedIds.has(entry.id)).map(entry => entry.id)];
+    return {
+      wanted,
+      toEmbed: wanted.filter(card => existing.get(card.id)?.hash !== card.hash),
+      staleKeys: [...discardedKeys, ...valid.filter(entry => !wantedIds.has(entry.id)).map(entry => entry.id)],
+    };
+  };
+
+  const runSync = async (topics: Topic[], onProgress?: SyncProgressCallback): Promise<SyncResult> => {
+    cache = null;
+    const { wanted, toEmbed, staleKeys } = await planSync(topics);
     await Promise.all(staleKeys.map(key => store.removeItem(key)));
 
-    const toEmbed = wanted.filter(card => existing.get(card.id)?.hash !== card.hash);
     let done = 0;
     for (const group of chunk(toEmbed, SYNC_CHUNK_SIZE)) {
       const vectors = await embed(group.map(card => card.text));
@@ -167,6 +175,14 @@ export const createVectorIndex = ({ store, embed, modelId }: VectorIndexOptions)
      */
     syncIndex: (topics: Topic[], onProgress?: SyncProgressCallback): Promise<SyncResult> =>
       runExclusive(() => runSync(topics, onProgress)),
+
+    /**
+     * How many cards a sync would have to embed right now (new, edited, or embedded by another model).
+     * Lets callers skip loading the embedding model when the index is already current.
+     */
+    async countPending(topics: Topic[]): Promise<number> {
+      return (await planSync(topics)).toEmbed.length;
+    },
 
     /** The cards most similar to `queryVector` (unit length), best first. Empty when nothing is relevant enough. */
     async searchIndex(queryVector: Float32Array, k = RAG_TOP_K, minScore = RAG_MIN_SCORE): Promise<IndexHit[]> {

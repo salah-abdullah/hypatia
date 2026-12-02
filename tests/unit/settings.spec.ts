@@ -39,6 +39,14 @@ describe('Settings & App State Management', () => {
     expect(store.isModelChosenByUser).toBe(true);
   });
 
+  it('lets RAG be switched on and off', () => {
+    const store = useSettingsStore();
+    store.setRagEnabled(true);
+    expect(store.ragEnabled).toBe(true);
+    store.setRagEnabled(false);
+    expect(store.ragEnabled).toBe(false);
+  });
+
   it('removes leftover cloud/Chrome AI settings, including a stored Gemini key', () => {
     localStorage.setItem('aiMode', 'cloud');
     localStorage.setItem('geminiApiKey', 'secret');

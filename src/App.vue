@@ -33,6 +33,7 @@ import GlobalProgressAlert from '@/components/GlobalProgressAlert.vue';
 import GlobalModal from '@/components/GlobalModal.vue';
 import { syncDownloadedModels } from '@/services/ai';
 import { useIdleModelUnload } from '@/composables/useIdleModelUnload';
+import { useRagAutoSync } from '@/composables/useRagAutoSync';
 
 const deferredPrompt = ref<any>(null);
 
@@ -42,6 +43,7 @@ watch(appLanguage, (newLang) => {
 }, { immediate: true });
 
 useIdleModelUnload();
+useRagAutoSync();
 
 onMounted(() => {
   syncDownloadedModels();

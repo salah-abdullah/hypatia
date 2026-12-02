@@ -3,7 +3,12 @@
 import type { MLCEngineInterface } from '@mlc-ai/web-llm';
 import { isLowMemoryDevice } from '@/services/modelInfo';
 import { ARCTIC_QUERY_PREFIX, normalize } from '@/services/ragText';
-import { getWebGpuCapabilities, retryOnDeviceLoss, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
+import {
+  getWebGpuCapabilities,
+  retryOnDeviceLoss,
+  WEBGPU_UNSUPPORTED_ERROR,
+  type WebGpuCapabilities,
+} from '@/services/webgpu';
 
 /** Smallest prebuilt arctic-embed build (about 240 MB of VRAM), chosen so phones can run it. */
 export const EMBEDDING_MODEL_ID = 'snowflake-arctic-embed-s-q0f32-MLC-b4';
@@ -28,8 +33,11 @@ let embeddingWorker: Worker | null = null;
 // Number of embedTexts calls running or queued; the engine must not be unloaded while > 0.
 let pendingCalls = 0;
 
-/** True while texts are being embedded or the model is loading, i.e. the engine must not be unloaded. */
-export const getIsEmbeddingBusy = () => pendingCalls > 0;
+// Number of open `withEmbeddingSession` blocks; while > 0 the engine stays loaded between calls.
+let openSessions = 0;
+
+/** True while texts are being embedded, the model is loading, or a session is open, i.e. the engine must not be unloaded. */
+export const getIsEmbeddingBusy = () => pendingCalls > 0 || openSessions > 0;
 
 const terminateEmbeddingWorker = () => {
   embeddingWorker?.terminate();
@@ -95,6 +103,19 @@ const embedBatch = async (
   });
 };
 
+/** Capabilities of this device; rejects with `WEBGPU_UNSUPPORTED` when there is no WebGPU. */
+const requireWebGpu = async () => {
+  const capabilities = await getWebGpuCapabilities();
+  if (!capabilities.isSupported) throw new Error(WEBGPU_UNSUPPORTED_ERROR);
+  return capabilities;
+};
+
+/** On low-memory devices, unloads the model unless a session is still using it. Unload failures are only logged. */
+const releaseIfLowMemory = async (capabilities: WebGpuCapabilities) => {
+  if (openSessions > 0 || !isLowMemoryDevice(capabilities)) return;
+  await unloadEmbeddingEngine().catch(err => console.warn('Could not unload the embedding model', err));
+};
+
 // Calls run one at a time: two callers must not load the model twice, and the low-memory path
 // unloads the engine after each call, which would break a call still in flight.
 let queue: Promise<unknown> = Promise.resolve();
@@ -123,9 +144,7 @@ export const embedTexts = (
 
   pendingCalls++;
   return runExclusive(async () => {
-    const capabilities = await getWebGpuCapabilities();
-    if (!capabilities.isSupported) throw new Error(WEBGPU_UNSUPPORTED_ERROR);
-
+    const capabilities = await requireWebGpu();
     try {
       return await retryOnDeviceLoss(async () => {
         const engine = await getEmbeddingEngine(onProgress);
@@ -136,9 +155,32 @@ export const embedTexts = (
         return vectors;
       }, dropEmbeddingEngine);
     } finally {
-      if (isLowMemoryDevice(capabilities)) await unloadEmbeddingEngine().catch(() => undefined);
+      await releaseIfLowMemory(capabilities);
     }
   }).finally(() => {
     pendingCalls--;
   });
+};
+
+/**
+ * Runs `task` with the embedding model loaded for its whole duration, so many `embedTexts` calls (such as
+ * indexing a whole card library) load it once instead of once per call on low-memory devices. The model is
+ * downloaded first if needed (`onProgress` reports that, 0 to 1), and on low-memory devices it is unloaded
+ * when the outermost session ends.
+ */
+export const withEmbeddingSession = async <T>(
+  task: () => Promise<T>,
+  onProgress?: EmbeddingProgressCallback
+): Promise<T> => {
+  openSessions++;
+  try {
+    await runExclusive(async () => {
+      await requireWebGpu();
+      await retryOnDeviceLoss(() => getEmbeddingEngine(onProgress), dropEmbeddingEngine);
+    });
+    return await task();
+  } finally {
+    openSessions--;
+    await releaseIfLowMemory(await getWebGpuCapabilities());
+  }
 };

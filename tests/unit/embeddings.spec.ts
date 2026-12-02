@@ -21,6 +21,7 @@ import {
   embedTexts,
   getIsEmbeddingBusy,
   unloadEmbeddingEngine,
+  withEmbeddingSession,
 } from '@/services/embeddings';
 import { ARCTIC_QUERY_PREFIX } from '@/services/ragText';
 import { DEVICE_LOST_MESSAGE, resetWebGpuCapabilitiesCache, WEBGPU_UNSUPPORTED_ERROR } from '@/services/webgpu';
@@ -124,6 +125,73 @@ describe('embedTexts', () => {
 
     await embedTexts(['b'], 'passage');
     expect(webLlmMock.CreateWebWorkerMLCEngine).toHaveBeenCalledTimes(2);
+  });
+
+  describe('withEmbeddingSession', () => {
+    it('keeps the model loaded across calls on low-memory devices and unloads it once at the end', async () => {
+      stubGpu(1 * GB);
+      resetWebGpuCapabilitiesCache();
+
+      await withEmbeddingSession(async () => {
+        await embedTexts(['a'], 'passage');
+        await embedTexts(['b'], 'passage');
+        expect(engines[0].unload).not.toHaveBeenCalled();
+      });
+
+      expect(webLlmMock.CreateWebWorkerMLCEngine).toHaveBeenCalledTimes(1);
+      expect(engines[0].unload).toHaveBeenCalledOnce();
+    });
+
+    it('loads the model before running the task and reports download progress', async () => {
+      webLlmMock.CreateWebWorkerMLCEngine.mockImplementationOnce(async (_worker, _model, config) => {
+        config.initProgressCallback({ progress: 0.5 });
+        return createFakeEngine();
+      });
+      const onProgress = vi.fn();
+      const modelLoadedInTask = vi.fn();
+
+      await withEmbeddingSession(async () => modelLoadedInTask(webLlmMock.CreateWebWorkerMLCEngine.mock.calls.length), onProgress);
+
+      expect(onProgress).toHaveBeenCalledWith(0.5);
+      expect(modelLoadedInTask).toHaveBeenCalledWith(1);
+    });
+
+    it('counts as busy while open', async () => {
+      await withEmbeddingSession(async () => {
+        expect(getIsEmbeddingBusy()).toBe(true);
+      });
+      expect(getIsEmbeddingBusy()).toBe(false);
+    });
+
+    it('still unloads on low-memory devices when the task fails', async () => {
+      stubGpu(1 * GB);
+      resetWebGpuCapabilitiesCache();
+
+      await expect(withEmbeddingSession(async () => { throw new Error('task failed'); })).rejects.toThrow('task failed');
+      expect(engines[0].unload).toHaveBeenCalledOnce();
+      expect(getIsEmbeddingBusy()).toBe(false);
+    });
+
+    it('rejects without running the task when WebGPU is unavailable', async () => {
+      stubGpu(null);
+      resetWebGpuCapabilitiesCache();
+      const task = vi.fn();
+
+      await expect(withEmbeddingSession(task)).rejects.toThrow(WEBGPU_UNSUPPORTED_ERROR);
+      expect(task).not.toHaveBeenCalled();
+      expect(getIsEmbeddingBusy()).toBe(false);
+    });
+
+    it('keeps the model loaded until the outermost of nested sessions ends', async () => {
+      stubGpu(1 * GB);
+      resetWebGpuCapabilitiesCache();
+
+      await withEmbeddingSession(async () => {
+        await withEmbeddingSession(async () => { await embedTexts(['a'], 'passage'); });
+        expect(engines[0].unload).not.toHaveBeenCalled();
+      });
+      expect(engines[0].unload).toHaveBeenCalledOnce();
+    });
   });
 
   it('rejects when WebGPU is unavailable, without loading a model', async () => {

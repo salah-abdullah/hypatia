@@ -139,6 +139,8 @@ const studyMode = useLocalStorage<'standard' | 'srs'>('studyMode', 'standard');
 const aiMaxTokens = useLocalStorage('aiMaxTokens', 0);
 const quickReviewTopics = useLocalStorage<string[]>('quickReviewTopics', []);
 const quickPracticeHoverReveal = useLocalStorage('quickPracticeHoverReveal', true);
+// Use the user's flashcards as context in AI chat (needs an extra embedding model, so off by default).
+const ragEnabled = useLocalStorage('ragEnabled', false);
 
 // Migrate the legacy single-column layout. This must run before the layout refs are
 // created: useLocalStorage writes its default into storage on setup, which would make
@@ -165,6 +167,7 @@ const dashboardLayoutLeft = useLocalStorage<{id: string}[]>('dashboardLayoutLeft
 const dashboardLayoutRight = useLocalStorage<{id: string}[]>('dashboardLayoutRight', [{id:'topic-mastery'}]);
 
 const setAiMaxTokens = (val: number) => { aiMaxTokens.value = val; };
+const setRagEnabled = (val: boolean) => { ragEnabled.value = val; };
 const setQuickPracticeHoverReveal = (val: boolean) => quickPracticeHoverReveal.value = val;
 const setStudyMode = (mode: 'standard' | 'srs') => studyMode.value = mode;
 /** Selects a model the user picked explicitly; it will no longer be replaced automatically. */
@@ -267,10 +270,12 @@ const toggleBackLanguage = (code: string) => {
     dashboardLayoutLeft,
     dashboardLayoutRight,
     quickPracticeHoverReveal,
+    ragEnabled,
     setQuickPracticeHoverReveal,
     setAiMaxTokens,
     setStudyMode,
     setLocalModelId,
+    setRagEnabled,
     setRecommendedModel,
     markModelAsDownloaded,
     removeDownloadedModel,

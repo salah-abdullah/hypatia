@@ -48,6 +48,17 @@ describe('vector index', () => {
     expect(await index.countIndexed()).toBe(2);
   });
 
+  it('counts the cards a sync would embed, without embedding anything', async () => {
+    const topics = [topic('t1', [card('a', 'one'), card('b', 'two')])];
+    expect(await index.countPending(topics)).toBe(2);
+    expect(embed).not.toHaveBeenCalled();
+
+    await index.syncIndex(topics);
+    expect(await index.countPending(topics)).toBe(0);
+
+    expect(await index.countPending([topic('t1', [card('a', 'one'), card('b', 'two, edited'), card('c', 'new')])])).toBe(2);
+  });
+
   it('does not embed again when nothing changed', async () => {
     const topics = [topic('t1', [card('a', 'one')])];
     await index.syncIndex(topics);
