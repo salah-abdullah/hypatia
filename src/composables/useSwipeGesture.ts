@@ -1,6 +1,6 @@
 // Drag/swipe handling for the flashcard: horizontal swipes change card, while
 // vertical drags inside a scrollable area are left to native scrolling.
-import { ref, computed } from 'vue';
+import { ref, computed, onScopeDispose } from 'vue';
 
 const SWIPE_THRESHOLD = 120;
 const AXIS_LOCK_DISTANCE = 10;
@@ -37,6 +37,14 @@ export function useSwipeGesture({ onSwipeRight, onSwipeLeft }: SwipeCallbacks) {
       transition: isDragging.value ? 'none' : TRANSITION
     };
   });
+
+  // Pending timers are cancelled when the owning scope is disposed.
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const later = (fn: () => void, ms: number) => {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+  };
+  onScopeDispose(() => { timers.forEach(clearTimeout); timers.clear(); });
 
   const resetPosition = () => {
     startX.value = currentX.value = startY.value = currentY.value = 0;
@@ -99,7 +107,7 @@ export function useSwipeGesture({ onSwipeRight, onSwipeLeft }: SwipeCallbacks) {
   const resetAfterFlyOut = () => {
     isDragging.value = true;
     resetPosition();
-    setTimeout(() => { isDragging.value = false; }, TRANSITION_RESTORE_MS);
+    later(() => { isDragging.value = false; }, TRANSITION_RESTORE_MS);
   };
 
   const endDrag = () => {
@@ -113,11 +121,11 @@ export function useSwipeGesture({ onSwipeRight, onSwipeLeft }: SwipeCallbacks) {
     if (distanceX.value > SWIPE_THRESHOLD) {
       currentX.value = startX.value + FLY_OUT_DISTANCE;
       onSwipeRight();
-      setTimeout(resetAfterFlyOut, RESET_DELAY_MS);
+      later(resetAfterFlyOut, RESET_DELAY_MS);
     } else if (distanceX.value < -SWIPE_THRESHOLD) {
       currentX.value = startX.value - FLY_OUT_DISTANCE;
       onSwipeLeft();
-      setTimeout(resetAfterFlyOut, RESET_DELAY_MS);
+      later(resetAfterFlyOut, RESET_DELAY_MS);
     } else {
       resetPosition();
     }
