@@ -10,7 +10,7 @@
                 <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl blur-md opacity-20 group-focus-within:opacity-40 transition-opacity duration-300"></div>
                 <div class="relative flex items-center bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-2xl py-3.5 px-5 shadow-sm transition-all duration-300 focus-within:border-blue-500/50 focus-within:ring-4 focus-within:ring-blue-500/10">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-5 h-5 text-slate-400 dark:text-slate-500 mr-3 shrink-0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                  <input type="text" v-model="searchQuery" :placeholder="$t('library.search_placeholder')" class="flex-1 border-none bg-transparent text-[1.05rem] font-semibold text-slate-900 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium" />
+                  <input type="text" :value="searchQuery" @input="setQuery(($event.target as HTMLInputElement).value)" :placeholder="$t('library.search_placeholder')" class="flex-1 border-none bg-transparent text-[1.05rem] font-semibold text-slate-900 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium" />
                 </div>
               </div>
             </template>
@@ -112,7 +112,8 @@
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { IonPage, IonContent } from '@ionic/vue';
-import { ref, onMounted, computed } from 'vue';
+import { onMounted, computed } from 'vue';
+import { useTopicSearch } from '@/composables/useTopicSearch';
 import { useRoute, useRouter } from 'vue-router';
 import { useDatabaseStore } from '@/store/database';
 import { storeToRefs } from 'pinia';
@@ -135,7 +136,9 @@ const { openModal } = modalStore;
 // Ionic keeps previous pages mounted, so gate the button on the active route
 const isLibraryPage = computed(() => route.path.replace(/\/$/, '') === '/tabs/library');
 
-const searchQuery = ref('');
+/** Search box text (matched against titles and tags) and the resulting topic list. */
+const { query: searchQuery, filteredTopics, setQuery } = useTopicSearch(topics);
+
 const openNewTopicModal = async () => {
   const result = await openModal({
     title: $t('library.new_topic_modal'),
@@ -152,16 +155,6 @@ const openNewTopicModal = async () => {
     await addTopic((result.title as string).trim(), icon, result.tags || []);
   }
 };
-
-const filteredTopics = computed(() => {
-  if (!searchQuery.value.trim()) return topics.value;
-  const q = searchQuery.value.toLowerCase().trim();
-  return topics.value.filter(t => {
-    const titleMatch = t.title.toLowerCase().includes(q);
-    const tagsMatch = t.tags && t.tags.some((tag: string) => tag.toLowerCase().includes(q));
-    return titleMatch || tagsMatch;
-  });
-});
 
 onMounted(() => {
   if (!isDbReady.value) {
