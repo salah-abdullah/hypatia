@@ -1,5 +1,5 @@
 // Status/tag filters and sort order applied to a topic's cards in the flashcard viewer.
-import { ref, computed, watch, type Ref } from 'vue';
+import { ref, computed, watch, toValue, type Ref, type MaybeRefOrGetter } from 'vue';
 import type { Card } from '@/types/models';
 
 const STATUS_STORAGE_KEY = 'activeStatusFilter';
@@ -49,31 +49,35 @@ const toggleInList = (list: Ref<string[]>, value: string) => {
   list.value = list.value.includes(value) ? list.value.filter(v => v !== value) : [...list.value, value];
 };
 
-export function useCardFilters(rawCards: Ref<Card[]>, globalFilter: Ref<string>, sortMode: Ref<string>) {
+export function useCardFilters(
+  rawCards: MaybeRefOrGetter<Card[]>,
+  globalFilter: MaybeRefOrGetter<string>,
+  sortMode: MaybeRefOrGetter<string>
+) {
   const globalAsStatuses = (filter: string) => (STATUS_VALUES.includes(filter) ? [filter] : []);
 
   const activeTagFilter = ref<string[]>(readStoredList(TAG_STORAGE_KEY, []));
-  const activeStatusFilter = ref<string[]>(readStoredList(STATUS_STORAGE_KEY, globalAsStatuses(globalFilter.value)));
+  const activeStatusFilter = ref<string[]>(readStoredList(STATUS_STORAGE_KEY, globalAsStatuses(toValue(globalFilter))));
 
   watch(activeTagFilter, v => persistList(TAG_STORAGE_KEY, v), { deep: true });
   watch(activeStatusFilter, v => persistList(STATUS_STORAGE_KEY, v), { deep: true });
-  watch(globalFilter, v => { activeStatusFilter.value = globalAsStatuses(v); });
+  watch(() => toValue(globalFilter), v => { activeStatusFilter.value = globalAsStatuses(v); });
 
   const availableTags = computed(() => {
     const tags = new Set<string>();
-    rawCards.value.forEach(c => c.tags?.forEach(t => tags.add(t)));
+    toValue(rawCards).forEach(c => c.tags?.forEach(t => tags.add(t)));
     return [...tags].sort();
   });
 
   const cards = computed(() =>
-    filterAndSortCards(rawCards.value, activeStatusFilter.value, activeTagFilter.value, sortMode.value)
+    filterAndSortCards(toValue(rawCards), activeStatusFilter.value, activeTagFilter.value, toValue(sortMode))
   );
 
   const hasActiveFilter = computed(() => activeStatusFilter.value.length > 0 || activeTagFilter.value.length > 0);
 
   return {
-    activeTagFilter,
-    activeStatusFilter,
+    activeTagFilter: computed(() => activeTagFilter.value),
+    activeStatusFilter: computed(() => activeStatusFilter.value),
     availableTags,
     cards,
     hasActiveFilter,

@@ -1,6 +1,6 @@
 // Quick-practice deck: a shuffled pool of cards from the selected topics, with prev/next
 // navigation. Each shown card counts as a view and is mirrored to the Android widget.
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, readonly, computed, watch, onMounted, onScopeDispose } from 'vue';
 import { storeToRefs } from 'pinia';
 import { Preferences } from '@capacitor/preferences';
 import { useSettingsStore } from '@/store/settings';
@@ -71,10 +71,15 @@ export function useQuickPractice() {
     viewTimer = setTimeout(() => recordView(entry), VIEW_RECORD_DELAY_MS);
   };
 
+  let buildId = 0; // lets a newer rebuild supersede one still waiting on the widget word
+
   const rebuildDeck = async () => {
+    const id = ++buildId;
     const entries = selectedTopics().flatMap(topic => topic.cards.map(card => ({ card, topicId: topic.id })));
     deck.value = shuffled(entries);
-    currentIndex.value = deck.value.length > 0 ? await indexOfWidgetWord(deck.value) : 0;
+    const index = deck.value.length > 0 ? await indexOfWidgetWord(deck.value) : 0;
+    if (id !== buildId) return;
+    currentIndex.value = index;
     onCardShown();
   };
 
@@ -87,11 +92,11 @@ export function useQuickPractice() {
   onMounted(() => { if (isDbReady.value) rebuildDeck(); });
   watch(isDbReady, ready => { if (ready) rebuildDeck(); });
   watch(quickReviewTopics, rebuildDeck);
-  onBeforeUnmount(() => clearTimeout(viewTimer));
+  onScopeDispose(() => clearTimeout(viewTimer));
 
   return {
     deckSize: computed(() => deck.value.length),
-    currentIndex,
+    currentIndex: readonly(currentIndex),
     currentCard,
     currentTopicId,
     currentTopic,

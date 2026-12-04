@@ -1,5 +1,5 @@
 // Pomodoro timer logic: countdown, mode switching, session logging, beep and notification.
-import { ref, computed, watch, onBeforeUnmount } from 'vue';
+import { ref, readonly, computed, watch, onScopeDispose } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { durations, autoStart, soundOn, notifyOn, logSession, modes, type ModeId } from '@/store/focus';
 
@@ -116,12 +116,12 @@ export function useFocusTimer() {
     if (!running.value) remaining.value = total.value;
   }, { deep: true });
 
-  onBeforeUnmount(stop);
+  onScopeDispose(stop);
 
   return {
-    mode,
-    running,
-    cycle,
+    mode: readonly(mode),
+    running: readonly(running),
+    cycle: readonly(cycle),
     currentMode,
     dashOffset,
     display,

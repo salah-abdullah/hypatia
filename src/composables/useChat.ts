@@ -1,6 +1,6 @@
 // Chat session state: message list, streaming a reply from the on-device model, stopping,
 // and saving/restoring conversations locally (like a chat history sidebar, but on-device).
-import { ref } from 'vue';
+import { ref, readonly, computed, onScopeDispose } from 'vue';
 import { chatAIStream, stopGeneration, type ChatMessage } from '@/services/ai';
 import {
   listConversations, saveConversation, deleteConversation, deriveTitle, type Conversation
@@ -117,12 +117,15 @@ export function useChat(onContentChanged: () => void) {
 
   void refreshList();
 
+  // Leaving the page must not leave a generation running in the background.
+  onScopeDispose(() => { if (isGenerating.value) stopGeneration(); });
+
   return {
-    messages,
-    isTyping,
-    isGenerating,
-    conversations,
-    currentId,
+    messages: computed(() => messages.value),
+    isTyping: readonly(isTyping),
+    isGenerating: readonly(isGenerating),
+    conversations: computed(() => conversations.value),
+    currentId: readonly(currentId),
     send,
     stop: stopGeneration,
     newChat,
