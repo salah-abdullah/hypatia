@@ -47,9 +47,6 @@
                   <div class="flex items-center gap-2 mb-1">
                     <h2 class="m-0 text-[0.95rem] font-bold text-slate-900 dark:text-white whitespace-nowrap overflow-hidden text-ellipsis leading-tight">{{ topic.title }}</h2>
                   </div>
-                  <div class="flex items-center">
-                    <span class="text-[0.6rem] font-black px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 uppercase tracking-wider shrink-0 shadow-sm">{{ getTopicTypeBadge(topic) }}</span>
-                  </div>
                 </div>
               </div>
 
@@ -135,7 +132,13 @@ const { openModal } = modalStore;
 // Ionic keeps previous pages mounted, so gate the button on the active route
 const isLibraryPage = computed(() => route.path.replace(/\/$/, '') === '/tabs/library');
 
+/** Current text of the search box; matched against topic titles and tags. */
 const searchQuery = ref('');
+
+/**
+ * Opens the "new topic" modal and, if confirmed, creates the topic.
+ * The icon falls back to 📚 when left empty; the title is trimmed.
+ */
 const openNewTopicModal = async () => {
   const result = await openModal({
     title: $t('library.new_topic_modal'),
@@ -153,6 +156,10 @@ const openNewTopicModal = async () => {
   }
 };
 
+/**
+ * Topics matching the search query (case-insensitive) by title or tag.
+ * An empty query returns all topics.
+ */
 const filteredTopics = computed(() => {
   if (!searchQuery.value.trim()) return topics.value;
   const q = searchQuery.value.toLowerCase().trim();
@@ -163,28 +170,25 @@ const filteredTopics = computed(() => {
   });
 });
 
+// Load topics from IndexedDB only if the store has not done so yet.
 onMounted(() => {
   if (!isDbReady.value) {
     loadDatabase();
   }
 });
 
+/** Number of cards in a topic that were learned at least once (learnedCount > 0). */
 const countLearned = (topic: any) => {
   if (!topic.cards) return 0;
   return topic.cards.filter((c: any) => (c.learnedCount || 0) > 0).length;
 };
 
-const getTopicTypeBadge = (topic: any) => {
-  if (topic.cards && topic.cards.length > 0 && topic.cards[0].words) {
-    return $t('library.type_language');
-  }
-  return $t('library.type_standard');
-};
-
+/** Navigates to the topic detail page. */
 const openTopic = (id: string) => {
   router.push(`/topic/${id}`);
 };
 
+/** Navigates to the topic edit page. */
 const goToEditTopic = (id: string) => {
   router.push(`/edit-topic/${id}`);
 };

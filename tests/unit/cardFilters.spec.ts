@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { filterAndSortCards } from '@/composables/useCardFilters';
-import { getCardFront, getCardBacks, shuffled } from '@/services/cardDisplay';
+import { getCardFront, getCardBack, shuffled } from '@/services/cardDisplay';
 import type { Card } from '@/types/models';
 
 const cards: Card[] = [
@@ -35,23 +35,16 @@ describe('filterAndSortCards', () => {
 });
 
 describe('cardDisplay', () => {
-  const vocab: Card = { id: 'v', words: { en: 'hello', de: 'hallo', ar: 'مرحبا' }, examples: { de: 'Hallo Welt' } };
-  const nameOf = (code: string) => code.toUpperCase();
-
-  it('uses the front language, falling back to the first word', () => {
-    expect(getCardFront(vocab, 'en')).toBe('hello');
-    expect(getCardFront(vocab, 'fr')).toBe('hello');
-    expect(getCardFront({ id: 's', type: 'standard', front: 'Q?' }, 'en')).toBe('Q?');
-    expect(getCardFront(null, 'en')).toBe('');
+  it('returns the front text, or an empty string for a missing card or front', () => {
+    expect(getCardFront({ id: 's', type: 'standard', front: 'Q?' })).toBe('Q?');
+    expect(getCardFront({ id: 's', type: 'standard' })).toBe('');
+    expect(getCardFront(null)).toBe('');
   });
 
-  it('lists back-side words with examples and skips missing translations', () => {
-    expect(getCardBacks(vocab, ['de', 'fr'], nameOf)).toEqual([{ lang: 'DE', text: 'hallo', example: 'Hallo Welt' }]);
-  });
-
-  it('shows a standard card back as a single entry, joining array answers', () => {
-    expect(getCardBacks({ id: 's', type: 'standard', back: 'A' }, [], nameOf)).toEqual([{ lang: '', text: 'A', example: null }]);
-    expect(getCardBacks({ id: 's', type: 'standard', back: ['A', 'B'] }, [], nameOf)[0].text).toBe('A, B');
+  it('returns the back text, joining array answers', () => {
+    expect(getCardBack({ id: 's', type: 'standard', back: 'A' })).toBe('A');
+    expect(getCardBack({ id: 's', type: 'standard', back: ['A', 'B'] })).toBe('A, B');
+    expect(getCardBack(null)).toBe('');
   });
 
   it('shuffles into a new array with the same items', () => {

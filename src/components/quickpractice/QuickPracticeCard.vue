@@ -23,11 +23,7 @@
         Reveal
       </div>
       <div class="flex flex-col gap-3 w-full h-full overflow-y-auto pr-1.5 transition-all duration-400 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] custom-scrollbar" :class="{ 'blur-md opacity-10 scale-95 group-hover:blur-none group-hover:opacity-100 group-hover:scale-100': hoverReveal }">
-        <div v-for="(item, index) in backs" :key="index" class="flex flex-col items-center w-full pb-3 border-b border-black/5 dark:border-white/5 last:pb-0 last:border-none">
-          <span v-if="item.lang" class="text-[0.7rem] uppercase tracking-[1.5px] font-extrabold text-purple-500 mb-1">{{ item.lang }}</span>
-          <span class="text-[0.8rem] text-slate-600 dark:text-slate-300 font-semibold leading-relaxed m-0 text-center">{{ item.text }}</span>
-          <p v-if="item.example" class="text-[0.85rem] text-slate-500 italic mt-1 text-center leading-relaxed opacity-90">"{{ item.example }}"</p>
-        </div>
+        <span class="text-[0.8rem] text-slate-600 dark:text-slate-300 font-semibold leading-relaxed m-0 text-center">{{ back }}</span>
       </div>
     </div>
   </div>
@@ -35,9 +31,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { storeToRefs } from 'pinia';
-import { useSettingsStore } from '@/store/settings';
-import { getCardFront, getCardBacks } from '@/services/cardDisplay';
+import { getCardFront, getCardBack } from '@/services/cardDisplay';
 import type { Card } from '@/types/models';
 
 // Three bars that fill up as the card is viewed 1, 2 and 3+ times.
@@ -54,17 +48,9 @@ const props = defineProps<{
   hoverReveal: boolean;
 }>();
 
-const settingsStore = useSettingsStore();
-const { frontLanguage, backLanguages } = storeToRefs(settingsStore);
-
 const views = computed(() => props.card.learnedCount || 0);
-const front = computed(() => getCardFront(props.card, frontLanguage.value));
-
-const getLanguageName = (code: string) => {
-  const lang = settingsStore.availableLanguages.find(l => l.code === code);
-  return lang ? lang.name : code.toUpperCase();
-};
-const backs = computed(() => getCardBacks(props.card, backLanguages.value, getLanguageName));
+const front = computed(() => getCardFront(props.card));
+const back = computed(() => getCardBack(props.card));
 </script>
 
 <style scoped>

@@ -7,9 +7,6 @@ const DEFAULT_TOPIC_TITLE = 'Untitled topic';
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isStringRecord = (value: unknown): value is Record<string, string> =>
-  isPlainObject(value) && Object.values(value).every(v => typeof v === 'string');
-
 const toId = (value: unknown): string | null => {
   if (typeof value === 'string' && value.trim()) return value;
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -20,17 +17,13 @@ const toId = (value: unknown): string | null => {
 export const normalizeCard = (raw: unknown): Card | null => {
   if (!isPlainObject(raw)) return null;
 
-  const hasFront = typeof raw.front === 'string' && raw.front.trim() !== '';
-  const hasWords = isStringRecord(raw.words) && Object.keys(raw.words).length > 0;
-  if (!hasFront && !hasWords) return null;
+  if (typeof raw.front !== 'string' || raw.front.trim() === '') return null;
 
   const card: Card = { ...(raw as unknown as Card), id: toId(raw.id) ?? uid() };
 
   const back = raw.back;
   const isValidBack = typeof back === 'string' || (Array.isArray(back) && back.every(b => typeof b === 'string'));
   if (back !== undefined && !isValidBack) delete card.back;
-  if (raw.words !== undefined && !hasWords) delete card.words;
-  if (raw.examples !== undefined && !isStringRecord(raw.examples)) delete card.examples;
   if (typeof raw.learnedCount !== 'number') delete card.learnedCount;
 
   return card;

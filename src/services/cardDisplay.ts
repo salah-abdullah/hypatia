@@ -1,39 +1,13 @@
-// How a card is shown in the quick-practice widget: front text and the list of back-side entries.
+// How a card is shown in the quick-practice widget: its front and back text.
 import type { Card } from '@/types/models';
 
-export interface CardBackEntry {
-  lang: string;
-  text: string;
-  example: string | null;
-}
+/** The question side of a card, or an empty string when there is no card. */
+export const getCardFront = (card: Card | null): string => card?.front ?? '';
 
-export const getCardFront = (card: Card | null, frontLanguage: string): string => {
+/** The answer side of a card; a list of answers is joined with commas. */
+export const getCardBack = (card: Card | null): string => {
   if (!card) return '';
-  if (card.type === 'standard') return card.front ?? '';
-  if (!card.words) return '';
-  return card.words[frontLanguage] || Object.values(card.words)[0] || '';
-};
-
-export const getCardBacks = (
-  card: Card | null,
-  backLanguages: string[],
-  getLanguageName: (code: string) => string
-): CardBackEntry[] => {
-  if (!card) return [];
-  if (card.type === 'standard') {
-    const back = Array.isArray(card.back) ? card.back.join(', ') : card.back ?? '';
-    return [{ lang: '', text: back, example: null }];
-  }
-  const words = card.words;
-  if (!words) return [];
-
-  return backLanguages
-    .map(code => ({
-      lang: getLanguageName(code),
-      text: words[code] ?? '',
-      example: card.examples?.[code] ?? null
-    }))
-    .filter(entry => entry.text);
+  return Array.isArray(card.back) ? card.back.join(', ') : card.back ?? '';
 };
 
 // Fisher-Yates shuffle; returns a new array.

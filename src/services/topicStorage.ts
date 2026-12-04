@@ -58,23 +58,41 @@ export const seedDatabaseIfNeeded = async () => {
   await localforage.setItem(DB_KEYS.SYNC_VERSION, seedVersion);
 };
 
-// Reads every stored topic, purging corrupted entries, sorted by id.
+/**
+ * Language cards (multi-language "words"/"examples" instead of a front and back) no longer exist.
+ * Returns the topic without them, or null when it held only language cards and is now empty.
+ * A topic that had no cards to begin with is returned unchanged.
+ */
+export const dropLegacyLanguageCards = (topic: Topic): Topic | null => {
+  if (!Array.isArray(topic.cards)) return topic;
+  const cards = topic.cards.filter(card => typeof card?.front === 'string');
+  if (cards.length === topic.cards.length) return topic;
+  return cards.length > 0 ? { ...topic, cards } : null;
+};
+
+// Reads every stored topic, purging corrupted entries and legacy language cards, sorted by id.
 export const loadStoredTopics = async (): Promise<Topic[]> => {
   const loaded: Topic[] = [];
-  const corruptedKeys: string[] = [];
+  const staleKeys: string[] = [];
+  const rewritten: Topic[] = [];
 
   await localforage.iterate((value: unknown, key: string) => {
     if (key === 'undefined' || !value || Array.isArray(value)) {
-      corruptedKeys.push(key);
+      staleKeys.push(key);
     } else if (key !== DB_KEYS.SYNC_VERSION) {
-      loaded.push(value as Topic);
+      const topic = value as Topic;
+      const cleaned = dropLegacyLanguageCards(topic);
+      if (!cleaned) staleKeys.push(key);
+      else loaded.push(cleaned);
+      if (cleaned && cleaned !== topic) rewritten.push(cleaned);
     }
   });
 
-  for (const key of corruptedKeys) {
-    console.warn(`Purging corrupted database key: ${key}`);
+  for (const key of staleKeys) {
+    console.warn(`Purging corrupted or obsolete database key: ${key}`);
     await localforage.removeItem(key);
   }
+  await Promise.all(rewritten.map(saveTopic));
 
   return loaded.sort((a, b) => String(a.id).localeCompare(String(b.id)));
 };

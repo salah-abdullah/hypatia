@@ -4,44 +4,43 @@ import { buildWidgetPool, getCardBack, getCardFront, shuffle } from '@/services/
 import { clonePlain } from '@/utils/clone';
 import type { Card } from '@/types/models';
 
-const prefs = { frontLanguage: 'en', backLanguages: ['de', 'fr'] };
-
-const vocab = (id: string, topicId = 't1'): Card => ({
+const qa = (id: string, topicId = 't1'): Card => ({
   id,
   topicId,
-  words: { en: `en-${id}`, de: `de-${id}`, fr: `fr-${id}` },
-  examples: { de: `Beispiel ${id}` }
+  type: 'standard',
+  front: `question-${id}`,
+  back: `answer-${id}`
 });
 
 describe('widget pool', () => {
-  it('uses the front language and the selected back languages with examples', () => {
-    const card = vocab('a');
-    expect(getCardFront(card, 'en')).toBe('en-a');
-    expect(getCardBack(card, ['de', 'fr'])).toBe('de-a\n"Beispiel a"\n\nfr-a');
+  it('uses the question as the front and the answer as the back', () => {
+    const card = qa('a');
+    expect(getCardFront(card)).toBe('question-a');
+    expect(getCardBack(card)).toBe('answer-a');
   });
 
-  it('falls back to the second word when no back language matches', () => {
-    expect(getCardBack(vocab('a'), ['ku'])).toBe('de-a');
-  });
-
-  it('supports standard front/back cards', () => {
+  it('puts a list of answers on separate lines', () => {
     const card: Card = { id: 's', front: 'Q', back: ['l1', 'l2'] };
-    expect(getCardFront(card, 'en')).toBe('Q');
-    expect(getCardBack(card, [])).toBe('l1\nl2');
+    expect(getCardBack(card)).toBe('l1\nl2');
+  });
+
+  it('returns empty text for a card without a front or back', () => {
+    expect(getCardFront({ id: 'e' })).toBe('');
+    expect(getCardBack({ id: 'e' })).toBe('');
   });
 
   it('places the specific card at index 0 so the shown word matches the pool', () => {
-    const cards = Array.from({ length: 10 }, (_, i) => vocab(`c${i}`));
-    const pool = buildWidgetPool(cards, prefs, { id: 'c7' });
+    const cards = Array.from({ length: 10 }, (_, i) => qa(`c${i}`));
+    const pool = buildWidgetPool(cards, { id: 'c7' });
     expect(pool[0].id).toBe('c7');
-    expect(pool[0].f).toBe('en-c7');
+    expect(pool[0].f).toBe('question-c7');
     expect(pool[0].tId).toBe('t1');
     expect(new Set(pool.map(p => p.id)).size).toBe(10);
   });
 
   it('caps the pool size at 50', () => {
-    const cards = Array.from({ length: 120 }, (_, i) => vocab(`c${i}`));
-    expect(buildWidgetPool(cards, prefs)).toHaveLength(50);
+    const cards = Array.from({ length: 120 }, (_, i) => qa(`c${i}`));
+    expect(buildWidgetPool(cards)).toHaveLength(50);
   });
 
   it('shuffle keeps every item and does not mutate the input', () => {

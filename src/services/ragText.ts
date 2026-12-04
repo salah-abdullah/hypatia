@@ -34,13 +34,11 @@ const joinNonEmpty = (parts: (string | undefined)[], separator: string) =>
 
 /**
  * The text that represents a card for search: the topic title for context, then the card content.
- * Standard cards use front and back; vocabulary cards use every language's word and example.
+ * A card contributes its front and back.
  * Returns an empty string for a card with no content, which callers should skip.
  */
 export const cardToEmbeddingText = (card: Card, topicTitle: string): string => {
-  const content = card.type === 'standard'
-    ? joinNonEmpty([card.front, Array.isArray(card.back) ? card.back.join('; ') : card.back], '\n')
-    : joinNonEmpty([...Object.values(card.words ?? {}), ...Object.values(card.examples ?? {})], '\n');
+  const content = joinNonEmpty([card.front, Array.isArray(card.back) ? card.back.join('; ') : card.back], '\n');
 
   if (!content) return '';
   return joinNonEmpty([topicTitle, content], '\n').slice(0, EMBEDDING_TEXT_MAX_CHARS);

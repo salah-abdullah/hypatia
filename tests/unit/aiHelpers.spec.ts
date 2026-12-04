@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatModelLabel, formatModelShortName, getModelDescription } from '@/services/modelInfo';
-import { buildLanguagePrompt, buildGeneralPrompt } from '@/services/topicPrompts';
+import { buildGeneralPrompt } from '@/services/topicPrompts';
 import { countQueuedViews } from '@/services/widgetSync';
 
 describe('modelInfo', () => {
@@ -25,16 +25,10 @@ describe('modelInfo', () => {
 });
 
 describe('topicPrompts', () => {
-  it('builds a language prompt that names every language in the example JSON', () => {
-    const prompt = buildLanguagePrompt({
-      topic: 'Food',
-      description: 'Keep it simple',
-      count: 5,
-      languages: [{ code: 'en', name: 'English' }, { code: 'de', name: 'German' }]
-    });
-    expect(prompt).toContain('generate 5 cards for the topic "Food"');
-    expect(prompt).toContain('English, German');
-    expect(prompt).toContain('"de": "German word"');
+  it('builds a Q&A prompt that names the topic and includes the extra instructions', () => {
+    const prompt = buildGeneralPrompt({ topic: 'Food', description: 'Keep it simple', count: 5 });
+    expect(prompt).toContain('generate 5 general Q&A cards for the topic "Food"');
+    expect(prompt).toContain('"type": "standard"');
     expect(prompt).toContain('Additional Instructions:\nKeep it simple');
   });
 

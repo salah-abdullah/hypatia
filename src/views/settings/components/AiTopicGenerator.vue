@@ -20,11 +20,6 @@
       <input type="number" v-model="promptCount" min="1" max="500" placeholder="100" :class="[FIELD_CLASS, fieldTheme]" />
     </div>
 
-    <div class="flex rounded-2xl p-1.5 gap-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] mb-4" :class="isDarkMode ? 'bg-slate-800' : 'bg-white'">
-      <AppButton class="flex-1" :variant="promptType === 'language' ? 'primary' : 'subtle'" @click="promptType = 'language'">{{ $t('settings.language_deck') }}</AppButton>
-      <AppButton class="flex-1" :variant="promptType === 'general' ? 'primary' : 'subtle'" @click="promptType = 'general'">{{ $t('settings.general_deck') }}</AppButton>
-    </div>
-
     <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
       <textarea readonly class="w-full p-3 font-mono text-[0.8rem] bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg resize-y min-h-[120px] max-h-[300px] outline-none" :value="aiPromptText"></textarea>
       <div class="flex gap-2 mt-2">
@@ -52,7 +47,7 @@ import { useDatabaseStore } from '@/store/database';
 import { useUIStore } from '@/store/ui';
 import { generateTopicJSON } from '@/services/ai';
 import { normalizeTopics } from '@/services/topicValidation';
-import { buildLanguagePrompt, buildGeneralPrompt } from '@/services/topicPrompts';
+import { buildGeneralPrompt } from '@/services/topicPrompts';
 import { getErrorMessage } from '@/utils/error';
 
 const FIELD_CLASS = 'w-full p-4 rounded-xl border font-inherit text-[1rem] outline-none transition-colors duration-200 focus:border-blue-500';
@@ -62,7 +57,7 @@ const COPIED_LABEL_MS = 2000;
 useI18n(); // enables $t in the template
 const router = useRouter();
 const settingsStore = useSettingsStore();
-const { isDarkMode, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+const { isDarkMode } = storeToRefs(settingsStore);
 const { saveRawTopic } = useDatabaseStore();
 const { isGlobalGenerating, globalGeneratingText } = storeToRefs(useUIStore());
 
@@ -71,23 +66,13 @@ const fieldTheme = computed(() => (isDarkMode.value ? 'bg-slate-900 border-slate
 
 // ---- Prompt ----
 
-const promptType = ref<'language' | 'general'>('language');
 const promptTopic = ref('');
 const promptDescription = ref('');
 const promptCount = ref(10);
 
-const getLanguageName = (code: string) => {
-  const lang = settingsStore.availableLanguages.find(l => l.code === code);
-  return lang ? lang.name : code.toUpperCase();
-};
-
-const aiPromptText = computed(() => {
-  const options = { topic: promptTopic.value, description: promptDescription.value, count: promptCount.value };
-  if (promptType.value === 'general') return buildGeneralPrompt(options);
-
-  const languages = [frontLanguage.value, ...backLanguages.value].map(code => ({ code, name: getLanguageName(code) }));
-  return buildLanguagePrompt({ ...options, languages });
-});
+const aiPromptText = computed(() =>
+  buildGeneralPrompt({ topic: promptTopic.value, description: promptDescription.value, count: promptCount.value })
+);
 
 const copyButtonText = ref('Copy Prompt');
 const copyPrompt = async () => {
@@ -113,11 +98,7 @@ const generateTopic = async () => {
   globalGeneratingText.value = 'Generating flashcards...';
   try {
     // LLM output is untrusted: drop malformed topics/cards before anything is stored.
-    const schemaOptions = {
-      deckType: promptType.value,
-      languages: [frontLanguage.value, ...backLanguages.value],
-      maxCards: promptCount.value
-    };
+    const schemaOptions = { maxCards: promptCount.value };
     const generatedTopics = normalizeTopics(await generateTopicJSON(aiPromptText.value, schemaOptions));
     // Sequential on purpose: saveRawTopic's id-collision check must see earlier saves.
     for (const topic of generatedTopics) {

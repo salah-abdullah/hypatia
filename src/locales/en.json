@@ -42,9 +42,6 @@
     "sound_alert_desc": "Play a chime when a session ends",
     "desktop_notification": "Desktop notification",
     "desktop_notification_desc": "Notify me when a session ends",
-    "languages": "Languages",
-    "front_language": "Front Language",
-    "back_languages": "Back Languages (Multi-select)",
     "app_language": "App Language",
     "display": "Display & Preferences",
     "quick_practice_blur": "Quick Practice Blur",
@@ -87,8 +84,6 @@
     "description_optional": "Description / Extra Instructions (Optional)",
     "description_optional_ph": "e.g. Focus on formal language, include slang, etc.",
     "number_of_cards": "Number of Cards",
-    "language_deck": "Language Deck",
-    "general_deck": "General Deck",
     "generating": "Generating...",
     "generate_auto": "Generate Automatically"
   },
@@ -107,9 +102,7 @@
     "icon": "Icon (Emoji)",
     "icon_ph": "e.g., 🇪🇸",
     "tags": "Tags",
-    "tags_ph": "Add a tag... (e.g. grammar)",
-    "type_language": "Language",
-    "type_standard": "Standard"
+    "tags_ph": "Add a tag... (e.g. grammar)"
   },
   "focus": {
     "title": "Focus",

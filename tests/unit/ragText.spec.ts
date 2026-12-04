@@ -20,22 +20,9 @@ describe('cardToEmbeddingText', () => {
     expect(cardToEmbeddingText(card, 'Art')).toContain('red; blue; yellow');
   });
 
-  it('uses every word and example of a vocabulary card', () => {
-    const card = {
-      id: '1',
-      type: 'vocabulary',
-      words: { en: 'house', de: 'Haus' },
-      examples: { en: 'The house is big.', de: 'Das Haus ist groß.' },
-    };
-    const text = cardToEmbeddingText(card, 'Home');
-    for (const part of ['Home', 'house', 'Haus', 'The house is big.', 'Das Haus ist groß.']) {
-      expect(text).toContain(part);
-    }
-  });
-
   it('returns an empty string for a card without content', () => {
     expect(cardToEmbeddingText({ id: '1', type: 'standard' }, 'Topic')).toBe('');
-    expect(cardToEmbeddingText({ id: '2', type: 'vocabulary', words: { en: '  ' } }, 'Topic')).toBe('');
+    expect(cardToEmbeddingText({ id: '2', type: 'standard', front: '  ', back: ' ' }, 'Topic')).toBe('');
   });
 
   it('truncates long text to the character budget', () => {

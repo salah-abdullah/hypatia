@@ -309,17 +309,6 @@ export const chatAIStream = async function*(messages: ChatMessage[], options?: G
   }
 };
 
-export const generateExampleSentence = async (word: string, languageCode: string, currentSentence: string): Promise<string> => {
-  const prompt = `You are a helpful language teacher.
-The user is learning the target language code: ${languageCode}.
-The target word is: "${word}".
-The previous example was: "${currentSentence}".
-Please generate a single, short, simple example sentence in the target language (${languageCode}) using the target word.
-CRITICAL INSTRUCTION: You must output ONLY the raw sentence itself. Do not include any translations, explanations, quotes, or conversational filler like "Here is a sentence:". Output absolutely nothing except the target language sentence.`;
-
-  return askAI(prompt);
-};
-
 export const cleanAndParseTopicJSON = (rawOutput: string): unknown[] => {
   // Clean up any potential markdown code blocks the AI might have still included
   let cleaned = rawOutput.trim();

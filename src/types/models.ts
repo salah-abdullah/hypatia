@@ -2,16 +2,11 @@
 
 export interface Card {
   id: string;
-  type?: 'standard' | 'vocabulary' | string;
-  
-  // Standard card fields
+  type?: 'standard';
+
   front?: string;
   back?: string | string[];
-  
-  // Vocabulary/Language card fields (keyed by language code)
-  words?: Record<string, string>;
-  examples?: Record<string, string>;
-  
+
   // Appended metadata (optional because it might be missing in raw JSON)
   topicId?: string;
   learnedCount?: number;

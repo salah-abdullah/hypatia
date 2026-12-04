@@ -50,14 +50,8 @@
               @mouseleave="handleMouseLeave">
 
             <div class="w-full h-full relative cursor-pointer [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] hover:-translate-y-1" :class="{ '[transform:rotateY(180deg)] hover:[transform:rotateY(180deg)_translateY(-5px)]': isFlipped }" @click="flipCard">
-              <FlashcardFront :card="currentCard" :front-language="frontLanguage" />
-              <FlashcardBack
-                :card="currentCard"
-                :front-language="frontLanguage"
-                :back-languages="backLanguages"
-                :is-generating="isGlobalGenerating"
-                @generate-example="generateAiExample"
-              />
+              <FlashcardFront :card="currentCard" />
+              <FlashcardBack :card="currentCard" />
             </div>
           </div>
         </div>
@@ -98,9 +92,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useSettingsStore } from '@/store/settings';
 import { useDatabaseStore } from '@/store/database';
-import { useUIStore } from '@/store/ui';
-import { generateExampleSentence } from '@/services/ai';
-import { getErrorMessage } from '@/utils/error';
 import { useSwipeGesture } from '@/composables/useSwipeGesture';
 import { useCardFilters } from '@/composables/useCardFilters';
 import FlashcardTopBar from '@/components/flashcard/FlashcardTopBar.vue';
@@ -109,7 +100,6 @@ import FlashcardSortMenu from '@/components/flashcard/FlashcardSortMenu.vue';
 import FlashcardFront from '@/components/flashcard/FlashcardFront.vue';
 import FlashcardBack from '@/components/flashcard/FlashcardBack.vue';
 import FlashcardActions from '@/components/flashcard/FlashcardActions.vue';
-import type { Card } from '@/types/models';
 
 const FLIP_RESET_DELAY_MS = 150;
 const VIEW_RECORD_DELAY_MS = 500;
@@ -118,13 +108,12 @@ const FIRST_VIEW_RECORD_DELAY_MS = 1000;
 const route = useRoute();
 const router = useRouter();
 const settingsStore = useSettingsStore();
-const { frontLanguage, backLanguages, isDarkMode, globalCardFilter, globalCardSort } = storeToRefs(settingsStore);
+const { isDarkMode, globalCardFilter, globalCardSort } = storeToRefs(settingsStore);
 const { setGlobalCardSort } = settingsStore;
 
 const dbStore = useDatabaseStore();
 const { isDbReady } = storeToRefs(dbStore);
 const { loadDatabase, getCardsByTopic, updateCard, deleteCard } = dbStore;
-const { isGlobalGenerating, globalGeneratingText } = storeToRefs(useUIStore());
 
 const topicId = computed(() => route.params.id as string);
 const currentIndex = ref(0);
@@ -223,26 +212,6 @@ const handleDeleteCard = async () => {
   await deleteCard(topicId.value, currentCard.value.id);
   if (currentIndex.value >= topicCards.value.length) {
     currentIndex.value = Math.max(0, topicCards.value.length - 1);
-  }
-};
-
-const generateAiExample = async (lang: string) => {
-  const card = currentCard.value;
-  if (isGlobalGenerating.value || !card?.words) return;
-
-  try {
-    isGlobalGenerating.value = true;
-    globalGeneratingText.value = 'Generating example...';
-
-    const newSentence = await generateExampleSentence(card.words[lang], lang, card.examples?.[lang] || '');
-    if (!newSentence) return;
-
-    const updatedCard: Card = { ...card, examples: { ...card.examples, [lang]: newSentence } };
-    await updateCard(topicId.value, updatedCard);
-  } catch (err: unknown) {
-    alert('Failed to generate example: ' + getErrorMessage(err));
-  } finally {
-    isGlobalGenerating.value = false;
   }
 };
 </script>

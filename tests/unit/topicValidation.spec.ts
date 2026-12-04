@@ -34,16 +34,15 @@ describe('normalizeTopics', () => {
       {
         ...validTopic,
         cards: [
-          { id: 'ok', front: 'a', back: 5, examples: 'bad' },
+          { id: 'ok', front: 'a', back: 5 },
           { id: 'empty' },
           'string-card',
-          { id: 'w', words: { en: 'hi', de: 'hallo' } }
+          { id: 'legacy', words: { en: 'hi', de: 'hallo' } }
         ]
       }
     ]);
-    expect(topic.cards.map(c => c.id)).toEqual(['ok', 'w']);
+    expect(topic.cards.map(c => c.id)).toEqual(['ok']);
     expect(topic.cards[0].back).toBeUndefined();
-    expect(topic.cards[0].examples).toBeUndefined();
   });
 
   it('fills missing ids and display fields', () => {

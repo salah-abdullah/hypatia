@@ -30,17 +30,11 @@ export const readQueuedViews = async (): Promise<ViewsByTopic | null> => {
 
 export const clearQueuedViews = () => Preferences.set({ key: WIDGET_KEYS.VIEW_QUEUE, value: '[]' });
 
-interface WidgetSettings {
-  frontLanguage: string;
-  backLanguages: string[];
-}
-
 // Publishes the word/definition/pool the widget shows. The widget starts at index 0,
 // so the displayed word always comes from pool[0].
 export const publishWidgetPool = async (
   topics: Topic[],
   quickReviewTopicIds: string[],
-  settings: WidgetSettings,
   specificCard?: Card
 ) => {
   if (topics.length === 0) return;
@@ -52,7 +46,7 @@ export const publishWidgetPool = async (
   const allCards: Card[] = targetTopics.flatMap(t => t.cards.map(c => ({ ...c, topicId: t.id })));
   if (allCards.length === 0) return;
 
-  const widgetPool = buildWidgetPool(allCards, settings, specificCard);
+  const widgetPool = buildWidgetPool(allCards, specificCard);
   const current = widgetPool[0];
 
   try {

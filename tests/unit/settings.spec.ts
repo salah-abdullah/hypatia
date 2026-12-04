@@ -7,14 +7,6 @@ describe('Settings & App State Management', () => {
     setActivePinia(createPinia());
   });
 
-  it('provides a comprehensive list of available ISO languages', () => {
-    const store = useSettingsStore();
-    expect(store.availableLanguages.length).toBeGreaterThan(50);
-    const german = store.availableLanguages.find(l => l.code === 'de');
-    expect(german).toBeDefined();
-    expect(german?.name).toBe('German');
-  });
-
   it('updates theme mode and computes isDarkMode appropriately', () => {
     const store = useSettingsStore();
     store.setThemeMode('dark');

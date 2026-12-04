@@ -120,7 +120,7 @@ import { useDatabaseStore } from '@/store/database';
 
 const route = useRoute();
 const settingsStore = useSettingsStore();
-const { isDarkMode, frontLanguage } = storeToRefs(settingsStore);
+const { isDarkMode } = storeToRefs(settingsStore);
 
 const router = useRouter();
 const dbStore = useDatabaseStore();
@@ -188,26 +188,9 @@ const goBack = () => {
   router.back();
 };
 
-const getCardText = (card: any) => {
-  if (card.type === 'standard') {
-    return card.front;
-  } else {
-    // Fallback if words object missing
-    if (!card.words) return 'Unknown Card';
-    return card.words[frontLanguage.value] || Object.values(card.words)[0] || 'Unknown Card';
-  }
-};
+const getCardText = (card: any) => card.front || 'Unknown Card';
 
-const getCardAnswer = (card: any) => {
-  if (card.type === 'standard') {
-    return card.back;
-  } else {
-    if (!card.words) return '';
-    const keys = Object.keys(card.words);
-    const backKey = keys.find(k => k !== frontLanguage.value) || keys[0];
-    return card.words[backKey] || '';
-  }
-};
+const getCardAnswer = (card: any) => card.back || '';
 
 const handleDeleteTopic = async () => {
   if (confirm('Are you sure you want to permanently delete this entire topic and all of its cards?')) {

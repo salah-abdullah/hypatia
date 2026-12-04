@@ -78,7 +78,6 @@ export const retrieveCards = async (question: string): Promise<RetrievedCard[]> 
     const hits = await vectorIndex.searchIndex(queryVector);
 
     const { topics } = useDatabaseStore();
-    const { frontLanguage } = useSettingsStore();
     return hits.flatMap(({ topicId, cardId }) => {
       const topic = topics.find(t => String(t.id) === topicId);
       const card = topic?.cards.find(c => c.id === cardId);
@@ -90,7 +89,7 @@ export const retrieveCards = async (question: string): Promise<RetrievedCard[]> 
         topicId,
         cardId,
         line: text.replace(/\s*\n\s*/g, ' | '),
-        title: truncate(getCardFront(card, frontLanguage) || topic.title, SOURCE_TITLE_MAX_CHARS),
+        title: truncate(getCardFront(card) || topic.title, SOURCE_TITLE_MAX_CHARS),
       }];
     });
   } catch (err) {

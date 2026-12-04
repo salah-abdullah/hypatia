@@ -18,7 +18,7 @@ interface DeckEntry {
 
 export function useQuickPractice() {
   const settingsStore = useSettingsStore();
-  const { quickReviewTopics, frontLanguage } = storeToRefs(settingsStore);
+  const { quickReviewTopics } = storeToRefs(settingsStore);
   const dbStore = useDatabaseStore();
   const { topics, isDbReady } = storeToRefs(dbStore);
 
@@ -41,7 +41,7 @@ export function useQuickPractice() {
     try {
       const { value: widgetWord } = await Preferences.get({ key: WIDGET_KEYS.WORD });
       if (!widgetWord) return 0;
-      const index = entries.findIndex(e => getCardFront(e.card, frontLanguage.value) === widgetWord);
+      const index = entries.findIndex(e => getCardFront(e.card) === widgetWord);
       return index !== -1 ? index : 0;
     } catch (e) {
       console.warn('Could not read the widget word', e);

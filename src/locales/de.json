@@ -42,9 +42,6 @@
     "sound_alert_desc": "Spielt einen Ton ab, wenn eine Sitzung endet",
     "desktop_notification": "Desktop-Benachrichtigung",
     "desktop_notification_desc": "Benachrichtigt mich, wenn eine Sitzung endet",
-    "languages": "Sprachen",
-    "front_language": "Vorderseite-Sprache",
-    "back_languages": "Rückseite-Sprachen (Mehrfachauswahl)",
     "app_language": "App-Sprache",
     "display": "Anzeige & Einstellungen",
     "quick_practice_blur": "Schnellübung Unschärfe",
@@ -87,8 +84,6 @@
     "description_optional": "Beschreibung / Zusätzliche Anweisungen (Optional)",
     "description_optional_ph": "z.B. Formelle Sprache, Umgangssprache einbeziehen, etc.",
     "number_of_cards": "Anzahl der Karten",
-    "language_deck": "Sprach-Deck",
-    "general_deck": "Allgemeines Deck",
     "generating": "Wird generiert...",
     "generate_auto": "Automatisch generieren"
   },
@@ -107,9 +102,7 @@
     "icon": "Symbol (Emoji)",
     "icon_ph": "z.B. 🇪🇸",
     "tags": "Tags",
-    "tags_ph": "Tag hinzufügen... (z.B. Grammatik)",
-    "type_language": "Sprache",
-    "type_standard": "Standard"
+    "tags_ph": "Tag hinzufügen... (z.B. Grammatik)"
   },
   "focus": {
     "title": "Fokus",

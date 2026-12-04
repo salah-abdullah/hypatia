@@ -35,7 +35,6 @@
               <GeneralSettings v-if="activeTab === 'general'" />
               <HomeSettings v-else-if="activeTab === 'home'" />
               <FocusSettings v-else-if="activeTab === 'focus'" />
-              <LibrarySettings v-else-if="activeTab === 'library'" />
               <AiSettings v-else-if="activeTab === 'ai'" />
             </transition>
           </div>
@@ -49,7 +48,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { IonPage, IonContent, IonIcon } from '@ionic/vue';
-import { settingsOutline, homeOutline, timerOutline, libraryOutline, hardwareChipOutline } from 'ionicons/icons';
+import { settingsOutline, homeOutline, timerOutline, hardwareChipOutline } from 'ionicons/icons';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/PageHeader.vue';
 import AmbientOrbs from '@/components/AmbientOrbs.vue';
@@ -60,7 +59,6 @@ import { storeToRefs } from 'pinia';
 import GeneralSettings from './components/GeneralSettings.vue';
 import HomeSettings from './components/HomeSettings.vue';
 import FocusSettings from './components/FocusSettings.vue';
-import LibrarySettings from './components/LibrarySettings.vue';
 import AiSettings from './components/AiSettings.vue';
 
 const { t: $t } = useI18n();
@@ -73,7 +71,6 @@ const settingsTabs = computed(() => [
   { id: 'general', label: $t('settings.general'), icon: settingsOutline },
   { id: 'home', label: $t('nav.dashboard'), icon: homeOutline },
   { id: 'focus', label: $t('nav.focus'), icon: timerOutline },
-  { id: 'library', label: $t('nav.library'), icon: libraryOutline },
   { id: 'ai', label: $t('settings.ai_features'), icon: hardwareChipOutline }
 ]);
 </script>

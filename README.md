@@ -45,7 +45,7 @@ shipped as a PWA and as an Android app with a native home-screen widget, and no 
   <tr>
     <td width="50%" valign="top">
       <h4>🃏 Flashcards</h4>
-      Topic decks with per-card progress, a daily streak and quick practice from the dashboard. Cards can hold words in several languages, and Android users can send any card to the system translator.
+      Topic decks with per-card progress, a daily streak and quick practice from the dashboard. Every card is a question and an answer.
     </td>
     <td width="50%" valign="top">
       <h4>🤖 AI tutor</h4>
@@ -79,7 +79,7 @@ shipped as a PWA and as an Android app with a native home-screen widget, and no 
     </td>
     <td valign="top">
       <h4>💾 Backup and seed decks</h4>
-      JSON export and import, validated before anything is replaced. Ships with 400 ready-made cards (philosophy and front-end interview prep), and app updates can add new cards without touching your edits.
+      JSON export and import, validated before anything is replaced. Ships with 300 ready-made cards (front-end interview prep), and app updates can add new cards without touching your edits.
     </td>
   </tr>
   <tr>
@@ -145,7 +145,6 @@ src/
 └── utils/                      Ids, cloning, error messages
 
 android/app/src/main/java/      Home-screen widget (provider, factory, service)
-                                and the TranslateIntent Capacitor plugin
 tests/
 └── unit/                       Vitest
 lighthouserc.json               Lighthouse CI (performance, accessibility, best practices, SEO)

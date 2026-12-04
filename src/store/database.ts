@@ -21,7 +21,7 @@ const CUSTOM_DECK_ID = 'custom_deck';
 
 export const useDatabaseStore = defineStore('database', () => {
   const settingsStore = useSettingsStore();
-  const { quickReviewTopics, frontLanguage, backLanguages } = storeToRefs(settingsStore);
+  const { quickReviewTopics } = storeToRefs(settingsStore);
   const topics = ref<Topic[]>([]);
   const isDbReady = ref(false);
   const loadError = ref(false);
@@ -51,7 +51,6 @@ export const useDatabaseStore = defineStore('database', () => {
     publishWidgetPool(
       topics.value,
       quickReviewTopics.value,
-      { frontLanguage: frontLanguage.value, backLanguages: backLanguages.value },
       specificCard
     );
 
